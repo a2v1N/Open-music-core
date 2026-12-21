@@ -4,6 +4,8 @@
 
 **Current draft: 0.4 (conformance revision)** · [MIT licence](LICENSE) · [Open RFC](https://github.com/a2v1N/Open-music-core/issues/1)
 
+Founded by **Arvin Nazari-moghaddam** in 2026. [Project attribution](AUTHORS.md) · [Governance](GOVERNANCE.md) · [Cite this project](CITATION.cff)
+
 Open Music Core represents the shared, explicit structure of music as data so agents can read, reason about and exchange musical ideas without needing audio input. Sound, performance and interpretation are related but distinct.
 
 ## Core principle
@@ -94,4 +96,4 @@ The original 0.2 [schema](schema/0.2/schema.json) and [example](examples/example
 
 The repository contains scoped reference converters and reviewer experiments, not yet full production MIDI/MusicXML interoperability or an audio SDK.
 
-Feedback: [RFC issue #1](https://github.com/a2v1N/Open-music-core/issues/1) · [Contributing](CONTRIBUTING.md)
+Feedback: [RFC issue #1](https://github.com/a2v1N/Open-music-core/issues/1) · [Contributing](CONTRIBUTING.md) · [Name and attribution guidelines](NAME_USAGE.md) · [Release and archive procedure](docs/release-and-archive.md)

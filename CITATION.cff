@@ -1,0 +1,12 @@
+cff-version: "1.2.0"
+message: "If you use Open Music Core, please cite the exact draft version or repository commit and credit relevant contributors."
+title: "Open Music Core"
+type: software
+authors:
+  - family-names: "Nazari-moghaddam"
+    given-names: "Arvin"
+version: "0.4"
+license: MIT
+repository-code: "https://github.com/a2v1N/Open-music-core"
+url: "https://github.com/a2v1N/Open-music-core"
+abstract: "An open draft standard for representing exact musical structure as agent-readable data, with a small deterministic core and extensible interpretation and rendering layers."
