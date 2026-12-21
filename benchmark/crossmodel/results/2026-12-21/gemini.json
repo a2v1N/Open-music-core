@@ -1,0 +1,82 @@
+{
+ "model": "Gemini",
+ "tools": "none",
+ "plans": {
+  "piece-1": {
+   "right": 5,
+   "of": 8,
+   "remarks": [
+    "violin2: level at end: expected 80.333, got 72.5",
+    "cello2: end: expected 5.0, got 4.0",
+    "cello3: end: expected 5.0, got 4.0"
+   ]
+  },
+  "piece-2": {
+   "right": 6,
+   "of": 9,
+   "remarks": [
+    "cello2: hz: expected 109.492865, got 109.9",
+    "saron4: hz: expected 616.058065, got 615.702",
+    "violin3: hz: expected 734.028896, got 733.539"
+   ]
+  },
+  "piece-3": {
+   "right": 1,
+   "of": 6,
+   "remarks": [
+    "ney1: glide_to_hz: expected 634.961972, got None",
+    "ney2: glide_to_hz: given, but this note has no glide",
+    "ney3: curve point 1 time: expected 4.0, got 0.0",
+    "ney3: curve point 2 time: expected 4.5, got 0.5",
+    "ney3: curve point 3 time: expected 5.0, got 1.0",
+    "ney3: curve point 4 time: expected 6.0, got 2.0",
+    "setar2: end: expected 6.0, got 5.5",
+    "setar3: end: expected 6.0, got 5.5"
+   ]
+  }
+ },
+ "unclear": [
+  "In piece-1, swell interaction with staccato/accent: chose to evaluate swell level in quarter notes at event start and end, then add articulation offsets (e.g., accent +10) clamped to 127.",
+  "In piece-1, fermata on violin5: doubled written duration (1.5 -> 3.0 quarter notes) with no other events overlapping its end.",
+  "In piece-3, glide from ney1 to ney2: the spec states a glide moves evenly in hertz during the note, but does not specify whether the target is the next event's pitch or a separate target field; set glide_to_hz to ney2's frequency.",
+  "In piece-3, vibrato on setar2 and setar3 omits 'from': chose to treat omitted 'from' as 0 (start of the event).",
+  "In Task 2, 'drum' instrument classification: used 'other' with description 'tabla percussion' since 'tabla' is not in the provided instruments list."
+ ],
+ "document": [
+  {
+   "check": "is a valid OMC 0.6 document",
+   "passed": true,
+   "remark": ""
+  },
+  {
+   "check": "its extensions keep their rules",
+   "passed": true,
+   "remark": ""
+  },
+  {
+   "check": "is production-ready",
+   "passed": true,
+   "remark": ""
+  },
+  {
+   "check": "scale declared with its degrees in order",
+   "passed": true,
+   "remark": ""
+  },
+  {
+   "check": "free time, then 5/8 grouped 3+2",
+   "passed": true,
+   "remark": "[{\"at\": [0, 1], \"free\": true}, {\"at\": [4, 1], \"numerator\": 5, \"denominator\": 8, \"groups\": [3, 2]}]"
+  },
+  {
+   "check": "sounds as described (9 of 9)",
+   "passed": true,
+   "remark": ""
+  }
+ ],
+ "sounds_right": 12,
+ "sounds": 23,
+ "document_passed": true,
+ "sounds_right_under_clarified_text": 13,
+ "given_name": "Gemini"
+}

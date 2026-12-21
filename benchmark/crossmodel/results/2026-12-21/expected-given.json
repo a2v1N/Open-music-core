@@ -1,0 +1,1676 @@
+{
+ "piece-1": {
+  "document": {
+   "spec": "open-music-core/0.6",
+   "id": "piece-1",
+   "timeline": {
+    "meter": [
+     {
+      "at": [
+       0,
+       1
+      ],
+      "numerator": 3,
+      "denominator": 4
+     }
+    ],
+    "tempo": [
+     {
+      "at": [
+       0,
+       1
+      ],
+      "bpm": [
+       90,
+       1
+      ],
+      "beat": [
+       1,
+       1
+      ]
+     }
+    ]
+   },
+   "voices": [
+    {
+     "id": "violin"
+    },
+    {
+     "id": "cello"
+    }
+   ],
+   "events": [
+    {
+     "id": "violin1",
+     "voice": "violin",
+     "kind": "note",
+     "at": [
+      0,
+      1
+     ],
+     "duration": [
+      1,
+      1
+     ],
+     "pitch": {
+      "step": "E",
+      "octave": 5
+     }
+    },
+    {
+     "id": "cello1",
+     "voice": "cello",
+     "kind": "note",
+     "at": [
+      0,
+      1
+     ],
+     "duration": [
+      3,
+      1
+     ],
+     "pitch": {
+      "step": "A",
+      "octave": 2
+     }
+    },
+    {
+     "id": "violin2",
+     "voice": "violin",
+     "kind": "note",
+     "at": [
+      1,
+      1
+     ],
+     "duration": [
+      1,
+      1
+     ],
+     "pitch": {
+      "step": "F",
+      "octave": 5,
+      "alter": [
+       1,
+       1
+      ]
+     }
+    },
+    {
+     "id": "violin3",
+     "voice": "violin",
+     "kind": "note",
+     "at": [
+      2,
+      1
+     ],
+     "duration": [
+      1,
+      1
+     ],
+     "pitch": {
+      "step": "G",
+      "octave": 5
+     }
+    },
+    {
+     "id": "violin4",
+     "voice": "violin",
+     "kind": "note",
+     "at": [
+      3,
+      1
+     ],
+     "duration": [
+      3,
+      2
+     ],
+     "pitch": {
+      "step": "A",
+      "octave": 5
+     }
+    },
+    {
+     "id": "cello2",
+     "voice": "cello",
+     "kind": "note",
+     "at": [
+      3,
+      1
+     ],
+     "duration": [
+      3,
+      1
+     ],
+     "pitch": {
+      "step": "D",
+      "octave": 3
+     }
+    },
+    {
+     "id": "cello3",
+     "voice": "cello",
+     "kind": "note",
+     "at": [
+      3,
+      1
+     ],
+     "duration": [
+      3,
+      1
+     ],
+     "pitch": {
+      "step": "A",
+      "octave": 3
+     }
+    },
+    {
+     "id": "violin5",
+     "voice": "violin",
+     "kind": "note",
+     "at": [
+      9,
+      2
+     ],
+     "duration": [
+      3,
+      2
+     ],
+     "pitch": {
+      "step": "B",
+      "octave": 4,
+      "alter": [
+       -1,
+       1
+      ]
+     }
+    }
+   ],
+   "extensions": {
+    "omc.instruments/0.1": {
+     "voices": {
+      "violin": {
+       "instrument": "violin"
+      },
+      "cello": {
+       "instrument": "cello"
+      }
+     }
+    },
+    "omc.tuning/0.2": {
+     "reference": {
+      "step": "A",
+      "octave": 4,
+      "hz": [
+       442,
+       1
+      ]
+     }
+    },
+    "omc.notation/0.1": {
+     "events": {
+      "violin2": {
+       "articulations": [
+        "staccato"
+       ]
+      },
+      "violin3": {
+       "articulations": [
+        "accent"
+       ]
+      },
+      "violin5": {
+       "fermata": true
+      }
+     },
+     "dynamics": [
+      {
+       "at": [
+        0,
+        1
+       ],
+       "mark": "p",
+       "voices": [
+        "violin"
+       ]
+      },
+      {
+       "at": [
+        0,
+        1
+       ],
+       "mark": "mp",
+       "voices": [
+        "cello"
+       ]
+      }
+     ]
+    },
+    "omc.expression/0.1": {
+     "swells": [
+      {
+       "from": [
+        0,
+        1
+       ],
+       "to": [
+        3,
+        1
+       ],
+       "mark": "f",
+       "voices": [
+        "violin"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "plan": [
+   {
+    "event": "violin1",
+    "voice": "violin",
+    "instrument": "violin",
+    "start": 0.0,
+    "end": 0.666667,
+    "hz": 662.251728,
+    "level": [
+     49.0,
+     64.667
+    ]
+   },
+   {
+    "event": "cello1",
+    "voice": "cello",
+    "instrument": "cello",
+    "start": 0.0,
+    "end": 2.0,
+    "hz": 110.5,
+    "level": [
+     64,
+     64
+    ]
+   },
+   {
+    "event": "violin2",
+    "voice": "violin",
+    "instrument": "violin",
+    "start": 0.666667,
+    "end": 1.0,
+    "hz": 743.352431,
+    "level": [
+     64.667,
+     80.333
+    ]
+   },
+   {
+    "event": "violin3",
+    "voice": "violin",
+    "instrument": "violin",
+    "start": 1.333333,
+    "end": 2.0,
+    "hz": 787.554467,
+    "level": [
+     90.333,
+     96.0
+    ]
+   },
+   {
+    "event": "violin4",
+    "voice": "violin",
+    "instrument": "violin",
+    "start": 2.0,
+    "end": 3.0,
+    "hz": 884.0,
+    "level": [
+     96,
+     96
+    ]
+   },
+   {
+    "event": "cello2",
+    "voice": "cello",
+    "instrument": "cello",
+    "start": 2.0,
+    "end": 5.0,
+    "hz": 147.499804,
+    "level": [
+     64,
+     64
+    ]
+   },
+   {
+    "event": "cello3",
+    "voice": "cello",
+    "instrument": "cello",
+    "start": 2.0,
+    "end": 5.0,
+    "hz": 221.0,
+    "level": [
+     64,
+     64
+    ]
+   },
+   {
+    "event": "violin5",
+    "voice": "violin",
+    "instrument": "violin",
+    "start": 3.0,
+    "end": 5.0,
+    "hz": 468.282688,
+    "level": [
+     96,
+     96
+    ]
+   }
+  ]
+ },
+ "piece-2": {
+  "document": {
+   "spec": "open-music-core/0.6",
+   "id": "piece-2",
+   "timeline": {
+    "meter": [
+     {
+      "at": [
+       0,
+       1
+      ],
+      "free": true
+     }
+    ],
+    "tempo": [
+     {
+      "at": [
+       0,
+       1
+      ],
+      "bpm": [
+       80,
+       1
+      ],
+      "beat": [
+       3,
+       2
+      ]
+     }
+    ]
+   },
+   "voices": [
+    {
+     "id": "saron"
+    },
+    {
+     "id": "violin"
+    },
+    {
+     "id": "cello"
+    }
+   ],
+   "events": [
+    {
+     "id": "saron1",
+     "voice": "saron",
+     "kind": "note",
+     "at": [
+      0,
+      1
+     ],
+     "duration": [
+      2,
+      1
+     ],
+     "pitch": {
+      "scale": "slendro",
+      "degree": "ji",
+      "octave": 0
+     }
+    },
+    {
+     "id": "violin1",
+     "voice": "violin",
+     "kind": "note",
+     "at": [
+      0,
+      1
+     ],
+     "duration": [
+      3,
+      1
+     ],
+     "pitch": {
+      "scale": "just",
+      "degree": "S",
+      "octave": 0
+     }
+    },
+    {
+     "id": "cello1",
+     "voice": "cello",
+     "kind": "note",
+     "at": [
+      0,
+      1
+     ],
+     "duration": [
+      4,
+      1
+     ],
+     "pitch": {
+      "step": "D",
+      "octave": 2
+     }
+    },
+    {
+     "id": "saron2",
+     "voice": "saron",
+     "kind": "note",
+     "at": [
+      2,
+      1
+     ],
+     "duration": [
+      1,
+      1
+     ],
+     "pitch": {
+      "scale": "slendro",
+      "degree": "ma",
+      "octave": 0
+     }
+    },
+    {
+     "id": "saron3",
+     "voice": "saron",
+     "kind": "note",
+     "at": [
+      3,
+      1
+     ],
+     "duration": [
+      3,
+      2
+     ],
+     "pitch": {
+      "scale": "slendro",
+      "degree": "nem",
+      "octave": -1
+     }
+    },
+    {
+     "id": "violin2",
+     "voice": "violin",
+     "kind": "note",
+     "at": [
+      3,
+      1
+     ],
+     "duration": [
+      2,
+      1
+     ],
+     "pitch": {
+      "scale": "just",
+      "degree": "P",
+      "octave": 0
+     }
+    },
+    {
+     "id": "cello2",
+     "voice": "cello",
+     "kind": "note",
+     "at": [
+      4,
+      1
+     ],
+     "duration": [
+      3,
+      1
+     ],
+     "pitch": {
+      "step": "A",
+      "octave": 2
+     }
+    },
+    {
+     "id": "saron4",
+     "voice": "saron",
+     "kind": "note",
+     "at": [
+      9,
+      2
+     ],
+     "duration": [
+      5,
+      2
+     ],
+     "pitch": {
+      "scale": "slendro",
+      "degree": "ro",
+      "octave": 1
+     }
+    },
+    {
+     "id": "violin3",
+     "voice": "violin",
+     "kind": "note",
+     "at": [
+      5,
+      1
+     ],
+     "duration": [
+      2,
+      1
+     ],
+     "pitch": {
+      "scale": "just",
+      "degree": "G",
+      "octave": 1
+     }
+    }
+   ],
+   "scales": {
+    "slendro": {
+     "degrees": [
+      "ji",
+      "ro",
+      "lu",
+      "ma",
+      "nem"
+     ]
+    },
+    "just": {
+     "degrees": [
+      "S",
+      "R",
+      "G",
+      "P"
+     ]
+    }
+   },
+   "extensions": {
+    "omc.instruments/0.1": {
+     "voices": {
+      "saron": {
+       "instrument": "other",
+       "description": "saron, a bronze metallophone"
+      },
+      "violin": {
+       "instrument": "violin"
+      },
+      "cello": {
+       "instrument": "cello"
+      }
+     }
+    },
+    "omc.tuning/0.2": {
+     "reference": {
+      "step": "A",
+      "octave": 4,
+      "hz": [
+       440,
+       1
+      ]
+     },
+     "octave": [
+      1204,
+      1
+     ],
+     "scales": {
+      "slendro": {
+       "tonic": {
+        "hz": [
+         268,
+         1
+        ]
+       },
+       "period": [
+        1210,
+        1
+       ],
+       "degrees": {
+        "ji": [
+         0,
+         1
+        ],
+        "ro": [
+         231,
+         1
+        ],
+        "lu": [
+         474,
+         1
+        ],
+        "ma": [
+         717,
+         1
+        ],
+        "nem": [
+         955,
+         1
+        ]
+       }
+      },
+      "just": {
+       "tonic": {
+        "step": "D",
+        "octave": 4
+       },
+       "degrees": {
+        "S": [
+         0,
+         1
+        ],
+        "R": [
+         204,
+         1
+        ],
+        "G": [
+         386,
+         1
+        ],
+        "P": [
+         702,
+         1
+        ]
+       }
+      }
+     }
+    },
+    "omc.notation/0.1": {
+     "dynamics": [
+      {
+       "at": [
+        0,
+        1
+       ],
+       "mark": "mf",
+       "voices": [
+        "saron"
+       ]
+      },
+      {
+       "at": [
+        0,
+        1
+       ],
+       "mark": "mp",
+       "voices": [
+        "violin"
+       ]
+      },
+      {
+       "at": [
+        0,
+        1
+       ],
+       "mark": "f",
+       "voices": [
+        "cello"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "plan": [
+   {
+    "event": "saron1",
+    "voice": "saron",
+    "instrument": "other",
+    "start": 0.0,
+    "end": 1.0,
+    "hz": 268.0,
+    "level": [
+     80,
+     80
+    ]
+   },
+   {
+    "event": "violin1",
+    "voice": "violin",
+    "instrument": "violin",
+    "start": 0.0,
+    "end": 1.5,
+    "hz": 293.664768,
+    "level": [
+     64,
+     64
+    ]
+   },
+   {
+    "event": "cello1",
+    "voice": "cello",
+    "instrument": "cello",
+    "start": 0.0,
+    "end": 2.0,
+    "hz": 73.07772,
+    "level": [
+     96,
+     96
+    ]
+   },
+   {
+    "event": "saron2",
+    "voice": "saron",
+    "instrument": "other",
+    "start": 1.0,
+    "end": 1.5,
+    "hz": 405.508738,
+    "level": [
+     80,
+     80
+    ]
+   },
+   {
+    "event": "saron3",
+    "voice": "saron",
+    "instrument": "other",
+    "start": 1.5,
+    "end": 2.25,
+    "hz": 231.294827,
+    "level": [
+     80,
+     80
+    ]
+   },
+   {
+    "event": "violin2",
+    "voice": "violin",
+    "instrument": "violin",
+    "start": 1.5,
+    "end": 2.5,
+    "hz": 440.508602,
+    "level": [
+     64,
+     64
+    ]
+   },
+   {
+    "event": "cello2",
+    "voice": "cello",
+    "instrument": "cello",
+    "start": 2.0,
+    "end": 3.5,
+    "hz": 109.492865,
+    "level": [
+     96,
+     96
+    ]
+   },
+   {
+    "event": "saron4",
+    "voice": "saron",
+    "instrument": "other",
+    "start": 2.25,
+    "end": 3.5,
+    "hz": 616.058065,
+    "level": [
+     80,
+     80
+    ]
+   },
+   {
+    "event": "violin3",
+    "voice": "violin",
+    "instrument": "violin",
+    "start": 2.5,
+    "end": 3.5,
+    "hz": 734.028896,
+    "level": [
+     64,
+     64
+    ]
+   }
+  ]
+ },
+ "piece-3": {
+  "document": {
+   "spec": "open-music-core/0.6",
+   "id": "piece-3",
+   "timeline": {
+    "meter": [
+     {
+      "at": [
+       0,
+       1
+      ],
+      "free": true
+     }
+    ],
+    "tempo": [
+     {
+      "at": [
+       0,
+       1
+      ],
+      "bpm": [
+       60,
+       1
+      ],
+      "beat": [
+       1,
+       1
+      ]
+     },
+     {
+      "at": [
+       4,
+       1
+      ],
+      "bpm": [
+       120,
+       1
+      ],
+      "beat": [
+       1,
+       1
+      ]
+     }
+    ]
+   },
+   "voices": [
+    {
+     "id": "ney"
+    },
+    {
+     "id": "setar"
+    }
+   ],
+   "events": [
+    {
+     "id": "ney1",
+     "voice": "ney",
+     "kind": "note",
+     "at": [
+      0,
+      1
+     ],
+     "duration": [
+      2,
+      1
+     ],
+     "pitch": {
+      "step": "A",
+      "octave": 4
+     }
+    },
+    {
+     "id": "ney2",
+     "voice": "ney",
+     "kind": "note",
+     "at": [
+      2,
+      1
+     ],
+     "duration": [
+      2,
+      1
+     ],
+     "pitch": {
+      "step": "E",
+      "octave": 5,
+      "alter": [
+       -1,
+       2
+      ]
+     }
+    },
+    {
+     "id": "ney3",
+     "voice": "ney",
+     "kind": "note",
+     "at": [
+      4,
+      1
+     ],
+     "duration": [
+      4,
+      1
+     ],
+     "pitch": {
+      "step": "D",
+      "octave": 5
+     }
+    },
+    {
+     "id": "setar1",
+     "voice": "setar",
+     "kind": "note",
+     "at": [
+      4,
+      1
+     ],
+     "duration": [
+      2,
+      1
+     ],
+     "pitch": {
+      "step": "D",
+      "octave": 4
+     }
+    },
+    {
+     "id": "setar2",
+     "voice": "setar",
+     "kind": "note",
+     "at": [
+      6,
+      1
+     ],
+     "duration": [
+      2,
+      1
+     ],
+     "pitch": {
+      "step": "D",
+      "octave": 4
+     }
+    },
+    {
+     "id": "setar3",
+     "voice": "setar",
+     "kind": "note",
+     "at": [
+      6,
+      1
+     ],
+     "duration": [
+      2,
+      1
+     ],
+     "pitch": {
+      "step": "A",
+      "octave": 4
+     }
+    }
+   ],
+   "extensions": {
+    "omc.instruments/0.1": {
+     "voices": {
+      "ney": {
+       "instrument": "ney"
+      },
+      "setar": {
+       "instrument": "setar"
+      }
+     }
+    },
+    "omc.tuning/0.2": {
+     "reference": {
+      "step": "A",
+      "octave": 4,
+      "hz": [
+       440,
+       1
+      ]
+     },
+     "offsets": [
+      {
+       "step": "E",
+       "alter": [
+        -1,
+        2
+       ],
+       "cents": [
+        -15,
+        1
+       ]
+      }
+     ]
+    },
+    "omc.inflection/0.1": {
+     "curves": {
+      "ney3": [
+       {
+        "at": [
+         0,
+         1
+        ],
+        "cents": [
+         0,
+         1
+        ]
+       },
+       {
+        "at": [
+         1,
+         1
+        ],
+        "cents": [
+         -150,
+         1
+        ]
+       },
+       {
+        "at": [
+         2,
+         1
+        ],
+        "cents": [
+         0,
+         1
+        ]
+       },
+       {
+        "at": [
+         4,
+         1
+        ],
+        "cents": [
+         50,
+         1
+        ]
+       }
+      ]
+     },
+     "vibrato": {
+      "ney1": {
+       "rate": [
+        5,
+        1
+       ],
+       "depth": [
+        25,
+        1
+       ],
+       "from": [
+        1,
+        1
+       ]
+      },
+      "setar2": {
+       "rate": [
+        6,
+        1
+       ],
+       "depth": [
+        10,
+        1
+       ]
+      },
+      "setar3": {
+       "rate": [
+        6,
+        1
+       ],
+       "depth": [
+        10,
+        1
+       ]
+      }
+     }
+    },
+    "omc.notation/0.1": {
+     "events": {
+      "setar1": {
+       "articulations": [
+        "staccato"
+       ]
+      }
+     },
+     "dynamics": [
+      {
+       "at": [
+        0,
+        1
+       ],
+       "mark": "mp",
+       "voices": [
+        "ney"
+       ]
+      },
+      {
+       "at": [
+        4,
+        1
+       ],
+       "mark": "f",
+       "voices": [
+        "setar"
+       ]
+      }
+     ]
+    },
+    "omc.expression/0.1": {
+     "glides": [
+      {
+       "from": "ney1",
+       "to": "ney2"
+      }
+     ]
+    }
+   }
+  },
+  "plan": [
+   {
+    "event": "ney1",
+    "voice": "ney",
+    "instrument": "ney",
+    "start": 0.0,
+    "end": 2.0,
+    "hz": 440.0,
+    "glide_to_hz": 634.961972,
+    "vibrato": {
+     "from": 1.0,
+     "rate": 5.0,
+     "depth": 25.0
+    },
+    "level": [
+     64,
+     64
+    ]
+   },
+   {
+    "event": "ney2",
+    "voice": "ney",
+    "instrument": "ney",
+    "start": 2.0,
+    "end": 4.0,
+    "hz": 634.961972,
+    "level": [
+     64,
+     64
+    ]
+   },
+   {
+    "event": "ney3",
+    "voice": "ney",
+    "instrument": "ney",
+    "start": 4.0,
+    "end": 6.0,
+    "hz": 587.329536,
+    "curve": [
+     [
+      4.0,
+      0.0
+     ],
+     [
+      4.5,
+      -150.0
+     ],
+     [
+      5.0,
+      0.0
+     ],
+     [
+      6.0,
+      50.0
+     ]
+    ],
+    "level": [
+     64,
+     64
+    ]
+   },
+   {
+    "event": "setar1",
+    "voice": "setar",
+    "instrument": "setar",
+    "start": 4.0,
+    "end": 4.5,
+    "hz": 293.664768,
+    "level": [
+     96,
+     96
+    ]
+   },
+   {
+    "event": "setar2",
+    "voice": "setar",
+    "instrument": "setar",
+    "start": 5.0,
+    "end": 6.0,
+    "hz": 293.664768,
+    "vibrato": {
+     "from": 5.0,
+     "rate": 6.0,
+     "depth": 10.0
+    },
+    "level": [
+     96,
+     96
+    ]
+   },
+   {
+    "event": "setar3",
+    "voice": "setar",
+    "instrument": "setar",
+    "start": 5.0,
+    "end": 6.0,
+    "hz": 440.0,
+    "vibrato": {
+     "from": 5.0,
+     "rate": 6.0,
+     "depth": 10.0
+    },
+    "level": [
+     96,
+     96
+    ]
+   }
+  ]
+ },
+ "written": {
+  "document": {
+   "spec": "open-music-core/0.6",
+   "id": "written",
+   "metadata": {
+    "title": "Test piece"
+   },
+   "timeline": {
+    "meter": [
+     {
+      "at": [
+       0,
+       1
+      ],
+      "free": true
+     },
+     {
+      "at": [
+       4,
+       1
+      ],
+      "numerator": 5,
+      "denominator": 8,
+      "groups": [
+       3,
+       2
+      ]
+     }
+    ],
+    "tempo": [
+     {
+      "at": [
+       0,
+       1
+      ],
+      "bpm": [
+       60,
+       1
+      ],
+      "beat": [
+       1,
+       1
+      ]
+     }
+    ]
+   },
+   "voices": [
+    {
+     "id": "flute"
+    },
+    {
+     "id": "drum"
+    }
+   ],
+   "events": [
+    {
+     "id": "flute1",
+     "voice": "flute",
+     "kind": "note",
+     "at": [
+      0,
+      1
+     ],
+     "duration": [
+      2,
+      1
+     ],
+     "pitch": {
+      "scale": "five",
+      "degree": "a",
+      "octave": 0
+     }
+    },
+    {
+     "id": "flute2",
+     "voice": "flute",
+     "kind": "note",
+     "at": [
+      2,
+      1
+     ],
+     "duration": [
+      2,
+      1
+     ],
+     "pitch": {
+      "scale": "five",
+      "degree": "c",
+      "octave": 0
+     }
+    },
+    {
+     "id": "flute3",
+     "voice": "flute",
+     "kind": "note",
+     "at": [
+      4,
+      1
+     ],
+     "duration": [
+      3,
+      2
+     ],
+     "pitch": {
+      "scale": "five",
+      "degree": "e",
+      "octave": 0
+     }
+    },
+    {
+     "id": "drum1",
+     "voice": "drum",
+     "kind": "unpitched",
+     "at": [
+      4,
+      1
+     ],
+     "duration": [
+      3,
+      2
+     ],
+     "unpitched": {
+      "sound": "tabla-dha"
+     }
+    },
+    {
+     "id": "flute4",
+     "voice": "flute",
+     "kind": "note",
+     "at": [
+      11,
+      2
+     ],
+     "duration": [
+      1,
+      1
+     ],
+     "pitch": {
+      "scale": "five",
+      "degree": "a",
+      "octave": 1
+     }
+    },
+    {
+     "id": "drum2",
+     "voice": "drum",
+     "kind": "unpitched",
+     "at": [
+      11,
+      2
+     ],
+     "duration": [
+      1,
+      1
+     ],
+     "unpitched": {
+      "sound": "tabla-na"
+     }
+    },
+    {
+     "id": "flute5",
+     "voice": "flute",
+     "kind": "note",
+     "at": [
+      13,
+      2
+     ],
+     "duration": [
+      5,
+      2
+     ],
+     "pitch": {
+      "scale": "five",
+      "degree": "d",
+      "octave": 0
+     }
+    },
+    {
+     "id": "drum3",
+     "voice": "drum",
+     "kind": "unpitched",
+     "at": [
+      13,
+      2
+     ],
+     "duration": [
+      3,
+      2
+     ],
+     "unpitched": {
+      "sound": "tabla-dha"
+     }
+    },
+    {
+     "id": "drum4",
+     "voice": "drum",
+     "kind": "unpitched",
+     "at": [
+      8,
+      1
+     ],
+     "duration": [
+      1,
+      1
+     ],
+     "unpitched": {
+      "sound": "tabla-na"
+     }
+    }
+   ],
+   "scales": {
+    "five": {
+     "degrees": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+     ]
+    }
+   },
+   "extensions": {
+    "omc.instruments/0.1": {
+     "voices": {
+      "flute": {
+       "instrument": "flute"
+      }
+     }
+    },
+    "omc.tuning/0.2": {
+     "reference": {
+      "step": "A",
+      "octave": 4,
+      "hz": [
+       440,
+       1
+      ]
+     },
+     "scales": {
+      "five": {
+       "tonic": {
+        "hz": [
+         300,
+         1
+        ]
+       },
+       "degrees": {
+        "a": [
+         0,
+         1
+        ],
+        "b": [
+         240,
+         1
+        ],
+        "c": [
+         480,
+         1
+        ],
+        "d": [
+         720,
+         1
+        ],
+        "e": [
+         960,
+         1
+        ]
+       }
+      }
+     }
+    },
+    "omc.inflection/0.1": {
+     "vibrato": {
+      "flute5": {
+       "rate": [
+        5,
+        1
+       ],
+       "depth": [
+        20,
+        1
+       ]
+      }
+     }
+    },
+    "omc.notation/0.1": {
+     "dynamics": [
+      {
+       "at": [
+        0,
+        1
+       ],
+       "mark": "mf",
+       "voices": [
+        "flute"
+       ]
+      },
+      {
+       "at": [
+        4,
+        1
+       ],
+       "mark": "f",
+       "voices": [
+        "drum"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "plan": [
+   {
+    "event": "flute1",
+    "voice": "flute",
+    "instrument": "flute",
+    "start": 0.0,
+    "end": 2.0,
+    "hz": 300.0,
+    "level": [
+     80,
+     80
+    ]
+   },
+   {
+    "event": "flute2",
+    "voice": "flute",
+    "instrument": "flute",
+    "start": 2.0,
+    "end": 4.0,
+    "hz": 395.852373,
+    "level": [
+     80,
+     80
+    ]
+   },
+   {
+    "event": "flute3",
+    "voice": "flute",
+    "instrument": "flute",
+    "start": 4.0,
+    "end": 5.5,
+    "hz": 522.330338,
+    "level": [
+     80,
+     80
+    ]
+   },
+   {
+    "event": "drum1",
+    "voice": "drum",
+    "start": 4.0,
+    "end": 5.5,
+    "sound": "tabla-dha",
+    "level": [
+     96,
+     96
+    ]
+   },
+   {
+    "event": "flute4",
+    "voice": "flute",
+    "instrument": "flute",
+    "start": 5.5,
+    "end": 6.5,
+    "hz": 600.0,
+    "level": [
+     80,
+     80
+    ]
+   },
+   {
+    "event": "drum2",
+    "voice": "drum",
+    "start": 5.5,
+    "end": 6.5,
+    "sound": "tabla-na",
+    "level": [
+     96,
+     96
+    ]
+   },
+   {
+    "event": "flute5",
+    "voice": "flute",
+    "instrument": "flute",
+    "start": 6.5,
+    "end": 9.0,
+    "hz": 454.71497,
+    "vibrato": {
+     "from": 6.5,
+     "rate": 5.0,
+     "depth": 20.0
+    },
+    "level": [
+     80,
+     80
+    ]
+   },
+   {
+    "event": "drum3",
+    "voice": "drum",
+    "start": 6.5,
+    "end": 8.0,
+    "sound": "tabla-dha",
+    "level": [
+     96,
+     96
+    ]
+   },
+   {
+    "event": "drum4",
+    "voice": "drum",
+    "start": 8.0,
+    "end": 9.0,
+    "sound": "tabla-na",
+    "level": [
+     96,
+     96
+    ]
+   }
+  ]
+ }
+}

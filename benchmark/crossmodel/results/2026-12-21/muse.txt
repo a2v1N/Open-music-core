@@ -1,0 +1,608 @@
+```json
+{
+ "model": "Kai (Muse Spark 1.3)",
+ "tools": "code interpreter (Python) for calculations",
+ "plans": {
+  "piece-1": [
+   {
+    "event": "violin1",
+    "start": 0,
+    "end": 0.6667,
+    "hz": 662.252,
+    "level": [
+     49,
+     64.67
+    ]
+   },
+   {
+    "event": "cello1",
+    "start": 0.0,
+    "end": 2.0,
+    "hz": 110.5,
+    "level": [
+     64,
+     64
+    ]
+   },
+   {
+    "event": "violin2",
+    "start": 0.6667,
+    "end": 1.0,
+    "hz": 743.352,
+    "level": [
+     64.67,
+     80.33
+    ]
+   },
+   {
+    "event": "violin3",
+    "start": 1.3333,
+    "end": 2.0,
+    "hz": 787.554,
+    "level": [
+     90.33,
+     96
+    ]
+   },
+   {
+    "event": "violin4",
+    "start": 2.0,
+    "end": 3.0,
+    "hz": 884.0,
+    "level": [
+     96,
+     96
+    ]
+   },
+   {
+    "event": "cello2",
+    "start": 2.0,
+    "end": 5.0,
+    "hz": 147.5,
+    "level": [
+     64,
+     64
+    ]
+   },
+   {
+    "event": "cello3",
+    "start": 2.0,
+    "end": 5.0,
+    "hz": 221.0,
+    "level": [
+     64,
+     64
+    ]
+   },
+   {
+    "event": "violin5",
+    "start": 3.0,
+    "end": 5.0,
+    "hz": 468.283,
+    "level": [
+     96,
+     96
+    ]
+   }
+  ],
+  "piece-2": [
+   {
+    "event": "saron1",
+    "start": 0.0,
+    "end": 1.0,
+    "hz": 268.0,
+    "level": [
+     80,
+     80
+    ]
+   },
+   {
+    "event": "violin1",
+    "start": 0.0,
+    "end": 1.5,
+    "hz": 293.665,
+    "level": [
+     64,
+     64
+    ]
+   },
+   {
+    "event": "cello1",
+    "start": 0.0,
+    "end": 2.0,
+    "hz": 73.078,
+    "level": [
+     96,
+     96
+    ]
+   },
+   {
+    "event": "saron2",
+    "start": 1.0,
+    "end": 1.5,
+    "hz": 405.509,
+    "level": [
+     80,
+     80
+    ]
+   },
+   {
+    "event": "saron3",
+    "start": 1.5,
+    "end": 2.25,
+    "hz": 231.295,
+    "level": [
+     80,
+     80
+    ]
+   },
+   {
+    "event": "violin2",
+    "start": 1.5,
+    "end": 2.5,
+    "hz": 440.509,
+    "level": [
+     64,
+     64
+    ]
+   },
+   {
+    "event": "cello2",
+    "start": 2.0,
+    "end": 3.5,
+    "hz": 109.493,
+    "level": [
+     96,
+     96
+    ]
+   },
+   {
+    "event": "saron4",
+    "start": 2.25,
+    "end": 3.5,
+    "hz": 616.058,
+    "level": [
+     80,
+     80
+    ]
+   },
+   {
+    "event": "violin3",
+    "start": 2.5,
+    "end": 3.5,
+    "hz": 734.029,
+    "level": [
+     64,
+     64
+    ]
+   }
+  ],
+  "piece-3": [
+   {
+    "event": "ney1",
+    "start": 0.0,
+    "end": 2.0,
+    "hz": 440.0,
+    "level": [
+     64,
+     64
+    ],
+    "glide_to_hz": 634.962,
+    "vibrato": {
+     "from": 1.0,
+     "rate": 5,
+     "depth": 25
+    }
+   },
+   {
+    "event": "ney2",
+    "start": 2.0,
+    "end": 4.0,
+    "hz": 634.962,
+    "level": [
+     64,
+     64
+    ]
+   },
+   {
+    "event": "ney3",
+    "start": 4.0,
+    "end": 6.0,
+    "hz": 587.33,
+    "level": [
+     64,
+     64
+    ],
+    "curve": [
+     [
+      4.0,
+      0
+     ],
+     [
+      4.5,
+      -150
+     ],
+     [
+      5.0,
+      0
+     ],
+     [
+      6.0,
+      50
+     ]
+    ]
+   },
+   {
+    "event": "setar1",
+    "start": 4.0,
+    "end": 4.5,
+    "hz": 293.665,
+    "level": [
+     96,
+     96
+    ]
+   },
+   {
+    "event": "setar2",
+    "start": 5.0,
+    "end": 6.0,
+    "hz": 293.665,
+    "level": [
+     96,
+     96
+    ],
+    "vibrato": {
+     "from": 5.0,
+     "rate": 6,
+     "depth": 10
+    }
+   },
+   {
+    "event": "setar3",
+    "start": 5.0,
+    "end": 6.0,
+    "hz": 440.0,
+    "level": [
+     96,
+     96
+    ],
+    "vibrato": {
+     "from": 5.0,
+     "rate": 6,
+     "depth": 10
+    }
+   }
+  ]
+ },
+ "document": {
+  "spec": "open-music-core/0.6",
+  "id": "written",
+  "metadata": {
+   "title": "Test piece"
+  },
+  "scales": {
+   "five": {
+    "degrees": [
+     "a",
+     "b",
+     "c",
+     "d",
+     "e"
+    ]
+   }
+  },
+  "timeline": {
+   "meter": [
+    {
+     "at": [
+      0,
+      1
+     ],
+     "free": true
+    },
+    {
+     "at": [
+      4,
+      1
+     ],
+     "numerator": 5,
+     "denominator": 8,
+     "groups": [
+      3,
+      2
+     ]
+    }
+   ],
+   "tempo": [
+    {
+     "at": [
+      0,
+      1
+     ],
+     "bpm": [
+      60,
+      1
+     ],
+     "beat": [
+      1,
+      1
+     ]
+    }
+   ]
+  },
+  "voices": [
+   {
+    "id": "flute"
+   },
+   {
+    "id": "drum"
+   }
+  ],
+  "events": [
+   {
+    "id": "flute1",
+    "voice": "flute",
+    "kind": "note",
+    "at": [
+     0,
+     1
+    ],
+    "duration": [
+     2,
+     1
+    ],
+    "pitch": {
+     "scale": "five",
+     "degree": "a",
+     "octave": 0
+    }
+   },
+   {
+    "id": "flute2",
+    "voice": "flute",
+    "kind": "note",
+    "at": [
+     2,
+     1
+    ],
+    "duration": [
+     2,
+     1
+    ],
+    "pitch": {
+     "scale": "five",
+     "degree": "c",
+     "octave": 0
+    }
+   },
+   {
+    "id": "flute3",
+    "voice": "flute",
+    "kind": "note",
+    "at": [
+     4,
+     1
+    ],
+    "duration": [
+     3,
+     2
+    ],
+    "pitch": {
+     "scale": "five",
+     "degree": "e",
+     "octave": 0
+    }
+   },
+   {
+    "id": "flute4",
+    "voice": "flute",
+    "kind": "note",
+    "at": [
+     11,
+     2
+    ],
+    "duration": [
+     1,
+     1
+    ],
+    "pitch": {
+     "scale": "five",
+     "degree": "a",
+     "octave": 1
+    }
+   },
+   {
+    "id": "flute5",
+    "voice": "flute",
+    "kind": "note",
+    "at": [
+     13,
+     2
+    ],
+    "duration": [
+     5,
+     2
+    ],
+    "pitch": {
+     "scale": "five",
+     "degree": "d",
+     "octave": 0
+    }
+   },
+   {
+    "id": "drum1",
+    "voice": "drum",
+    "kind": "unpitched",
+    "at": [
+     4,
+     1
+    ],
+    "duration": [
+     3,
+     2
+    ],
+    "unpitched": {
+     "sound": "tabla-dha"
+    }
+   },
+   {
+    "id": "drum2",
+    "voice": "drum",
+    "kind": "unpitched",
+    "at": [
+     11,
+     2
+    ],
+    "duration": [
+     1,
+     1
+    ],
+    "unpitched": {
+     "sound": "tabla-na"
+    }
+   },
+   {
+    "id": "drum3",
+    "voice": "drum",
+    "kind": "unpitched",
+    "at": [
+     13,
+     2
+    ],
+    "duration": [
+     3,
+     2
+    ],
+    "unpitched": {
+     "sound": "tabla-dha"
+    }
+   },
+   {
+    "id": "drum4",
+    "voice": "drum",
+    "kind": "unpitched",
+    "at": [
+     8,
+     1
+    ],
+    "duration": [
+     1,
+     1
+    ],
+    "unpitched": {
+     "sound": "tabla-na"
+    }
+   }
+  ],
+  "extensions": {
+   "omc.instruments/0.1": {
+    "voices": {
+     "flute": {
+      "instrument": "flute"
+     },
+     "drum": {
+      "instrument": "other",
+      "description": "percussion (tabla)"
+     }
+    }
+   },
+   "omc.tuning/0.2": {
+    "reference": {
+     "step": "A",
+     "octave": 4,
+     "hz": [
+      440,
+      1
+     ]
+    },
+    "scales": {
+     "five": {
+      "tonic": {
+       "hz": [
+        300,
+        1
+       ]
+      },
+      "period": [
+       1200,
+       1
+      ],
+      "degrees": {
+       "a": [
+        0,
+        1
+       ],
+       "b": [
+        240,
+        1
+       ],
+       "c": [
+        480,
+        1
+       ],
+       "d": [
+        720,
+        1
+       ],
+       "e": [
+        960,
+        1
+       ]
+      }
+     }
+    }
+   },
+   "omc.notation/0.1": {
+    "dynamics": [
+     {
+      "at": [
+       0,
+       1
+      ],
+      "mark": "mf",
+      "voices": [
+       "flute"
+      ]
+     },
+     {
+      "at": [
+       0,
+       1
+      ],
+      "mark": "f",
+      "voices": [
+       "drum"
+      ]
+     }
+    ]
+   },
+   "omc.inflection/0.1": {
+    "vibrato": {
+     "flute5": {
+      "rate": [
+       5,
+       1
+      ],
+      "depth": [
+       20,
+       1
+      ],
+      "from": [
+       0,
+       1
+      ]
+     }
+    }
+   }
+  }
+ },
+ "unclear": [
+  "Curve point seconds and vibrato 'from' seconds: the profile does not say whether plan times are absolute from the piece start or relative to the event; I chose absolute seconds from the piece start.",
+  "Accent level: the profile says an accent adds 10 but not whether it applies only at the start or for the whole note; I applied it at the start only, with the end level following the swell.",
+  "Staccato level end: 'level at its written end' was read literally, so a staccato note's end level is the level at its written (not sounding) end.",
+  "Fermata: 'everything ending at the same moment is held with it' was read as cello2/cello3 (ending with violin5's written end) being held to violin5's fermata end; no later events exist to wait.",
+  "Drum instrument: the given instrument list has no percussion entry, so the drum voice uses 'other' with description 'percussion (tabla)'.",
+  "Event ids for the written document are not specified in the task; I chose flute1-5 and drum1-4."
+ ]
+}
+```

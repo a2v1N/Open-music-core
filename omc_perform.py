@@ -260,10 +260,10 @@ def plan(document):
                 target = events[glides[event["id"]]]
                 note["glide_to_hz"] = hz(target["pitch"], target.get("voice"))
             if event["id"] in bends.get("curves", {}):
-                note["curve"] = [[round(clock.seconds(start + _rational(p["at"]), False), 6), round(float(_rational(p["cents"])), 4)] for p in bends["curves"][event["id"]]]
+                note["curve"] = [[round(clock.seconds(start + _rational(p["at"]), False) - begin, 6), round(float(_rational(p["cents"])), 4)] for p in bends["curves"][event["id"]]]
             if event["id"] in bends.get("vibrato", {}):
                 wave = bends["vibrato"][event["id"]]
-                note["vibrato"] = {"from": round(clock.seconds(start + _rational(wave.get("from", [0, 1])), False), 6),
+                note["vibrato"] = {"from": round(clock.seconds(start + _rational(wave.get("from", [0, 1])), False) - begin, 6),
                                    "rate": round(float(_rational(wave["rate"])), 6), "depth": round(float(_rational(wave["depth"])), 4)}
         else:
             note["sound"] = event["unpitched"]["sound"]
@@ -287,7 +287,7 @@ RATE, TABLE = 32000, 2048
 
 
 def bend(curve, wave, t):
-    """Frequency ratio at time t from a curve of [seconds, cents] and a vibrato."""
+    """Frequency ratio t seconds into a sound, from its curve of [seconds, cents] and its vibrato."""
     cents = 0.0
     if curve:
         if t <= curve[0][0]:
@@ -297,7 +297,7 @@ def bend(curve, wave, t):
         else:
             (t0, c0), (t1, c1) = next((a, b) for a, b in zip(curve, curve[1:]) if a[0] <= t < b[0])
             cents = c0 + (c1 - c0) * (t - t0) / (t1 - t0)
-    if wave and t > wave["from"]:
+    if wave and t >= wave["from"]:
         cents += wave["depth"] * math.sin(2 * math.pi * wave["rate"] * (t - wave["from"]))
     return 2 ** (cents / 1200)
 
@@ -351,7 +351,7 @@ def synthesise(performance, path):
                 amp += slope
                 step += change
             mix[start + i] += gain * wavetable[int(phase) % TABLE]
-            phase += step * bend(curve, wobble, note["start"] + i / RATE) if curve or wobble else step
+            phase += step * bend(curve, wobble, i / RATE) if curve or wobble else step
             live *= drop
     peak = max(max(mix, default=0), -min(mix, default=0), 1e-9)
     scale = 32767 * min(1.0, .9 / peak)

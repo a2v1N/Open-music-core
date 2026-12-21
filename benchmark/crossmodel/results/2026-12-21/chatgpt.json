@@ -1,0 +1,79 @@
+{
+ "model": "OpenAI GPT-6.2 (ChatGPT)",
+ "tools": "Python 3 for exact fractional arithmetic and numerical frequency calculations. Only the supplied test document was used. No external sources, reference implementation or expected conformance results were consulted.",
+ "plans": {
+  "piece-1": {
+   "right": 8,
+   "of": 8,
+   "remarks": []
+  },
+  "piece-2": {
+   "right": 9,
+   "of": 9,
+   "remarks": []
+  },
+  "piece-3": {
+   "right": 3,
+   "of": 6,
+   "remarks": [
+    "ney3: curve point 1 time: expected 4.0, got 0.0",
+    "ney3: curve point 2 time: expected 4.5, got 0.5",
+    "ney3: curve point 3 time: expected 5.0, got 1.0",
+    "ney3: curve point 4 time: expected 6.0, got 2.0",
+    "setar2: vibrato from: expected 5.0, got 0.0",
+    "setar3: vibrato from: expected 5.0, got 0.0"
+   ]
+  }
+ },
+ "unclear": [
+  "Production 2.3: It is unclear whether an accent adds 10 to both level endpoints or only the attack. I applied it to the attack of violin3 only, allowing its final level to follow the underlying swell. The alternative produces [90.333333, 106]. This needs a normative rule.",
+  "Production 2.1 and 2.3: Staccato shortens the sounding duration, but the level rule refers to the written end. I used the written endpoint level for violin2, yielding [64.666667, 80.333333]. Evaluating the swell at the actual sounding endpoint would instead yield [64.666667, 72.5]. The standard should explicitly distinguish these behaviours.",
+  "Production 2.3: Levels have a range of 0 through 127, but the specification does not require integer rounding of intermediate swell values. I preserved fractional levels and rounded them only for numerical presentation.",
+  "Production 2.2 and 3: The time coordinate of curves and vibrato in the performance plan is not explicitly defined as absolute or event-relative. I used event-relative seconds. Under an absolute-time interpretation, the ney3 curve would instead be [[4, 0], [4.5, -150], [5, 0], [6, 50]], and both final setar vibratos would start at 5 seconds.",
+  "Production 2.2: The vibrato objects for setar2 and setar3 omit from, but the supplied normative prose does not establish a default. I interpreted omission as [0, 1], meaning vibrato begins at the sounding note's start.",
+  "Production 2.2: A glide and a vibrato may coexist, but their mathematical composition is not explicitly defined. I interpret the glide as the instantaneous base frequency, moving linearly in hertz, with vibrato applied multiplicatively as a cents deviation from that frequency. Both instructions are retained in the plan.",
+  "Production 3: The example performance-plan description does not mention glide_to_hz, although the test explicitly requests it. I included that field as requested. The performance-plan output structure should itself have a normative schema.",
+  "Production 3: The ordering of simultaneous sounds in a performance plan is not defined. I retained their supplied event order. Comparing plans by event identifier would avoid treating equivalent differently ordered plans as unequal.",
+  "Production 2.1: I interpreted the fermata on violin5 as adding one second of global time at its written endpoint. Both cello notes ending at that same moment are therefore sustained until 5 seconds, rather than independently doubling their durations.",
+  "Task 2: I interpreted the flute's final degree d as belonging to the home register, rather than remaining in the preceding note's explicitly raised register.",
+  "Task 2: The percussion voice has no separate instrument mapping because the production profile requires an instrument mapping only for voices containing pitched notes. Its shared stroke identifiers establish the required percussion sounds. I used the optional role field to identify the voice as percussion.",
+  "Validation limitation: The supplied normative text and extension examples were sufficient to construct the document, but the actual JSON Schemas and official validator were not supplied. Production readiness was assessed against the written rules, not independently certified by the reference implementation."
+ ],
+ "document": [
+  {
+   "check": "is a valid OMC 0.6 document",
+   "passed": true,
+   "remark": ""
+  },
+  {
+   "check": "its extensions keep their rules",
+   "passed": true,
+   "remark": ""
+  },
+  {
+   "check": "is production-ready",
+   "passed": true,
+   "remark": ""
+  },
+  {
+   "check": "scale declared with its degrees in order",
+   "passed": true,
+   "remark": ""
+  },
+  {
+   "check": "free time, then 5/8 grouped 3+2",
+   "passed": true,
+   "remark": "[{\"at\": [0, 1], \"free\": true}, {\"at\": [4, 1], \"numerator\": 5, \"denominator\": 8, \"groups\": [3, 2]}]"
+  },
+  {
+   "check": "sounds as described (9 of 9)",
+   "passed": true,
+   "remark": ""
+  }
+ ],
+ "sounds_right": 20,
+ "sounds": 23,
+ "document_passed": true,
+ "sounds_right_under_clarified_text": 23,
+ "given_name": "ChatGPT"
+}

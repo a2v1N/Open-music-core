@@ -80,6 +80,11 @@ result for each, and eight scores with the exact performance each must give.
   edited and wrote short pieces in OMC without an error. They did equally well in
   MusicXML. **OMC has not been shown to make music easier for AI to understand.**
   In these tests it needed about 45% less text than MusicXML and several times more than ABC.
+- **Other systems:** in a [first round](benchmark/crossmodel/results/2026-12-21/README.md),
+  six AI systems were given only the text of the standard. Five wrote a correct score, and
+  five computed every frequency of a piece in two non-Western tunings within one cent of
+  the reference. They also found twelve unclear places in the text. It was one run each,
+  on small pieces, and not all six were independent.
 - **Adoption:** this is an experimental draft. No independent implementation or
   outside user is known yet. Version 1.0 [requires both](SPEC.md#11-versions).
 

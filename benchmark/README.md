@@ -111,4 +111,4 @@ which OMC does not store, and all enharmonic spellings count as correct.
 
 ## Across models
 
-The benchmarks above used models of one company. [crossmodel](crossmodel/README.md) is a test any model can take from one page: perform three scores and write one, from the text of the standard alone. No results are recorded yet.
+The benchmarks above used models of one company. [crossmodel](crossmodel/README.md) is a test any model can take from one page: perform three scores and write one, from the text of the standard alone. A [first round](crossmodel/results/2026-12-21/README.md) with six systems is recorded.

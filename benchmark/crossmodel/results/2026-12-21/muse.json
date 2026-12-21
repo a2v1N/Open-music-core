@@ -1,0 +1,66 @@
+{
+ "model": "Kai (Muse Spark 1.3)",
+ "tools": "code interpreter (Python) for calculations",
+ "plans": {
+  "piece-1": {
+   "right": 8,
+   "of": 8,
+   "remarks": []
+  },
+  "piece-2": {
+   "right": 9,
+   "of": 9,
+   "remarks": []
+  },
+  "piece-3": {
+   "right": 6,
+   "of": 6,
+   "remarks": []
+  }
+ },
+ "unclear": [
+  "Curve point seconds and vibrato 'from' seconds: the profile does not say whether plan times are absolute from the piece start or relative to the event; I chose absolute seconds from the piece start.",
+  "Accent level: the profile says an accent adds 10 but not whether it applies only at the start or for the whole note; I applied it at the start only, with the end level following the swell.",
+  "Staccato level end: 'level at its written end' was read literally, so a staccato note's end level is the level at its written (not sounding) end.",
+  "Fermata: 'everything ending at the same moment is held with it' was read as cello2/cello3 (ending with violin5's written end) being held to violin5's fermata end; no later events exist to wait.",
+  "Drum instrument: the given instrument list has no percussion entry, so the drum voice uses 'other' with description 'percussion (tabla)'.",
+  "Event ids for the written document are not specified in the task; I chose flute1-5 and drum1-4."
+ ],
+ "document": [
+  {
+   "check": "is a valid OMC 0.6 document",
+   "passed": true,
+   "remark": ""
+  },
+  {
+   "check": "its extensions keep their rules",
+   "passed": true,
+   "remark": ""
+  },
+  {
+   "check": "is production-ready",
+   "passed": true,
+   "remark": ""
+  },
+  {
+   "check": "scale declared with its degrees in order",
+   "passed": true,
+   "remark": ""
+  },
+  {
+   "check": "free time, then 5/8 grouped 3+2",
+   "passed": true,
+   "remark": "[{\"at\": [0, 1], \"free\": true}, {\"at\": [4, 1], \"numerator\": 5, \"denominator\": 8, \"groups\": [3, 2]}]"
+  },
+  {
+   "check": "sounds as described (9 of 9)",
+   "passed": true,
+   "remark": ""
+  }
+ ],
+ "sounds_right": 23,
+ "sounds": 23,
+ "document_passed": true,
+ "sounds_right_under_clarified_text": 20,
+ "given_name": "Kai"
+}

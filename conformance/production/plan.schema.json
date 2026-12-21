@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/a2v1N/Open-music-core/main/conformance/production/plan.schema.json",
+  "title": "Performance plan, production profile 0.2",
+  "type": "object",
+  "required": [
+    "notes"
+  ],
+  "properties": {
+    "assumed": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "What the score left unwritten; empty for a production-ready score."
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "event",
+          "start",
+          "end",
+          "level"
+        ],
+        "properties": {
+          "event": {
+            "type": "string",
+            "minLength": 1
+          },
+          "voice": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "instrument": {
+            "type": "string"
+          },
+          "grace": {
+            "const": true
+          },
+          "start": {
+            "type": "number",
+            "minimum": 0
+          },
+          "end": {
+            "type": "number",
+            "minimum": 0
+          },
+          "hz": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "sound": {
+            "type": "string",
+            "minLength": 1
+          },
+          "glide_to_hz": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "curve": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "items": false,
+              "minItems": 2
+            }
+          },
+          "vibrato": {
+            "type": "object",
+            "required": [
+              "from",
+              "rate",
+              "depth"
+            ],
+            "properties": {
+              "from": {
+                "type": "number",
+                "minimum": 0
+              },
+              "rate": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "depth": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "additionalProperties": false
+          },
+          "level": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 127
+              },
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 127
+              }
+            ],
+            "items": false,
+            "minItems": 2
+          },
+          "techniques": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "hz"
+            ],
+            "not": {
+              "required": [
+                "sound"
+              ]
+            }
+          },
+          {
+            "required": [
+              "sound"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "hz"
+                  ]
+                },
+                {
+                  "required": [
+                    "glide_to_hz"
+                  ]
+                },
+                {
+                  "required": [
+                    "curve"
+                  ]
+                },
+                {
+                  "required": [
+                    "vibrato"
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

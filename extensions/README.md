@@ -26,6 +26,8 @@ extension errors apart from core errors.
   one group. `at` is the written position and may differ after a barline or rest.
 - **Notation:** a slur must end on a later event. Dynamics without `voices` apply to all.
 - **Instruments:** use an identifier from the list, or `other` with a `description`.
+- **Expression:** in a glide, `from` is the note that glides and `to` the note whose
+  pitch it reaches.
 - **Tuning, expression:** their meaning in sound is defined in [PRODUCTION.md](../PRODUCTION.md).
   Spans end after they start and do not overlap within a voice. No tempo marker lies
   inside a tempo ramp. `riz` is the tremolo of Persian plucked instruments.

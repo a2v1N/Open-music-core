@@ -1,6 +1,6 @@
 """Score one model's answer to the cross-model test.
 
-  python benchmark/crossmodel/check.py ANSWER.txt [--json OUT.json]
+  python benchmark/crossmodel/check.py ANSWER.txt [--json OUT.json] [--expected OLD.json]
 
 ANSWER.txt is the model's reply as it came: the JSON object, with or without a code
 block and text around it. Times must agree within a millisecond, frequencies within
@@ -158,8 +158,8 @@ def check_document(expected, document):
     return checks
 
 
-def score(answer):
-    expected = json.loads((HERE / "expected.json").read_text())
+def score(answer, expected=None):
+    expected = json.loads(Path(expected or HERE / "expected.json").read_text())
     result = dict(model=str(answer.get("model", "not stated")), tools=str(answer.get("tools", "not stated")), plans={}, unclear=answer.get("unclear", []))
     plans = answer.get("plans") if isinstance(answer.get("plans"), dict) else {}
     for name in ("piece-1", "piece-2", "piece-3"):
@@ -176,9 +176,10 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("answer", type=Path)
     parser.add_argument("--json", type=Path)
+    parser.add_argument("--expected", type=Path, help="expected answers of an earlier round, kept beside its results")
     args = parser.parse_args(argv)
     try:
-        result = score(read_answer(args.answer.read_text(encoding="utf-8")))
+        result = score(read_answer(args.answer.read_text(encoding="utf-8")), args.expected)
     except (OSError, ValueError) as error:
         print(f"{args.answer}: {error}", file=sys.stderr)
         return 2

@@ -157,11 +157,23 @@ class Performance(unittest.TestCase):
 
     def test_curve_and_vibrato(self):
         notes = sounds(production("inflection"))
+        # Seconds count from the start of each sound.
         self.assertEqual(notes["bend"]["curve"], [[0.5, 0], [1, 200], [1.5, -50]])
-        self.assertEqual(notes["shake"]["vibrato"], {"from": 2.5, "rate": 5, "depth": 30})
-        self.assertEqual(notes["both"]["curve"], [[4, -100], [4.25, 0]])
-        self.assertEqual(notes["both"]["vibrato"], {"from": 4, "rate": 5.5, "depth": 12.5})
+        self.assertEqual((notes["shake"]["start"], notes["shake"]["vibrato"]), (2, {"from": 0.5, "rate": 5, "depth": 30}))
+        self.assertEqual((notes["both"]["start"], notes["both"]["curve"]), (4, [[0, -100], [0.25, 0]]))
+        self.assertEqual(notes["both"]["vibrato"], {"from": 0, "rate": 5.5, "depth": 12.5})
         self.assertNotIn("curve", notes["shake"])
+
+    def test_published_plans_have_the_published_shape(self):
+        from jsonschema import Draft202012Validator
+        validator = Draft202012Validator(json.loads((PLANS / "plan.schema.json").read_text()))
+        for path in [*PLANS.glob("*.plan.json")]:
+            self.assertEqual([e.message for e in validator.iter_errors(json.loads(path.read_text()))], [], path.name)
+        self.assertEqual(list(validator.iter_errors(plan(load_document(ROOT / "examples/shur-for-ensemble.omc.json")))), [])
+
+    def test_accent_belongs_to_the_start_only(self):
+        notes = sounds(production("swell-and-accents"))
+        self.assertEqual(notes["e1"]["level"], [(49 + 96) / 2 + 10, 96])
 
     def test_meter_does_not_move_any_sound(self):
         document = production("strokes")

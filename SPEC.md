@@ -135,6 +135,12 @@ Every event has an `id`, a position `at` and a `duration`. It SHOULD have a
 | `rest` | | `pitch`, `unpitched` |
 | `unpitched` | `unpitched` with a `sound` name | `pitch` |
 
+```json
+{ "id": "n1", "voice": "v", "kind": "note", "at": [0, 1], "duration": [1, 1], "pitch": { "step": "C", "octave": 4 } }
+{ "id": "r1", "voice": "v", "kind": "rest", "at": [1, 1], "duration": [1, 2] }
+{ "id": "d1", "voice": "d", "kind": "unpitched", "at": [0, 1], "duration": [1, 1], "unpitched": { "sound": "tabla-dha" } }
+```
+
 A rest MUST state its `kind`. For the others it may be left out, but SHOULD be
 written. Events may overlap, also within one voice; a chord is several events at
 one position. The order of the list carries no meaning. Silence needs no rest: use

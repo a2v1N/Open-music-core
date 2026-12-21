@@ -1,0 +1,75 @@
+{
+ "model": "OpenAI ChatGPT (version unknown)",
+ "tools": "none",
+ "plans": {
+  "piece-1": {
+   "right": 7,
+   "of": 8,
+   "remarks": [
+    "violin3: level at end: expected 96.0, got 106.0"
+   ]
+  },
+  "piece-2": {
+   "right": 9,
+   "of": 9,
+   "remarks": []
+  },
+  "piece-3": {
+   "right": 3,
+   "of": 6,
+   "remarks": [
+    "ney3: curve point 1 time: expected 4.0, got 0.0",
+    "ney3: curve point 2 time: expected 4.5, got 0.5",
+    "ney3: curve point 3 time: expected 5.0, got 1.0",
+    "ney3: curve point 4 time: expected 6.0, got 2.0",
+    "setar2: vibrato from: expected 5.0, got 0.0",
+    "setar3: vibrato from: expected 5.0, got 0.0"
+   ]
+  }
+ },
+ "unclear": [
+  "Fermata: I read 'everything ending at the same moment is held with it' as extending every event ending at that moment to the new end of the fermata-bearing event. Thus cello2 and cello3 in piece-1 are held to the end of violin5.",
+  "Accent: I read 'an accent adds 10' as adding 10 to both the start and end level of the accented note. Thus violin3 in piece-1 has level [90.3333, 106.0000].",
+  "Articulation and level: production says a sustained note moves to the level at its written end. For a shortened staccato note, I used the written-end level as the level's end value even though the sounding end is earlier.",
+  "Glide: I read omc.expression/0.1 glide from A to B as applying to the source event A, moving during A toward B's pitch. Thus ney1 in piece-3 has glide_to_hz equal to ney2's frequency.",
+  "Curve and vibrato times in the plan: I wrote them as seconds from the start of the event, not absolute seconds from the start of the piece.",
+  "Vibrato without 'from': I treated an omitted from as starting at the beginning of the note; setar2 and setar3 in piece-3 therefore have from 0.0000."
+ ],
+ "document": [
+  {
+   "check": "is a valid OMC 0.6 document",
+   "passed": true,
+   "remark": ""
+  },
+  {
+   "check": "its extensions keep their rules",
+   "passed": true,
+   "remark": ""
+  },
+  {
+   "check": "is production-ready",
+   "passed": true,
+   "remark": ""
+  },
+  {
+   "check": "scale declared with its degrees in order",
+   "passed": true,
+   "remark": ""
+  },
+  {
+   "check": "free time, then 5/8 grouped 3+2",
+   "passed": true,
+   "remark": "[{\"at\": [0, 1], \"free\": true}, {\"at\": [4, 1], \"numerator\": 5, \"denominator\": 8, \"groups\": [3, 2]}]"
+  },
+  {
+   "check": "sounds as described (9 of 9)",
+   "passed": true,
+   "remark": ""
+  }
+ ],
+ "sounds_right": 19,
+ "sounds": 23,
+ "document_passed": true,
+ "sounds_right_under_clarified_text": 22,
+ "given_name": "Speedseek"
+}

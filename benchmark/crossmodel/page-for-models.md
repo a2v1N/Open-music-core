@@ -837,6 +837,12 @@ Every event has an `id`, a position `at` and a `duration`. It SHOULD have a
 | `rest` | | `pitch`, `unpitched` |
 | `unpitched` | `unpitched` with a `sound` name | `pitch` |
 
+```json
+{ "id": "n1", "voice": "v", "kind": "note", "at": [0, 1], "duration": [1, 1], "pitch": { "step": "C", "octave": 4 } }
+{ "id": "r1", "voice": "v", "kind": "rest", "at": [1, 1], "duration": [1, 2] }
+{ "id": "d1", "voice": "d", "kind": "unpitched", "at": [0, 1], "duration": [1, 1], "unpitched": { "sound": "tabla-dha" } }
+```
+
 A rest MUST state its `kind`. For the others it may be left out, but SHOULD be
 written. Events may overlap, also within one voice; a chord is several events at
 one position. The order of the list carries no meaning. Silence needs no rest: use
@@ -1012,7 +1018,8 @@ MUST, SHOULD and MAY are used as in SPEC.md.
 It is a conforming OMC document without extension errors, in which:
 
 1. every sounding event has a voice;
-2. every voice with pitched notes has an instrument in `omc.instruments/0.1`;
+2. every voice with pitched notes has an instrument in `omc.instruments/0.1`; a voice
+   with unpitched sounds only needs none;
 3. every unpitched sound is one of the `sounds` in
    [instruments.json](extensions/omc.instruments/0.1/instruments.json), or one of the
    [shared strokes](extensions/omc.strokes/0.1/vocabulary.json), or is defined in the
@@ -1041,13 +1048,14 @@ interpretation; then it is an interpretation, and should be called one.
   `60 × L / (b − a) × ln(1 + (b − a) × q / (a × L))`. The final tempo then stays until
   the next tempo marker.
 - A **fermata** makes the event last twice its written time. Everything ending at the
-  same moment is held with it, and everything later waits. Where several end together,
-  the longest counts.
+  same moment is held with it, and everything later waits. Where several events with a
+  fermata end together, the longest of those counts.
 - **Grace notes** start on the beat. Each of `n` steps lasts an eighth of a quarter
   note, or the main note's length divided by `2n` if that is shorter. The main note
   follows and ends where it would have ended.
 - **Articulation** sets how much of the length sounds: staccatissimo ¼, staccato and
   spiccato ½, detached-legato ¾, all else in full. With several, the shortest wins.
+  It changes the end of the sound and nothing else.
 - **Pedal:** a note ending after `from` and no later than `to` sounds until `to`.
 
 ### 2.2 Pitch
@@ -1071,20 +1079,25 @@ of its `tonic`: the `hz` given, or that of the letter pitch given, by the rule a
 
 `frequency = t × 2^((P × octave + cents of the degree) / 1200)`
 
-A scale without a tuning has no frequencies. A performing system MUST NOT guess them.
+The period belongs to the scale alone: the tuning's `octave` is for letters and does
+not change it. A scale without a tuning has no frequencies. A performing system MUST NOT guess them.
 
 **Movement inside a note** is a number of cents added to the note's pitch at each
 moment, the sum of the two below. Time `τ` is in seconds.
 
 - A **curve** is a list of points. Each stands at its `at`, counted in quarter notes
-  from the start of the event and turned into seconds by section 2.1. Between two
+  from the start of the note and turned into seconds by section 2.1. If grace notes
+  come first, the count begins where the main note begins. Between two
   points the cents move in a straight line over seconds. Before the first point they
   have its value, and after the last, its value.
 - A **vibrato** adds `depth × sin(2π × rate × (τ − τ₀))` from `τ₀`, the moment of its
-  `from`, and nothing before. It starts by rising.
+  `from`, and nothing before. It starts by rising. Without `from` it begins with the note.
 
-A **glide** moves evenly in hertz from its note's pitch to the target's during the
-note. A note MUST NOT have both a glide and a curve.
+A **glide** names two notes. The note named `from` is the one that glides: during its
+whole sounding length its frequency moves evenly in hertz from its own pitch to the
+pitch of the note named `to`. The note named `to` is not changed. A note MUST NOT have
+both a glide and a curve. It may have a glide and a vibrato; the cents of the vibrato
+are then added to the gliding pitch at each moment.
 
 ### 2.3 Level
 
@@ -1104,8 +1117,12 @@ mark the level is `mf`.
   `sfp` and `sfzp` add 16 and leave `p`; `sfpp` leaves `pp`. `fp` attacks at `f` and leaves
   `p`; `pf` the reverse.
 - An accent adds 10 and a strong accent 20. No level exceeds 127.
+- Accents and the additions of `sf` and its kind belong to **the start of the note
+  only**. The level at its end is worked out as if they were not there.
 - A velocity in `omc.midi/0.1` replaces all of this for its event.
-- A sustained note moves from its level at the start to the level at its written end.
+- A note moves from its level at the start to the level in force at its **written**
+  end, also when articulation makes the sound stop earlier.
+- Levels are not rounded to whole numbers.
 
 ### 2.4 Instruments and technique
 
@@ -1115,11 +1132,26 @@ in words shared by all; one that cannot be done is reported.
 
 ## 3. The performance plan
 
-`python omc_perform.py plan FILE` prints the result of these rules: for every sound its
-start and end in seconds, its frequency in hertz and its level; and where they exist,
-its `curve` as points of seconds and cents, and its `vibrato` as start, rate and depth. **Two systems speak the same
-language if they reach the same plan from the same score.** Times should agree within a
-millisecond, frequencies within one cent and levels within one.
+The result of these rules is the **performance plan**: a list with one entry for every
+sound. `python omc_perform.py plan FILE` prints it.
+
+| Member | Meaning |
+| --- | --- |
+| `event` | the id of the event that sounds |
+| `voice`, `instrument` | as written in the score, if any |
+| `grace` | `true` for a grace note; its `event` is the note it precedes |
+| `start`, `end` | seconds from the start of the piece |
+| `hz` | frequency of a pitched sound; or `sound`, the name of an unpitched one |
+| `glide_to_hz` | the frequency a gliding note reaches at its end |
+| `curve` | points of `[seconds, cents]`; **seconds count from this sound's `start`** |
+| `vibrato` | `from` in seconds, **counted from this sound's `start`**, `rate` in cycles a second, `depth` in cents |
+| `level` | two numbers: the level at the start and at the end |
+| `techniques` | as written in the score, if any |
+
+The order of the list carries no meaning; compare plans by `event`. **Two systems speak
+the same language if they reach the same plan from the same score.** Times should agree
+within a millisecond, frequencies within one cent and levels within one. The shape of a
+plan is also given as a [schema](conformance/production/plan.schema.json).
 
 [`conformance/production`](conformance/production) holds scores and expected plans.
 
@@ -1177,6 +1209,8 @@ extension errors apart from core errors.
   one group. `at` is the written position and may differ after a barline or rest.
 - **Notation:** a slur must end on a later event. Dynamics without `voices` apply to all.
 - **Instruments:** use an identifier from the list, or `other` with a `description`.
+- **Expression:** in a glide, `from` is the note that glides and `to` the note whose
+  pitch it reaches.
 - **Tuning, expression:** their meaning in sound is defined in [PRODUCTION.md](../PRODUCTION.md).
   Spans end after they start and do not overlap within a voice. No tempo marker lies
   inside a tempo ramp. `riz` is the tremolo of Persian plucked instruments.

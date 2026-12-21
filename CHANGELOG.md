@@ -19,6 +19,15 @@
 - [docs/foundations.md](docs/foundations.md) gives the history and reasons behind these rules.
 - The Shur example tunes its koron about 60 cents flat, as measured in practice; it was 40.
 
+### After the first cross-model test
+
+- Add a [test any model can take](benchmark/crossmodel/README.md) from one page, with a checker.
+- Record the [first round](benchmark/crossmodel/results/2026-12-21/README.md) with six systems.
+- Clarify twelve places the systems found unclear. Curve and vibrato times in a
+  performance plan now count from the start of each sound; accents belong to the start
+  of a note only; the note that glides is the one named `from`.
+- Define the shape of a performance plan, with a schema.
+
 ## Earlier, before 0.6
 
 - Add the [production profile](PRODUCTION.md): what a score needs so that any system can

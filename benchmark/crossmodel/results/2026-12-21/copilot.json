@@ -1,0 +1,60 @@
+{
+ "model": "M365 Copilot (GPT-6 reasoning)",
+ "tools": "office365_open, container.exec (Python calculations)",
+ "plans": {
+  "piece-1": {
+   "right": 7,
+   "of": 8,
+   "remarks": [
+    "violin3: level at end: expected 96.0, got 106"
+   ]
+  },
+  "piece-2": {
+   "right": 7,
+   "of": 9,
+   "remarks": [
+    "cello1: hz: expected 73.07772, got 73.416",
+    "cello2: hz: expected 109.492865, got 110.0"
+   ]
+  },
+  "piece-3": {
+   "right": 3,
+   "of": 6,
+   "remarks": [
+    "ney3: curve point 1 time: expected 4.0, got 0.0",
+    "ney3: curve point 2 time: expected 4.5, got 0.5",
+    "ney3: curve point 3 time: expected 5.0, got 1.0",
+    "ney3: curve point 4 time: expected 6.0, got 2.0",
+    "setar2: vibrato from: expected 5.0, got 0.0",
+    "setar3: vibrato from: expected 5.0, got 0.0"
+   ]
+  }
+ },
+ "unclear": [
+  "The production profile states that a fermata doubles an event's written duration and holds everything ending at the same moment. For piece-1, I interpreted this as extending violin5 from its nominal end at 4.0000 seconds to 5.0000 seconds, while also extending cello2 and cello3, which share its nominal ending position, to 5.0000 seconds.",
+  "The production profile does not explicitly distinguish the sounding endpoint of a staccato note from the endpoint used to calculate its final dynamic level. I used the shortened sounding endpoint for violin2 and setar1, but calculated violin2's final level at its full written endpoint.",
+  "The specification says accents add 10 to the level of notes starting at their position, but does not explicitly say whether that addition persists throughout a sustained note. I applied the addition to both the starting and ending levels of violin3.",
+  "The specification does not explicitly say whether a glide and vibrato may coexist on one event. It prohibits combining a glide with a curve, but not with vibrato. I therefore retained both the glide and vibrato for ney1.",
+  "The production profile describes curves using points whose positions are counted from the beginning of an event, while the performance-plan description calls for points expressed in seconds. I reported ney3's curve using seconds relative to the start of ney3, rather than absolute performance time.",
+  "The vibrato definition specifies its start using a position within the event, but the performance-plan description does not explicitly specify whether the reported start is absolute or event-relative. I used event-relative seconds for vibrato, giving ney1 a start of 1.0000 and the two setar events a start of 0.0000.",
+  "The production profile specifies that a glide moves evenly in hertz during the note but does not explicitly address the interaction between the glide's target frequency and simultaneous vibrato. I reported the unmodulated destination frequency in glide_to_hz and kept vibrato as a separate modulation.",
+  "The production profile does not explicitly prescribe rounding of calculated levels, although it specifies agreement within one level unit. I retained fractional levels where a swell produces them.",
+  "The instructions for the written score identify drum as percussion without specifying an instrument identifier. I used instrument other with description tabla percussion, because tabla is not included in the supplied instrument identifier list.",
+  "The production-ready requirements specify an instrument for voices with pitched notes but do not explicitly require one for an exclusively unpitched voice. I nevertheless included an instrument description for drum.",
+  "The phrase 'The id is written' was interpreted literally as requiring the document identifier written.",
+  "The standard does not specify whether an event list must be ordered chronologically. It explicitly states that event-list order carries no meaning, so I preserved a voice-grouped ordering in the generated document.",
+  "The production profile does not specify an acoustic frequency for unpitched percussion events. The generated score therefore names the tabla strokes without inventing frequencies."
+ ],
+ "document": [
+  {
+   "check": "is a valid OMC 0.6 document",
+   "passed": false,
+   "remark": "/events/5/unpitched: 'tabla-dha' is not of type 'object'; /events/6/unpitched: 'tabla-na' is not of type 'object'; /events/7/unpitched: 'tabla-dha' is not of type 'object'"
+  }
+ ],
+ "sounds_right": 17,
+ "sounds": 23,
+ "document_passed": false,
+ "sounds_right_under_clarified_text": 20,
+ "given_name": "Microsoft 365 Copilot"
+}
