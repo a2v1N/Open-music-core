@@ -48,11 +48,21 @@ treating a converted file as equal to its source.
 - `.mxl`, `.musicxml` and `.xml` in UTF-8, score-partwise.
 - **Repeats and endings** are written out in playing order. Meter, tempo and key
   return to their written state after a jump. A tie or slur cannot cross a jump.
+- **Da capo, dal segno, fine and coda** are written out from playback attributes and
+  common wordings. On the return, repeats are not taken and only last endings are
+  played. Where a minuet has no "Fine", the end is inferred from "Trio" or from the
+  usual four repeated sections. Always check the `jump-expanded` notice.
+- **Your own playing order:** `--play 1-28,1-55,29-55` replaces all written signs. Count
+  measures from 1 at the first measure in the file, whatever numbers are printed.
+- **A first ending with no written start** gets the length of the next ending
+  (`ending-start-inferred`).
 - **Transposing parts** become sounding pitch, and their key signature follows.
 - **Pickups and split bars:** the meter is restated after an irregular bar, because
   in OMC every meter marker starts a bar.
 - **Differing key signatures** are kept for the voices of each part. If parts only label
   the mode differently, the mode is omitted (`key-mode-conflict`).
+- **Different meters or tempos at one time:** OMC has one of each. The first written is
+  used for all, with a loss notice. Note positions stay exact.
 - **Ties without a matching note** are dropped and both notes kept (`tie-unresolved`).
 - **Cue notes** are dropped, since the part does not sound them. Their time is kept.
 - **Bars of unequal length across parts** are padded to the meter
@@ -61,8 +71,8 @@ treating a converted file as equal to its source.
 - On export, silence is written as hidden rests with ids starting `omc-spacer-`, which
   the importer recognises.
 
-Rejected: da capo, dal segno and coda, as attributes or recognisable text; repeats
-inside a bar; endings that skip a pass; more than 32 passes; unmeasured or composite
+Rejected: jumps described in words with no single reading, unless you give `--play`;
+repeats inside a bar; endings that skip a pass; more than 32 passes; unmeasured or composite
 meters; nontraditional keys; XML entities. Limits: 10,000 measures, 64 MB unpacked.
 
 ## MIDI details
@@ -83,9 +93,13 @@ meters; nontraditional keys; XML entities. Limits: 10,000 measures, 64 MB unpack
 | --- | --- |
 | Profile 0.2 | 193 (33%) |
 | Profile 0.3 | 484 (83%) |
-| Profile 0.4 | 565 (97%): all 410 by Bach, 155 of 175 others |
+| Profile 0.4, first release | 565 (97%) |
+| Profile 0.4 with jumps | 583 (99.7%): all 410 by Bach, 173 of 175 others |
 
-Before release, 190 of the accepted scores (all but Bach, plus every twelfth Bach file)
+The remaining two, a Beethoven and a Mozart movement, explain their repeats in a
+sentence. Both convert with `--play`.
+
+After the jumps were added, 208 of the accepted scores (all but Bach, plus every twelfth Bach file)
 were exported and imported again. Every note, length, articulation, slur, dynamic mark
 and bar start came back the same. A one-off comparison of pitches with Music21 on scores
 without repeats agreed fully for 106 of 125. The rest differ mainly in how unmatched ties are

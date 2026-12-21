@@ -362,6 +362,7 @@ class XMLInterchange(unittest.TestCase):
                xml_score('<barline><repeat direction="backward"/></barline>'),
                xml_score('<direction><direction-type><words>D.C. al Fine</words></direction-type></direction>'+note_xml('<rest/>')),
                xml_score('<direction><direction-type><words>Menuetto da capo</words></direction-type></direction>'+note_xml('<rest/>')),
+               xml_score('<sound forward-repeat="yes"/>'+note_xml('<rest/>')),
                xml_score('<attributes><divisions>0</divisions></attributes>')]
         for data in cases:
             with self.subTest(data=data):
@@ -384,12 +385,16 @@ class RepeatsAndGraceNotes(unittest.TestCase):
         return f'<note><pitch><step>{step}</step><octave>4</octave></pitch><duration>4</duration>{extra}</note>'
 
     @staticmethod
-    def parse(*parts):
+    def source(*parts):
         names="".join(f'<score-part id="P{i}"><part-name/></score-part>' for i in range(len(parts)))
         body="".join(f'<part id="P{i}">'+"".join(
             f'<measure number="{n+1}">'+('<attributes><divisions>1</divisions></attributes>' if not n else '')+m+'</measure>'
             for n,m in enumerate(p))+'</part>' for i,p in enumerate(parts))
-        return import_musicxml(('<score-partwise version="4.0"><part-list>'+names+'</part-list>'+body+'</score-partwise>').encode())
+        return ('<score-partwise version="4.0"><part-list>'+names+'</part-list>'+body+'</score-partwise>').encode()
+
+    @classmethod
+    def parse(cls,*parts):
+        return import_musicxml(cls.source(*parts))
 
     def played(self,*measures):
         d,_=self.parse(measures)
@@ -440,6 +445,59 @@ class RepeatsAndGraceNotes(unittest.TestCase):
         d,_=self.parse((self.bar("A"),three+tempo+short+self.BACKWARD))
         self.assertEqual([(m["at"],m["numerator"]) for m in d["timeline"]["meter"]],[([0,1],4),([4,1],3),([7,1],4),([11,1],3)])
         self.assertEqual([(m["at"],m["bpm"][0]) for m in d["timeline"]["tempo"]],[([0,1],120),([4,1],60),([7,1],120),([11,1],60)])
+
+    @staticmethod
+    def words(text):
+        return f'<direction><direction-type><words>{text}</words></direction-type></direction>'
+
+    def test_da_capo_dal_segno_and_coda(self):
+        b=self.bar;f=self.FORWARD;r=self.BACKWARD;e=self.ending;w=self.words
+        fine=w("Fine")
+        cases=[# Repeats are not taken on the return.
+               ("AABCCABC",(b("A")+r,b("B"),f+b("C")+'<sound dacapo="yes"/>'+r)),
+               ("ABCDAB",(b("A"),b("B")+'<sound fine="yes"/>',b("C"),b("D")+w("D.C. al Fine"))),
+               ("ABCDBC",(b("A"),'<sound segno="segno"/>'+b("B"),b("C")+fine,b("D")+'<sound dalsegno="segno"/>')),
+               ("ABCDABE",(b("A"),b("B")+w("To Coda"),b("C"),b("D")+w("D.C. al Coda"),w("Coda")+b("E"))),
+               # A first ending is skipped on the return and the last one played.
+               ("ABACDAC",(f+b("A"),e("1",b("B"),True),e("2",b("C")+fine),b("D")+w("Da Capo al Fine"))),
+               # Printed words may stand a bar early.
+               ("ABCDA",(b("A"),w("Trio")+b("B"),b("C")+w("Menuetto D.C."),b("D"))),
+               ("AABBCCDDAB",(b("A")+r,f+b("B")+r,f+b("C")+r,f+b("D")+w("M.D.C.")+r))]
+        for want,measures in cases:
+            with self.subTest(want=want):
+                self.assertEqual(self.played(*measures),want)
+                self.assertIn("jump-expanded",[n["code"] for n in self.parse(measures)[1].notices])
+
+    def test_unclear_jumps_need_a_given_order(self):
+        b=self.bar;w=self.words
+        cases=[(b("A"),b("B")+w("D.C. al Fine")),(b("A"),b("B")+w("D.S. al Fine")),(b("A"),b("B")+w("D.C.")),
+               (b("A")+w("Fine"),b("B")+w("Fine"),b("C")+w("D.C. al Fine")),
+               (b("A"),b("B")+'<sound dacapo="yes"/>',b("C")),
+               (b("A"),b("B")+w("Da capo, but only if the singer is ready"))]
+        for measures in cases:
+            with self.subTest(measures=measures):
+                with self.assertRaises(ConversionError):self.parse(measures)
+        data=self.source(cases[-1])
+        d,r=import_musicxml(data,play="1-2, 1")
+        self.assertEqual([e["pitch"]["step"] for e in d["events"]],["A","B","A"])
+        self.assertIn("play-order-given",[n["code"] for n in r.notices])
+        for bad in ("","0-1","2-1","1-3","x","1,,2"):
+            with self.subTest(bad=bad):
+                with self.assertRaisesRegex(ConversionError,"--play"):import_musicxml(data,play=bad)
+
+    def test_first_ending_without_a_start(self):
+        b=self.bar;f=self.FORWARD
+        lost='<barline location="right"><ending number="" type="stop"/><repeat direction="backward"/></barline>'
+        d,r=self.parse((f+b("A"),b("B")+lost,self.ending("2",b("C")),b("D")))
+        self.assertEqual("".join(e["pitch"]["step"] for e in d["events"]),"ABACD")
+        self.assertIn("ending-start-inferred",[n["code"] for n in r.notices])
+
+    def test_parts_with_different_meters_or_tempos(self):
+        meter=lambda n:f'<attributes><time><beats>{n}</beats><beat-type>4</beat-type></time></attributes>'
+        d,r=self.parse((meter(4)+'<sound tempo="60"/>'+self.bar("A"),self.bar("A")),(meter(2)+'<sound tempo="70"/>'+self.bar("C"),self.bar("C")))
+        self.assertEqual(d["timeline"]["meter"],[dict(at=[0,1],numerator=4,denominator=4)])
+        self.assertEqual(d["timeline"]["tempo"][0]["bpm"],[60,1])
+        self.assertLessEqual({"meter-conflict","tempo-conflict"},{n["code"] for n in r.notices})
 
     def test_tie_across_jump(self):
         start='<tie type="start"/>';stop='<tie type="stop"/>'
@@ -572,10 +630,6 @@ class ExactNumberInterchange(unittest.TestCase):
         self.assertEqual(signature(x),signature(d))
         self.assertEqual(x["timeline"],d["timeline"])
         self.assertEqual(m["timeline"],d["timeline"])
-
-    def test_sound_playback_jump_rejected(self):
-        with self.assertRaisesRegex(ConversionError,"Playback jumps"):
-            import_musicxml(xml_score('<sound dacapo="yes"/>'))
 
     def test_sound_offset_overrides_direction_offset(self):
         d,_=import_musicxml(xml_score('<attributes><divisions>4</divisions></attributes>'

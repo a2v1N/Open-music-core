@@ -60,8 +60,8 @@ result for each.
 
 ## What is proven, and what is not
 
-- **Real scores:** the MusicXML importer accepts 565 of the 585 scores packaged with
-  Music21. Accepting a file is not proof that every detail was read correctly.
+- **Real scores:** the MusicXML importer accepts 583 of the 585 scores packaged with
+  Music21. The other two describe their repeats in prose and need a playing order from you. Accepting a file is not proof that every detail was read correctly.
 - **AI models:** in two small [benchmarks](benchmark/README.md), three Claude models read,
   edited and wrote short pieces in OMC without an error. They did equally well in
   MusicXML. **OMC has not been shown to make music easier for AI to understand.**

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- MusicXML import writes out da capo, dal segno, fine and coda, and accepts a playing
+  order with `--play` where the score has no single reading.
+- Repair first endings without a start; accept chord notes written in another voice, and
+  parts with different meters or tempos, each with a notice. 583 of 585 real scores import.
+
 ## 0.5 — a language for exchange between AI systems (draft)
 
 - Add [SPEC.md](SPEC.md), a normative text with conformance classes.

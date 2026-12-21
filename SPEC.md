@@ -218,6 +218,6 @@ hold misleading instructions aimed at AI systems; rule 9.7 applies.
 
 ## 13. Not covered yet
 
-Repeats as written, tuning systems, tempo ramps, playing technique, layout, a
+Repeats as written, different meters in different voices, tuning systems, tempo ramps, playing technique, layout, a
 registered media type, and signatures that prove authorship. Proposals are welcome
 in the [RFC issue](https://github.com/a2v1N/Open-music-core/issues/1).

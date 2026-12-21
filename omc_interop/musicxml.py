@@ -13,9 +13,9 @@ import xml.etree.ElementTree as ET
 
 from omc_validate import extension_errors
 from .common import (MARKERS, ConversionError, Report, baseline_losses, exact_grid, frac,
-                     kind, make_document, merge_marker, pair, require_valid,
+                     kind, make_document, pair, require_valid,
                      ticks, times, voice_groups)
-from .repeats import agreed_marks, play_order
+from .repeats import agreed_marks, collect_signs, full_order, given_order, lost_ending_starts
 
 BEAT_LENGTHS = {"whole":Fraction(4), "half":Fraction(2), "quarter":Fraction(1),
                 "eighth":Fraction(1,2), "16th":Fraction(1,4), "32nd":Fraction(1,8),
@@ -29,6 +29,7 @@ NOTATION_EXTENSION = "omc.notation/0.1"
 ARTICULATIONS = ("accent", "strong-accent", "staccato", "staccatissimo", "tenuto", "detached-legato", "spiccato")
 DYNAMICS = set("n pppppp ppppp pppp ppp pp p mp mf f ff fff ffff fffff ffffff pf fp sf sfp sfpp sfz sfzp sffz fz rf rfz".split())
 MAX_XML_BYTES = 64_000_000
+JUMP_SOUNDS = ("dacapo", "dalsegno", "tocoda", "fine", "segno", "coda", "forward-repeat", "time-only")
 MODES = ("major", "minor", "ionian", "dorian", "phrygian", "lydian", "mixolydian", "aeolian", "locrian")
 STEPS = "CDEFGAB"
 SEMITONES = (0, 2, 4, 5, 7, 9, 11)
@@ -579,7 +580,8 @@ def parse_part(part, instruments, report):
                 voice=node.findtext("voice","1")
                 chord=node.find("chord") is not None
                 if chord:
-                    if last is None or last[1]!=voice:raise ConversionError("Chord note has no preceding note in its voice")
+                    # The chord sign fixes the time, even if the voice is written differently.
+                    if last is None:raise ConversionError("Chord note has no preceding note")
                     onset=last[0]
                 else:
                     onset=cursor;cursor+=duration;last=(onset,voice)
@@ -607,14 +609,9 @@ def parse_part(part, instruments, report):
                     if child.tag not in ("pitch","rest","unpitched","duration","voice","chord","tie","instrument","notations","lyric"):discarded[child.tag]+=1
                 if node.attrib:discarded["note attributes"]+=1
             elif tag in ("direction","sound"):
-                for words in node.iter("words"):
-                    if JUMP_TEXT.search(words.text or ""):
-                        raise ConversionError(f"Written playback jump {words.text.strip()!r} must be expanded before conversion")
                 direction_offset=node.find("offset") if tag=="direction" else None
                 offset=number(direction_offset.text,"offset")/div if direction_offset is not None else Fraction(0)
                 sound=node.find("sound") if tag=="direction" else node
-                if sound is not None and set(sound.attrib) & {"dacapo","dalsegno","tocoda","fine","segno","coda","forward-repeat","time-only"}:
-                    raise ConversionError("Playback jumps or conditional repeats must be expanded before conversion")
                 tempo=sound.get("tempo") if sound is not None else None
                 if tempo is not None:
                     playback_offset=sound.find("offset")
@@ -636,7 +633,7 @@ def parse_part(part, instruments, report):
                         found=[d.tag for d in child if d.tag in DYNAMICS] if child.tag=="dynamics" else []
                         dynamics+=[(cursor+offset,mark) for mark in found]
                         if child.tag!="metronome" and len(found)!=max(1,len(child)):rest_of_it=True
-                if rest_of_it or (sound is not None and set(sound.attrib)-{"tempo"}):discarded["direction/performance metadata"]+=1
+                if rest_of_it or (sound is not None and set(sound.attrib)-{"tempo",*JUMP_SOUNDS}):discarded["direction/performance metadata"]+=1
             elif tag=="barline":
                 # Repeats and endings are handled across parts by play_order.
                 if any(child.tag not in ("repeat","ending") for child in node):discarded["barline"]+=1
@@ -723,7 +720,8 @@ def restore_markers(parsed, order, offsets, merge):
     return [w["meter",None] for w in written]
 
 
-def import_musicxml(data,identifier="imported-musicxml"):
+def import_musicxml(data,identifier="imported-musicxml",play=None):
+    """play is an optional playing order such as "1-28,1-55", which replaces the written signs."""
     root=xml_root(uncompress(data));report=Report("musicxml-4.0-partwise","omc/0.5")
     parts=root.findall("part")
     if not parts:raise ConversionError("Missing MusicXML parts")
@@ -766,9 +764,19 @@ def import_musicxml(data,identifier="imported-musicxml"):
                 span=nominal
         if span==0 and i<count-1:raise ConversionError("Empty implicit measure has ambiguous length")
         spans.append(span)
-    marks=agreed_marks([part.findall("measure") for part in parts])
-    order=play_order(marks,MAX_MEASURES) if marks else list(range(count))
-    if marks and spans[-1]==0:raise ConversionError("Empty measure inside a repeated score has ambiguous length")
+    written_parts=[part.findall("measure") for part in parts]
+    if play is not None:
+        order=given_order(play,count,MAX_MEASURES)
+        report.add("play-order-given",f"The playing order was given by the user: {play}. Written repeats and jumps were not followed.",category="inference")
+    else:
+        signs=collect_signs(written_parts,lambda text:JUMP_TEXT.search(text) is not None)
+        marks=agreed_marks(written_parts) or [(False,None,None)]*count
+        order,assumption=full_order(marks,signs,MAX_MEASURES)
+        if signs.jumps:
+            report.add("jump-expanded","A da capo or dal segno is written out. On the return, repeats are not taken and only last endings are played"+(f"; assumed that {assumption}." if assumption else "."),category="inference")
+        if any(lost_ending_starts(m) for m in written_parts):
+            report.add("ending-start-inferred","A first ending has no written start; it was given the length of the ending that follows.",category="inference")
+    if order!=list(range(count)) and spans[-1]==0:raise ConversionError("Empty measure inside a repeated score has ambiguous length")
     if order!=list(range(count)):
         report.add("repeats-expanded",f"{count} written measures became {len(order)} in linear time; the written repeat signs and endings are not retained.",category="normalisation")
     offsets=[];base=Fraction(0)
@@ -780,7 +788,12 @@ def import_musicxml(data,identifier="imported-musicxml"):
     targets={"meter":meter,"tempo":tempo}
     def merge(name,at,fields,part=None):
         if name=="key":keys.setdefault(at,[]).append((part,fields))
-        else:merge_marker(targets[name],at,fields,name)
+        elif targets[name].setdefault(at,fields)!=fields:
+            # OMC has one meter and one tempo for everyone at a time. Positions are exact either way.
+            if name=="tempo":
+                report.add("tempo-conflict",f"Two tempos at quarter-note {at}; the first written is used.","/timeline/tempo")
+            else:
+                report.add("meter-conflict",f"Parts have different meters at quarter-note {at}; the first part's meter is used for all. Note positions are not affected.","/timeline/meter")
     meters=restore_markers(parsed,order,offsets,merge)
     # Bars are counted from meter markers, so restate the meter after a bar that
     # is shorter or longer than its meter: a pickup, or a bar split by a repeat.

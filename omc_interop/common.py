@@ -96,15 +96,6 @@ def baseline_losses(doc, report, format_name, handled_extensions=()):
                 report.add("voice-metadata", f"{field_name} is not a normative {format_name} mapping.", "/voices/" + v["id"])
 
 
-def merge_marker(markers, at, fields, label):
-    if at < 0:
-        raise ConversionError(f"Negative {label} position")
-    previous = markers.get(at)
-    if previous is not None and previous != fields:
-        raise ConversionError(f"Conflicting {label} markers at quarter-note {at}")
-    markers[at] = fields
-
-
 def make_document(identifier, meter, tempo, key, voices, events, report, extensions=None, end=None, metadata=None):
     """key maps a time to fields, or to a list of fields scoped by voices."""
     if Fraction(0) not in meter:
