@@ -1,0 +1,26 @@
+{
+  "spec": "open-music-core/0.6",
+  "id": "groups-wrong-sum",
+  "timeline": {
+    "meter": [
+      {
+        "at": [0, 1],
+        "numerator": 7,
+        "denominator": 8,
+        "groups": [
+          3,
+          3,
+          2
+        ]
+      }
+    ],
+    "tempo": [
+      {
+        "at": [0, 1],
+        "bpm": [90, 1],
+        "beat": [1, 1]
+      }
+    ]
+  },
+  "events": []
+}

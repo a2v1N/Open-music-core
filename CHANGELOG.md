@@ -1,6 +1,25 @@
 # Changelog
 
-## Unreleased
+## 0.6 — no tradition is the default (draft)
+
+- Core: a pitch may be a named degree of a declared scale instead of a letter. A meter
+  may be free, may concern some voices only, and may group its beats. Every 0.5
+  document becomes valid 0.6 by changing `spec`.
+- Register `omc.tuning/0.2` (size of the octave, tuning of every scale),
+  `omc.inflection/0.1` (curves of pitch and vibrato inside a note) and
+  `omc.strokes/0.1` (what each drum stroke is, with a starter list of 23).
+- Production profile 0.2: exact frequencies for stretched octaves and for degrees, and
+  exact rules for curves and vibrato. An untuned scale is never guessed.
+- Add `omc_code.py`, a text form that compiles to one document, and `omc_parts.py`,
+  which writes a transposed page for each instrument and checks that it sounds as the score.
+- MusicXML export writes degrees as the nearest letter with an exact alteration and
+  free time as one long bar, and reports both. MIDI refuses what it would have to round.
+- 59 conformance files for 0.6, eight scores with expected plans, and an example that
+  joins a five-tone scale, a melody above a chosen tonic, free time, two meters and tabla strokes.
+- [docs/foundations.md](docs/foundations.md) gives the history and reasons behind these rules.
+- The Shur example tunes its koron about 60 cents flat, as measured in practice; it was 40.
+
+## Earlier, before 0.6
 
 - Add the [production profile](PRODUCTION.md): what a score needs so that any system can
   perform it alike, and exact rules for time, pitch and level.

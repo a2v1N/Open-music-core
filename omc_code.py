@@ -16,19 +16,23 @@ from pathlib import Path
 import re
 import sys
 
-from omc_perform import ATTACKS, LEVELS, registry
+from omc_perform import ATTACKS, LEVELS, registry, strokes
 from omc_validate import CURRENT, _rational, extension_errors, load_document, validate_document
 
 ALTER = {"": F(0), "#": F(1), "b": F(-1), "##": F(2), "bb": F(-2), "k": F(-1, 2), "s": F(1, 2)}
 SIGN = {v: k for k, v in ALTER.items()}
 NUMBER = r"[0-9]+(?:/[0-9]+)?"
 PITCH = rf"([A-G])(##|bb|#|b|k|s|\{{-?{NUMBER}\}})?(-1|[0-9])"
+DEGREE = r"'([A-Za-z0-9]+)([+-][0-9])?"
+SIGNED = rf"[+-]?{NUMBER}"
+STROKE = dict(place=("centre", "between", "edge", "rim", "shell", "other"), ring=("open", "damped"), register=("low", "middle", "high"),
+              **{"with": ("palm", "fingers", "fingertip", "thumb", "fist", "stick", "mallet", "brush", "other")})
 ARTICULATIONS = ("accent", "strong-accent", "staccato", "staccatissimo", "tenuto", "detached-legato", "spiccato")
 TECHNIQUES = ("arco", "pizzicato", "col-legno", "sul-ponticello", "sul-tasto", "natural-harmonic", "tremolo", "flutter-tongue", "trill",
               "mute", "open", "palm-mute", "vibrato", "no-vibrato", "whisper", "falsetto", "riz")
 MODES = ("major", "minor", "ionian", "dorian", "phrygian", "lydian", "mixolydian", "aeolian", "locrian")
 TOKEN = re.compile(r'"(?:[^"\\]|\\.)*"|\[[^\]]*\][^\s"]*|[^\s"]+')
-EVENT = re.compile(rf"(~)?(\[[^\]]*\]|{PITCH}|r|_|\*[A-Za-z0-9-]+|\*\([^)]*\))(?::({NUMBER}))?((?:\.[a-z-]+)*)")
+EVENT = re.compile(rf"(~)?(\[[^\]]*\]|{PITCH}|{DEGREE}|r|_|\*[A-Za-z0-9-]+|\*\([^)]*\))(?::({NUMBER}))?((?:\.[a-z-]+)*)")
 MAX_TOKENS = 200_000
 
 
@@ -119,19 +123,21 @@ class Compiler:
         self.dynamics, self.swells, self.marks, self.slurs = [], [], {}, []
         self.techniques, self.glides, self.graces, self.counts = {}, [], [], {}
         self.expanded, self.end = 0, None
+        self.scales, self.scale_tuning, self.voice_scale, self.sounds, self.octave = {}, {}, {}, {}, None
+        self.curves, self.vibrato = {}, {}
 
     def run(self, header, blocks):
         at, version = F(0), False
         for tokens in header:
             words, line = [t for t, _ in tokens], tokens[0][1]
             if not version:
-                if words != ["omc", "0.5"]:
-                    fail(line, "the first line must be: omc 0.5")
+                if words not in (["omc", "0.6"], ["omc", "0.5"]):
+                    fail(line, "the first line must be: omc 0.6")
                 version = True
                 continue
             at = self.header(words, line, at)
         if not version:
-            raise CodeError("line 1: the first line must be: omc 0.5")
+            raise CodeError("line 1: the first line must be: omc 0.6")
         self.meter = self.meter or [dict(at=[0, 1], numerator=4, denominator=4)]
         if not self.tempo:
             raise CodeError("no tempo; write for example: tempo 90")
@@ -151,9 +157,25 @@ class Compiler:
             self.metadata.setdefault("creators", []).append(dict(name=unquote(rest[0], line), **({"role": rest[1]} if rest[1:] else {})))
         elif word == "id" and len(rest) == 1:
             self.document["id"] = rest[0]
-        elif word == "meter" and len(rest) == 1 and re.fullmatch(r"[1-9][0-9]*/[1-9][0-9]*", rest[0]):
-            n, d = map(int, rest[0].split("/"))
-            self.meter.append(dict(at=pair(at), numerator=n, denominator=d))
+        elif word == "meter" and rest and (rest[0] == "free" or re.fullmatch(r"[1-9][0-9]*/[1-9][0-9]*", rest[0])):
+            marker, more = dict(at=pair(at)), rest[1:]
+            if rest[0] == "free":
+                marker["free"] = True
+            else:
+                marker["numerator"], marker["denominator"] = map(int, rest[0].split("/"))
+                if more and re.fullmatch(r"[1-9][0-9]*(\+[1-9][0-9]*)+", more[0]):
+                    marker["groups"] = [int(x) for x in more.pop(0).split("+")]
+            if more and more[0] == "for" and more[1:]:
+                marker["voices"], more = more[1:], []
+            if more:
+                fail(line, "write: meter 7/8 3+2+2 for VOICE ..., or: meter free")
+            self.meter.append(marker)
+        elif word == "scale":
+            self.scale(rest, line)
+        elif word == "sound":
+            self.sound(rest, line)
+        elif word == "octave" and len(rest) == 1:
+            self.octave = pair(fraction(rest[0], line))
         elif word == "tempo" and len(rest) in (1, 3) and (len(rest) == 1 or rest[1] == "beat"):
             self.tempo.append(dict(at=pair(at), bpm=pair(fraction(rest[0], line)), beat=pair(fraction(rest[2], line) if rest[1:] else F(1))))
         elif word == "ramp" and len(rest) in (3, 5) and rest[1] == "until" and (len(rest) == 3 or rest[3] == "beat"):
@@ -190,6 +212,66 @@ class Compiler:
             fail(line, f"cannot read {' '.join(words)!r}")
         return at
 
+    def pitch(self, voice, text, line):
+        m = re.fullmatch(DEGREE, text)
+        if not m:
+            return read_pitch(text, line)
+        scale = self.voice_scale.get(voice)
+        if scale is None:
+            fail(line, f"{text!r} is a degree of a scale, but voice {voice!r} names no scale; write: voice {voice} = INSTRUMENT scale NAME")
+        if m[1] not in self.scales[scale]["degrees"]:
+            fail(line, f"scale {scale!r} has no degree {m[1]!r}")
+        return dict(scale=scale, degree=m[1], octave=int(m[2] or 0))
+
+    def scale(self, rest, line):
+        """scale NAME [from HZ-or-PITCH] [period CENTS] = degree[:cents] ..."""
+        if "=" not in rest or not rest[0] or rest[0] in ("from", "period", "="):
+            fail(line, "write: scale NAME from 440 = do:0 re:204 ...")
+        name, cut = rest[0], rest.index("=")
+        options, degrees = rest[1:cut], rest[cut + 1:]
+        if name in self.scales:
+            fail(line, f"scale {name!r} is declared twice")
+        tuned, tonic, period = {}, None, None
+        while options:
+            if options[0] == "from" and options[1:]:
+                tonic = read_pitch(options[1], line) if re.fullmatch(PITCH, options[1]) else dict(hz=pair(fraction(options[1], line)))
+            elif options[0] == "period" and options[1:]:
+                period = pair(fraction(options[1], line))
+            else:
+                fail(line, f"cannot read {' '.join(options)!r}")
+            options = options[2:]
+        names = []
+        for item in degrees:
+            m = re.fullmatch(rf"([A-Za-z0-9]+)(?::({NUMBER}))?", item)
+            if not m or m[1] in names:
+                fail(line, f"bad or repeated degree {item!r}; a degree is letters and digits, with its cents after a colon")
+            names.append(m[1])
+            if m[2]:
+                tuned[m[1]] = pair(fraction(m[2], line, False))
+        if not names:
+            fail(line, "a scale needs at least one degree")
+        self.scales[name] = dict(degrees=names)
+        if tuned or tonic or period:
+            if len(tuned) != len(names) or tonic is None:
+                fail(line, "to tune a scale, give 'from' and the cents of every degree")
+            self.scale_tuning[name] = dict(tonic=tonic, **({"period": period} if period else {}), degrees=tuned)
+
+    def sound(self, rest, line):
+        """sound NAME = "instrument" "description" [with X] [place X] [ring X] [register X] [of A B ...]"""
+        if len(rest) < 4 or rest[1] != "=" or not rest[2].startswith('"') or not rest[3].startswith('"') or not re.fullmatch(r"[A-Za-z0-9-]+", rest[0]):
+            fail(line, 'write: sound NAME = "instrument" "how it is struck"')
+        entry, more = dict(instrument=unquote(rest[2], line), description=unquote(rest[3], line)), rest[4:]
+        while more:
+            if more[0] == "of" and len(more) >= 3:
+                entry["of"], more = more[1:], []
+            elif more[0] in STROKE and more[1:] and more[1] in STROKE[more[0]]:
+                entry[more[0]], more = more[1], more[2:]
+            else:
+                fail(line, f"cannot read {' '.join(more)!r}")
+        if rest[0] in self.sounds:
+            fail(line, f"sound {rest[0]!r} is defined twice")
+        self.sounds[rest[0]] = entry
+
     def voice(self, rest, line):
         name, instrument, more = rest[0], rest[2], rest[3:]
         if any(v["id"] == name for v in self.voices):
@@ -210,6 +292,10 @@ class Compiler:
                 voice["role"] = unquote(more[1], line) if more[1].startswith('"') else more[1]
             elif more[0] == "players" and more[1:] and more[1].isdigit() and entry:
                 entry["players"] = int(more[1])
+            elif more[0] == "scale" and more[1:]:
+                if more[1] not in self.scales:
+                    fail(line, f"scale {more[1]!r} is not declared; declare it above the voice")
+                self.voice_scale[name] = more[1]
             else:
                 fail(line, f"cannot read {' '.join(more)!r}")
             more = more[2:]
@@ -249,8 +335,10 @@ class Compiler:
             i += 1
         return result
 
-    def bar_at(self, position):
-        marker = next(m for m in reversed(self.meter) if _rational(m["at"]) <= position)
+    def bar_at(self, position, voice):
+        marker = max((m for m in self.meter if _rational(m["at"]) <= position and voice in m.get("voices", [voice])), key=lambda m: (_rational(m["at"]), "voices" in m))
+        if "free" in marker:
+            return F(0), None
         length = F(4 * marker["numerator"], marker["denominator"])
         return (position - _rational(marker["at"])) % length, length
 
@@ -259,7 +347,7 @@ class Compiler:
         slur, swell, grace, glide, need_slur = None, None, [], None, None
         for text, line in tokens:
             if text == "|":
-                inside, length = self.bar_at(at)
+                inside, length = self.bar_at(at, voice)
                 if inside:
                     fail(line, f"{voice}: the bar does not add up; it is {length} quarter notes long and this bar line comes after {inside}")
             elif text.startswith("@"):
@@ -268,6 +356,28 @@ class Compiler:
                 if last is None:
                     fail(line, "a syllable must follow its note")
                 self.marks.setdefault(last, {}).setdefault("lyrics", []).append(dict(text=unquote(text, line)))
+            elif re.fullmatch(r"(vib|bend)\(.*\)", text):
+                if last is None or "pitch" not in self.events[-1]:
+                    fail(line, f"{text.split('(')[0]} must follow a pitched note")
+                own = [e for e in self.events if e["voice"] == voice and _rational(e["at"]) == at - length]
+                parts = text[text.index("(") + 1:-1].split(",")
+                if text.startswith("vib"):
+                    if len(parts) not in (2, 3) or not all(re.fullmatch(NUMBER, x) for x in parts):
+                        fail(line, "write: vib(RATE,DEPTH) in cycles per second and cents, with an optional start")
+                    wave = dict(rate=pair(fraction(parts[0], line)), depth=pair(fraction(parts[1], line)))
+                    if parts[2:]:
+                        wave["from"] = pair(fraction(parts[2], line, False))
+                    for e in own:
+                        self.vibrato[e["id"]] = wave
+                else:
+                    points = []
+                    for x in parts:
+                        m = re.fullmatch(rf"({NUMBER}):({SIGNED})", x)
+                        if not m:
+                            fail(line, "write: bend(0:0,1/2:-50,1:0) as time:cents points, with no spaces")
+                        points.append(dict(at=pair(F(m[1])), cents=pair(F(m[2]))))
+                    for e in own:
+                        self.curves[e["id"]] = points
             elif text.startswith("!"):
                 if text[1:] not in LEVELS and text[1:] not in ATTACKS:
                     fail(line, f"{text[1:]!r} is not a dynamic mark")
@@ -298,18 +408,18 @@ class Compiler:
                 m = EVENT.fullmatch(text)
                 if not m:
                     fail(line, f"cannot read {text!r}")
-                is_grace, what, signs = m[1], m[2], [s for s in m[7].split(".") if s]
-                pitches = [read_pitch(p, line) for p in what[1:-1].split()] if what.startswith("[") else [read_pitch(what, line)] if what[0] in "ABCDEFG" else None
+                is_grace, what, signs = m[1], m[2], [s for s in m[9].split(".") if s]
+                pitches = [self.pitch(voice, p, line) for p in what[1:-1].split()] if what.startswith("[") else [self.pitch(voice, what, line)] if what[0] in "ABCDEFG'" else None
                 if pitches == []:
                     fail(line, "an empty chord")
                 if is_grace:
-                    if pitches is None or m[6] or signs:
+                    if pitches is None or m[8] or signs:
                         fail(line, "a grace note is ~ and a pitch, with no length")
                     grace.append(dict(pitches=pitches))
                     continue
-                if not m[6]:
+                if not m[8]:
                     fail(line, f"{text!r} has no length; write for example {what}:1")
-                length = fraction(m[6], line)
+                length = fraction(m[8], line)
                 if what == "_":
                     if signs:
                         fail(line, "a gap takes no marks")
@@ -347,8 +457,8 @@ class Compiler:
             sound = what[1:]
             if sound.startswith("("):
                 sound = "other: " + sound[1:-1].strip()
-            elif sound not in registry()["sounds"]:
-                fail(line, f"unknown sound {sound!r}; use a name from instruments.json or *(a description)")
+            elif sound not in registry()["sounds"] and sound not in strokes() and sound not in self.sounds:
+                fail(line, f"unknown sound {sound!r}; use a listed name, define it with 'sound', or write *(a description)")
             items = [dict(kind="unpitched", unpitched=dict(sound=sound))]
         ids = []
         for item in items:
@@ -379,12 +489,21 @@ class Compiler:
             timeline["end"] = pair(self.end)
         if self.metadata:
             d["metadata"] = self.metadata
+        self.meter.sort(key=lambda m: _rational(m["at"]))
         d.update(timeline=timeline, voices=self.voices, events=sorted(self.events, key=lambda e: (_rational(e["at"]), order[e["voice"]])))
         ext = {}
         if self.instruments:
             ext["omc.instruments/0.1"] = dict(voices=self.instruments)
-        if self.tuning or self.offsets:
-            ext["omc.tuning/0.1"] = {k: v for k, v in (("reference", self.tuning), ("offsets", self.offsets)) if v}
+        if self.scales:
+            d["scales"] = self.scales
+        tuned = {k: v for k, v in (("reference", self.tuning), ("octave", self.octave), ("offsets", self.offsets), ("scales", self.scale_tuning)) if v}
+        if tuned:
+            ext["omc.tuning/0.2"] = tuned
+        if self.sounds:
+            ext["omc.strokes/0.1"] = dict(sounds=self.sounds)
+        bends = {k: v for k, v in (("curves", self.curves), ("vibrato", self.vibrato)) if v}
+        if bends:
+            ext["omc.inflection/0.1"] = bends
         notation = {k: v for k, v in (("events", self.marks), ("slurs", self.slurs), ("dynamics", self.dynamics)) if v}
         if notation:
             ext["omc.notation/0.1"] = notation
@@ -414,12 +533,23 @@ def show(document):
     ext, lost = document.get("extensions", {}), []
 
     def name(pitch, octave=True):
+        if "scale" in pitch:
+            return "'" + pitch["degree"] + (f"{int(pitch['octave']):+d}" if int(pitch["octave"]) else "")
         alter = _rational(pitch.get("alter", [0, 1]))
         return pitch["step"] + (SIGN[alter] if alter in SIGN else f"{{{alter}}}") + (str(int(pitch["octave"])) if octave else "")
 
-    written = {"omc.instruments/0.1", "omc.tuning/0.1", "omc.notation/0.1", "omc.expression/0.1", "omc.grace/0.1", "omc.provenance/0.1"}
+    written = {"omc.instruments/0.1", "omc.tuning/0.1", "omc.tuning/0.2", "omc.notation/0.1", "omc.expression/0.1", "omc.grace/0.1", "omc.provenance/0.1",
+               "omc.strokes/0.1", "omc.inflection/0.1"}
+    uses = {}
+    for e in document["events"]:
+        if "pitch" in e:
+            uses.setdefault(e.get("voice"), set()).add(e["pitch"].get("scale"))
+    if any(len(s) > 1 for s in uses.values()):
+        raise ValueError("a voice that mixes scales, or scales and letters, cannot be shown as code")
+    if any(not re.fullmatch(r"[A-Za-z0-9]+", g) for s in document.get("scales", {}).values() for g in s["degrees"]) or any(re.search(r"\s", s) or s in ("from", "period", "=") for s in document.get("scales", {})):
+        raise ValueError("these scale or degree names cannot be written as code")
     lost += [f"extension {n}" for n in sorted(ext) if n not in written]
-    out = ["omc 0.5", f"id {document['id']}" if re.fullmatch(r"[^\s\"]+", document["id"]) else ""]
+    out = ["omc 0.6", f"id {document['id']}" if re.fullmatch(r"[^\s\"]+", document["id"]) else ""]
     data = document.get("metadata", {})
     for field in ("title", "rights", "source"):
         if field in data:
@@ -436,14 +566,32 @@ def show(document):
     for i, voice in enumerate(document.get("voices", []), 1):
         names[voice["id"]] = voice["id"] if re.fullmatch(r"[^\s\":/$@!<>()\[\]{}|~*.]+", voice["id"]) and voice["id"] != "define" else f"v{i}"
     scope = lambda item: (" for " + " ".join(names[v] for v in item["voices"])) if "voices" in item else ""
-    out += [f"{placed(m)}meter {int(m['numerator'])}/{int(m['denominator'])}" for m in line["meter"]]
+    out += [f"{placed(m)}meter " + ("free" if "free" in m else f"{int(m['numerator'])}/{int(m['denominator'])}" + (" " + "+".join(str(int(g)) for g in m["groups"]) if "groups" in m else "")) + scope(m)
+            for m in line["meter"]]
     out += [f"{placed(m)}tempo {q(m['bpm'])}{beat(m)}" for m in line["tempo"]]
     shaping = ext.get("omc.expression/0.1", {})
     out += [f"at {q(r['from'])} ramp {q(r['bpm'])} until {q(r['to'])}{beat(r)}" for r in shaping.get("tempo_ramps", [])]
     out += [f"{placed(m)}key {int(m['fifths'])}{' ' + m['mode'] if 'mode' in m else ''}{scope(m)}" for m in line.get("key_signature", [])]
     if "end" in line:
         out.append(f"end {q(line['end'])}")
-    tuning = ext.get("omc.tuning/0.1", {})
+    tuning = ext.get("omc.tuning/0.2") or ext.get("omc.tuning/0.1", {})
+    if "alter" in tuning.get("reference", {}):
+        lost.append("the accidental of the reference pitch")
+    if "octave" in tuning:
+        out.append(f"octave {q(tuning['octave'])}")
+    for scale, body in document.get("scales", {}).items():
+        tuned = tuning.get("scales", {}).get(scale)
+        head = f"scale {scale}"
+        if tuned:
+            head += " from " + (q(tuned["tonic"]["hz"]) if "hz" in tuned["tonic"] else name(tuned["tonic"])) + (f" period {q(tuned['period'])}" if "period" in tuned else "")
+        out.append(head + " = " + " ".join(g + (":" + q(tuned["degrees"][g]) if tuned else "") for g in body["degrees"]))
+        if "description" in body:
+            lost.append(f"the description of scale {scale}")
+    for sound, entry in ext.get("omc.strokes/0.1", {}).get("sounds", {}).items():
+        if not re.fullmatch(r"[A-Za-z0-9-]+", sound):
+            raise ValueError(f"sound {sound!r} cannot be written as code")
+        out.append(f"sound {sound} = {text(entry['instrument'])} {text(entry['description'])}" + "".join(f" {k} {entry[k]}" for k in STROKE if k in entry) + (" of " + " ".join(entry["of"]) if "of" in entry else ""))
+    bends = ext.get("omc.inflection/0.1", {})
     if "reference" in tuning:
         out.append(f"tuning {tuning['reference']['step']}{int(tuning['reference']['octave'])} = {q(tuning['reference']['hz'])}")
     out += [f"tune {name(o, False)} = {q(o['cents'])}{scope(o)}" for o in tuning.get("offsets", [])]
@@ -462,7 +610,8 @@ def show(document):
                 lost.append(f"voice {voice['id']} has no instrument; written as 'unknown instrument'")
             instrument = '"unknown instrument"' if voice["id"] in pitched else "percussion"
         out.append(f"voice {names[voice['id']]} = {instrument}" + "".join(f" {k} {word(voice[k])}" for k in ("part", "role") if k in voice) +
-                   (f" players {int(entry['players'])}" if "players" in entry else ""))
+                   (f" players {int(entry['players'])}" if "players" in entry else "") +
+                   "".join(f" scale {s}" for s in uses.get(voice["id"], ()) if s))
         if "instrument_hint" in voice and voice["id"] not in players:
             lost.append(f"instrument hint {voice['instrument_hint']!r}")
     notation = ext.get("omc.notation/0.1", {})
@@ -473,12 +622,14 @@ def show(document):
     done = dict(slurs=0, glides=0)
     if any("voice" not in e for e in document["events"]):
         raise ValueError("every event needs a voice to be shown as code")
-    meters = [(_rational(m["at"]), F(4 * int(m["numerator"]), int(m["denominator"]))) for m in line["meter"]]
+    meters = []
 
     def bars(start, stop):
         """Bar lines after start and up to stop."""
         for i, (at, length) in enumerate(meters):
             after = meters[i + 1][0] if i + 1 < len(meters) else None
+            if length is None:
+                continue
             b = at + max(0, (start - at) // length) * length
             while b <= stop and (after is None or b < after):
                 if b > start:
@@ -487,6 +638,10 @@ def show(document):
 
     for voice in document.get("voices", []):
         vid = voice["id"]
+        own = {}
+        for m in sorted((m for m in line["meter"] if vid in m.get("voices", [vid])), key=lambda m: (_rational(m["at"]), "voices" in m)):
+            own[_rational(m["at"])] = None if "free" in m else F(4 * int(m["numerator"]), int(m["denominator"]))
+        meters = sorted(own.items())
         mine = lambda items: [i for i in items if vid in i.get("voices", [vid])]
         chords = {}
         for e in document["events"]:
@@ -513,6 +668,12 @@ def show(document):
             def move(to):
                 """Advance over silence, writing marks and bar lines on the way."""
                 nonlocal at, pending
+                late = [p for p in pending if p[0] < at]
+                if late:
+                    # The language places marks between notes only.
+                    row.extend(p[2] for p in late)
+                    pending = [p for p in pending if p[0] >= at]
+                    lost.append("the exact place of a mark that falls inside a note; it is written after the note")
                 while at < to or any(p[0] == at for p in pending):
                     row.extend(p[2] for p in pending if p[0] == at)
                     pending = [p for p in pending if p[0] != at]
@@ -549,9 +710,16 @@ def show(document):
                     body = "r"
                 else:
                     sound = head["unpitched"]["sound"]
-                    body = "*" + sound if sound in registry()["sounds"] else "*(" + re.sub(r"[()\s]+", "-", sound.removeprefix("other: ")) + ")"
+                    body = "*" + sound if sound in registry()["sounds"] or sound in strokes() or sound in ext.get("omc.strokes/0.1", {}).get("sounds", {}) else "*(" + re.sub(r"[()\s]+", "-", sound.removeprefix("other: ")) + ")"
                 row.append(f"{body}:{key[1]}" + "".join("." + s for s in key[2]))
                 row.extend(text(l["text"]) for l in marks.get(head["id"], {}).get("lyrics", []))
+                if head["id"] in bends.get("vibrato", {}):
+                    wave = bends["vibrato"][head["id"]]
+                    row.append("vib(" + ",".join(q(wave[k]) for k in ("rate", "depth", "from") if k in wave) + ")")
+                if head["id"] in bends.get("curves", {}):
+                    row.append("bend(" + ",".join(f"{q(x['at'])}:{q(x['cents'])}" for x in bends["curves"][head["id"]]) + ")")
+                if len({json.dumps([bends.get(k, {}).get(e["id"]) for k in ("vibrato", "curves")], sort_keys=True) for e in group}) > 1:
+                    lost.append("different bends on the notes of one chord")
                 lost.extend(["verse numbers and hyphens of lyrics"] if any(set(l) - {"text"} for l in marks.get(head["id"], {}).get("lyrics", [])) else [])
                 if "_close" in head:
                     row.append(")")

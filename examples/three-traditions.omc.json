@@ -1,0 +1,1773 @@
+{
+  "spec": "open-music-core/0.6",
+  "id": "three-traditions",
+  "metadata": {
+    "title": "Three traditions",
+    "creators": [
+      {
+        "name": "Open Music Core",
+        "role": "composer"
+      }
+    ],
+    "rights": "CC BY 4.0"
+  },
+  "timeline": {
+    "meter": [
+      {
+        "at": [0, 1],
+        "free": true
+      },
+      {
+        "at": [12, 1],
+        "numerator": 7,
+        "denominator": 8,
+        "groups": [
+          2,
+          2,
+          3
+        ]
+      },
+      {
+        "at": [12, 1],
+        "numerator": 7,
+        "denominator": 4,
+        "voices": [
+          "drum",
+          "gong"
+        ]
+      }
+    ],
+    "tempo": [
+      {
+        "at": [0, 1],
+        "bpm": [66, 1],
+        "beat": [1, 1]
+      },
+      {
+        "at": [12, 1],
+        "bpm": [132, 1],
+        "beat": [1, 1]
+      }
+    ],
+    "end": [40, 1]
+  },
+  "voices": [
+    {
+      "id": "saron"
+    },
+    {
+      "id": "sitar"
+    },
+    {
+      "id": "drum"
+    },
+    {
+      "id": "gong"
+    }
+  ],
+  "events": [
+    {
+      "id": "sitar1",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [0, 1],
+      "duration": [3, 1],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "S",
+        "octave": 0
+      }
+    },
+    {
+      "id": "sitar2",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [3, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "R",
+        "octave": 0
+      }
+    },
+    {
+      "id": "sitar3",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [4, 1],
+      "duration": [2, 1],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "G",
+        "octave": 0
+      }
+    },
+    {
+      "id": "sitar4",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [6, 1],
+      "duration": [2, 1],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "P",
+        "octave": 0
+      }
+    },
+    {
+      "id": "sitar5",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [8, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "G",
+        "octave": 0
+      }
+    },
+    {
+      "id": "sitar6",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [9, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "R",
+        "octave": 0
+      }
+    },
+    {
+      "id": "sitar7",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [10, 1],
+      "duration": [2, 1],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "S",
+        "octave": 0
+      }
+    },
+    {
+      "id": "saron1",
+      "voice": "saron",
+      "kind": "note",
+      "at": [12, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "ro",
+        "octave": 0
+      }
+    },
+    {
+      "id": "sitar8",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [12, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "S",
+        "octave": 0
+      }
+    },
+    {
+      "id": "drum1",
+      "voice": "drum",
+      "kind": "unpitched",
+      "at": [12, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "tabla-dha"
+      }
+    },
+    {
+      "id": "saron2",
+      "voice": "saron",
+      "kind": "note",
+      "at": [25, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "lu",
+        "octave": 0
+      }
+    },
+    {
+      "id": "saron3",
+      "voice": "saron",
+      "kind": "note",
+      "at": [13, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "ma",
+        "octave": 0
+      }
+    },
+    {
+      "id": "sitar9",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [13, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "G",
+        "octave": 0
+      }
+    },
+    {
+      "id": "drum2",
+      "voice": "drum",
+      "kind": "unpitched",
+      "at": [13, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "tabla-dhin"
+      }
+    },
+    {
+      "id": "saron4",
+      "voice": "saron",
+      "kind": "note",
+      "at": [27, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "lu",
+        "octave": 0
+      }
+    },
+    {
+      "id": "sitar10",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [27, 2],
+      "duration": [1, 1],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "P",
+        "octave": 0
+      }
+    },
+    {
+      "id": "saron5",
+      "voice": "saron",
+      "kind": "note",
+      "at": [14, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "ro",
+        "octave": 0
+      }
+    },
+    {
+      "id": "drum3",
+      "voice": "drum",
+      "kind": "unpitched",
+      "at": [14, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "tabla-dhin"
+      }
+    },
+    {
+      "id": "saron6",
+      "voice": "saron",
+      "kind": "note",
+      "at": [29, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "ji",
+        "octave": 0
+      }
+    },
+    {
+      "id": "sitar11",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [29, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "D",
+        "octave": 0
+      }
+    },
+    {
+      "id": "saron7",
+      "voice": "saron",
+      "kind": "note",
+      "at": [15, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "nem",
+        "octave": -1
+      }
+    },
+    {
+      "id": "sitar12",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [15, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "P",
+        "octave": 0
+      }
+    },
+    {
+      "id": "drum4",
+      "voice": "drum",
+      "kind": "unpitched",
+      "at": [15, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "tabla-dha"
+      }
+    },
+    {
+      "id": "saron8",
+      "voice": "saron",
+      "kind": "note",
+      "at": [31, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "ro",
+        "octave": 0
+      }
+    },
+    {
+      "id": "sitar13",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [31, 2],
+      "duration": [1, 1],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "N",
+        "octave": 0
+      }
+    },
+    {
+      "id": "saron9",
+      "voice": "saron",
+      "kind": "note",
+      "at": [16, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "lu",
+        "octave": 0
+      }
+    },
+    {
+      "id": "drum5",
+      "voice": "drum",
+      "kind": "unpitched",
+      "at": [16, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "tabla-na"
+      }
+    },
+    {
+      "id": "saron10",
+      "voice": "saron",
+      "kind": "note",
+      "at": [33, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "ma",
+        "octave": 0
+      }
+    },
+    {
+      "id": "sitar14",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [33, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "P",
+        "octave": 0
+      }
+    },
+    {
+      "id": "saron11",
+      "voice": "saron",
+      "kind": "note",
+      "at": [17, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "lu",
+        "octave": 0
+      }
+    },
+    {
+      "id": "sitar15",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [17, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "G",
+        "octave": 0
+      }
+    },
+    {
+      "id": "drum6",
+      "voice": "drum",
+      "kind": "unpitched",
+      "at": [17, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "tabla-tin"
+      }
+    },
+    {
+      "id": "saron12",
+      "voice": "saron",
+      "kind": "note",
+      "at": [35, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "ro",
+        "octave": 0
+      }
+    },
+    {
+      "id": "saron13",
+      "voice": "saron",
+      "kind": "note",
+      "at": [18, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "ji",
+        "octave": 0
+      }
+    },
+    {
+      "id": "sitar16",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [18, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "R",
+        "octave": 0
+      }
+    },
+    {
+      "id": "drum7",
+      "voice": "drum",
+      "kind": "unpitched",
+      "at": [18, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "tabla-ge"
+      }
+    },
+    {
+      "id": "gong1",
+      "voice": "gong",
+      "kind": "unpitched",
+      "at": [18, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "gong-ageng"
+      }
+    },
+    {
+      "id": "saron14",
+      "voice": "saron",
+      "kind": "note",
+      "at": [37, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "nem",
+        "octave": -1
+      }
+    },
+    {
+      "id": "sitar17",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [37, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "S",
+        "octave": 0
+      }
+    },
+    {
+      "id": "saron15",
+      "voice": "saron",
+      "kind": "note",
+      "at": [19, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "ro",
+        "octave": 0
+      }
+    },
+    {
+      "id": "sitar18",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [19, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "S",
+        "octave": 0
+      }
+    },
+    {
+      "id": "drum8",
+      "voice": "drum",
+      "kind": "unpitched",
+      "at": [19, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "tabla-dha"
+      }
+    },
+    {
+      "id": "saron16",
+      "voice": "saron",
+      "kind": "note",
+      "at": [39, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "lu",
+        "octave": 0
+      }
+    },
+    {
+      "id": "saron17",
+      "voice": "saron",
+      "kind": "note",
+      "at": [20, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "ma",
+        "octave": 0
+      }
+    },
+    {
+      "id": "sitar19",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [20, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "G",
+        "octave": 0
+      }
+    },
+    {
+      "id": "drum9",
+      "voice": "drum",
+      "kind": "unpitched",
+      "at": [20, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "tabla-dhin"
+      }
+    },
+    {
+      "id": "saron18",
+      "voice": "saron",
+      "kind": "note",
+      "at": [41, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "lu",
+        "octave": 0
+      }
+    },
+    {
+      "id": "sitar20",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [41, 2],
+      "duration": [1, 1],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "P",
+        "octave": 0
+      }
+    },
+    {
+      "id": "saron19",
+      "voice": "saron",
+      "kind": "note",
+      "at": [21, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "ro",
+        "octave": 0
+      }
+    },
+    {
+      "id": "drum10",
+      "voice": "drum",
+      "kind": "unpitched",
+      "at": [21, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "tabla-dhin"
+      }
+    },
+    {
+      "id": "saron20",
+      "voice": "saron",
+      "kind": "note",
+      "at": [43, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "ji",
+        "octave": 0
+      }
+    },
+    {
+      "id": "sitar21",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [43, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "D",
+        "octave": 0
+      }
+    },
+    {
+      "id": "saron21",
+      "voice": "saron",
+      "kind": "note",
+      "at": [22, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "nem",
+        "octave": -1
+      }
+    },
+    {
+      "id": "sitar22",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [22, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "P",
+        "octave": 0
+      }
+    },
+    {
+      "id": "drum11",
+      "voice": "drum",
+      "kind": "unpitched",
+      "at": [22, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "tabla-dha"
+      }
+    },
+    {
+      "id": "saron22",
+      "voice": "saron",
+      "kind": "note",
+      "at": [45, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "ro",
+        "octave": 0
+      }
+    },
+    {
+      "id": "sitar23",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [45, 2],
+      "duration": [1, 1],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "N",
+        "octave": 0
+      }
+    },
+    {
+      "id": "saron23",
+      "voice": "saron",
+      "kind": "note",
+      "at": [23, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "lu",
+        "octave": 0
+      }
+    },
+    {
+      "id": "drum12",
+      "voice": "drum",
+      "kind": "unpitched",
+      "at": [23, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "tabla-na"
+      }
+    },
+    {
+      "id": "saron24",
+      "voice": "saron",
+      "kind": "note",
+      "at": [47, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "ma",
+        "octave": 0
+      }
+    },
+    {
+      "id": "sitar24",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [47, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "P",
+        "octave": 0
+      }
+    },
+    {
+      "id": "saron25",
+      "voice": "saron",
+      "kind": "note",
+      "at": [24, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "lu",
+        "octave": 0
+      }
+    },
+    {
+      "id": "sitar25",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [24, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "G",
+        "octave": 0
+      }
+    },
+    {
+      "id": "drum13",
+      "voice": "drum",
+      "kind": "unpitched",
+      "at": [24, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "tabla-tin"
+      }
+    },
+    {
+      "id": "saron26",
+      "voice": "saron",
+      "kind": "note",
+      "at": [49, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "ro",
+        "octave": 0
+      }
+    },
+    {
+      "id": "saron27",
+      "voice": "saron",
+      "kind": "note",
+      "at": [25, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "ji",
+        "octave": 0
+      }
+    },
+    {
+      "id": "sitar26",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [25, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "R",
+        "octave": 0
+      }
+    },
+    {
+      "id": "drum14",
+      "voice": "drum",
+      "kind": "unpitched",
+      "at": [25, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "tabla-ge"
+      }
+    },
+    {
+      "id": "gong2",
+      "voice": "gong",
+      "kind": "unpitched",
+      "at": [25, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "gong-ageng"
+      }
+    },
+    {
+      "id": "saron28",
+      "voice": "saron",
+      "kind": "note",
+      "at": [51, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "nem",
+        "octave": -1
+      }
+    },
+    {
+      "id": "sitar27",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [51, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "S",
+        "octave": 0
+      }
+    },
+    {
+      "id": "saron29",
+      "voice": "saron",
+      "kind": "note",
+      "at": [26, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "ro",
+        "octave": 0
+      }
+    },
+    {
+      "id": "sitar28",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [26, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "S",
+        "octave": 1
+      }
+    },
+    {
+      "id": "drum15",
+      "voice": "drum",
+      "kind": "unpitched",
+      "at": [26, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "tabla-dha"
+      }
+    },
+    {
+      "id": "saron30",
+      "voice": "saron",
+      "kind": "note",
+      "at": [53, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "lu",
+        "octave": 0
+      }
+    },
+    {
+      "id": "saron31",
+      "voice": "saron",
+      "kind": "note",
+      "at": [27, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "ma",
+        "octave": 0
+      }
+    },
+    {
+      "id": "sitar29",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [27, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "N",
+        "octave": 0
+      }
+    },
+    {
+      "id": "drum16",
+      "voice": "drum",
+      "kind": "unpitched",
+      "at": [27, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "tabla-dhin"
+      }
+    },
+    {
+      "id": "saron32",
+      "voice": "saron",
+      "kind": "note",
+      "at": [55, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "lu",
+        "octave": 0
+      }
+    },
+    {
+      "id": "sitar30",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [55, 2],
+      "duration": [1, 1],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "D",
+        "octave": 0
+      }
+    },
+    {
+      "id": "saron33",
+      "voice": "saron",
+      "kind": "note",
+      "at": [28, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "ro",
+        "octave": 0
+      }
+    },
+    {
+      "id": "drum17",
+      "voice": "drum",
+      "kind": "unpitched",
+      "at": [28, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "tabla-dhin"
+      }
+    },
+    {
+      "id": "saron34",
+      "voice": "saron",
+      "kind": "note",
+      "at": [57, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "ji",
+        "octave": 0
+      }
+    },
+    {
+      "id": "sitar31",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [57, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "P",
+        "octave": 0
+      }
+    },
+    {
+      "id": "saron35",
+      "voice": "saron",
+      "kind": "note",
+      "at": [29, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "nem",
+        "octave": -1
+      }
+    },
+    {
+      "id": "sitar32",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [29, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "G",
+        "octave": 0
+      }
+    },
+    {
+      "id": "drum18",
+      "voice": "drum",
+      "kind": "unpitched",
+      "at": [29, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "tabla-dha"
+      }
+    },
+    {
+      "id": "saron36",
+      "voice": "saron",
+      "kind": "note",
+      "at": [59, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "ro",
+        "octave": 0
+      }
+    },
+    {
+      "id": "sitar33",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [59, 2],
+      "duration": [1, 1],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "R",
+        "octave": 0
+      }
+    },
+    {
+      "id": "saron37",
+      "voice": "saron",
+      "kind": "note",
+      "at": [30, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "lu",
+        "octave": 0
+      }
+    },
+    {
+      "id": "drum19",
+      "voice": "drum",
+      "kind": "unpitched",
+      "at": [30, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "tabla-na"
+      }
+    },
+    {
+      "id": "saron38",
+      "voice": "saron",
+      "kind": "note",
+      "at": [61, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "ma",
+        "octave": 0
+      }
+    },
+    {
+      "id": "sitar34",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [61, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "G",
+        "octave": 0
+      }
+    },
+    {
+      "id": "saron39",
+      "voice": "saron",
+      "kind": "note",
+      "at": [31, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "lu",
+        "octave": 0
+      }
+    },
+    {
+      "id": "sitar35",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [31, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "R",
+        "octave": 0
+      }
+    },
+    {
+      "id": "drum20",
+      "voice": "drum",
+      "kind": "unpitched",
+      "at": [31, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "tabla-tin"
+      }
+    },
+    {
+      "id": "saron40",
+      "voice": "saron",
+      "kind": "note",
+      "at": [63, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "ro",
+        "octave": 0
+      }
+    },
+    {
+      "id": "saron41",
+      "voice": "saron",
+      "kind": "note",
+      "at": [32, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "ji",
+        "octave": 0
+      }
+    },
+    {
+      "id": "sitar36",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [32, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "S",
+        "octave": 0
+      }
+    },
+    {
+      "id": "drum21",
+      "voice": "drum",
+      "kind": "unpitched",
+      "at": [32, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "tabla-ge"
+      }
+    },
+    {
+      "id": "gong3",
+      "voice": "gong",
+      "kind": "unpitched",
+      "at": [32, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "gong-ageng"
+      }
+    },
+    {
+      "id": "saron42",
+      "voice": "saron",
+      "kind": "note",
+      "at": [65, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "nem",
+        "octave": -1
+      }
+    },
+    {
+      "id": "saron43",
+      "voice": "saron",
+      "kind": "note",
+      "at": [33, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "ro",
+        "octave": 0
+      }
+    },
+    {
+      "id": "sitar37",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [33, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "S",
+        "octave": 1
+      }
+    },
+    {
+      "id": "drum22",
+      "voice": "drum",
+      "kind": "unpitched",
+      "at": [33, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "tabla-dha"
+      }
+    },
+    {
+      "id": "saron44",
+      "voice": "saron",
+      "kind": "note",
+      "at": [67, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "lu",
+        "octave": 0
+      }
+    },
+    {
+      "id": "saron45",
+      "voice": "saron",
+      "kind": "note",
+      "at": [34, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "ma",
+        "octave": 0
+      }
+    },
+    {
+      "id": "sitar38",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [34, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "N",
+        "octave": 0
+      }
+    },
+    {
+      "id": "drum23",
+      "voice": "drum",
+      "kind": "unpitched",
+      "at": [34, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "tabla-dhin"
+      }
+    },
+    {
+      "id": "saron46",
+      "voice": "saron",
+      "kind": "note",
+      "at": [69, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "lu",
+        "octave": 0
+      }
+    },
+    {
+      "id": "sitar39",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [69, 2],
+      "duration": [1, 1],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "D",
+        "octave": 0
+      }
+    },
+    {
+      "id": "saron47",
+      "voice": "saron",
+      "kind": "note",
+      "at": [35, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "ro",
+        "octave": 0
+      }
+    },
+    {
+      "id": "drum24",
+      "voice": "drum",
+      "kind": "unpitched",
+      "at": [35, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "tabla-dhin"
+      }
+    },
+    {
+      "id": "saron48",
+      "voice": "saron",
+      "kind": "note",
+      "at": [71, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "ji",
+        "octave": 0
+      }
+    },
+    {
+      "id": "sitar40",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [71, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "P",
+        "octave": 0
+      }
+    },
+    {
+      "id": "saron49",
+      "voice": "saron",
+      "kind": "note",
+      "at": [36, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "nem",
+        "octave": -1
+      }
+    },
+    {
+      "id": "sitar41",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [36, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "G",
+        "octave": 0
+      }
+    },
+    {
+      "id": "drum25",
+      "voice": "drum",
+      "kind": "unpitched",
+      "at": [36, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "tabla-dha"
+      }
+    },
+    {
+      "id": "saron50",
+      "voice": "saron",
+      "kind": "note",
+      "at": [73, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "ro",
+        "octave": 0
+      }
+    },
+    {
+      "id": "sitar42",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [73, 2],
+      "duration": [1, 1],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "R",
+        "octave": 0
+      }
+    },
+    {
+      "id": "saron51",
+      "voice": "saron",
+      "kind": "note",
+      "at": [37, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "lu",
+        "octave": 0
+      }
+    },
+    {
+      "id": "drum26",
+      "voice": "drum",
+      "kind": "unpitched",
+      "at": [37, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "tabla-na"
+      }
+    },
+    {
+      "id": "saron52",
+      "voice": "saron",
+      "kind": "note",
+      "at": [75, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "ma",
+        "octave": 0
+      }
+    },
+    {
+      "id": "sitar43",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [75, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "G",
+        "octave": 0
+      }
+    },
+    {
+      "id": "saron53",
+      "voice": "saron",
+      "kind": "note",
+      "at": [38, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "lu",
+        "octave": 0
+      }
+    },
+    {
+      "id": "sitar44",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [38, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "R",
+        "octave": 0
+      }
+    },
+    {
+      "id": "drum27",
+      "voice": "drum",
+      "kind": "unpitched",
+      "at": [38, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "tabla-tin"
+      }
+    },
+    {
+      "id": "saron54",
+      "voice": "saron",
+      "kind": "note",
+      "at": [77, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "ro",
+        "octave": 0
+      }
+    },
+    {
+      "id": "saron55",
+      "voice": "saron",
+      "kind": "note",
+      "at": [39, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "ji",
+        "octave": 0
+      }
+    },
+    {
+      "id": "sitar45",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [39, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "S",
+        "octave": 0
+      }
+    },
+    {
+      "id": "drum28",
+      "voice": "drum",
+      "kind": "unpitched",
+      "at": [39, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "tabla-ge"
+      }
+    },
+    {
+      "id": "gong4",
+      "voice": "gong",
+      "kind": "unpitched",
+      "at": [39, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "gong-ageng"
+      }
+    },
+    {
+      "id": "saron56",
+      "voice": "saron",
+      "kind": "note",
+      "at": [79, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "nem",
+        "octave": -1
+      }
+    }
+  ],
+  "scales": {
+    "slendro": {
+      "degrees": [
+        "ji",
+        "ro",
+        "lu",
+        "ma",
+        "nem"
+      ]
+    },
+    "sargam": {
+      "degrees": [
+        "S",
+        "R",
+        "G",
+        "M",
+        "P",
+        "D",
+        "N"
+      ]
+    }
+  },
+  "extensions": {
+    "omc.instruments/0.1": {
+      "voices": {
+        "saron": {
+          "instrument": "other",
+          "description": "saron, a bronze metallophone"
+        },
+        "sitar": {
+          "instrument": "sitar"
+        }
+      }
+    },
+    "omc.tuning/0.2": {
+      "reference": {
+        "step": "A",
+        "octave": 4,
+        "hz": [440, 1]
+      },
+      "scales": {
+        "slendro": {
+          "tonic": {
+            "hz": [268, 1]
+          },
+          "period": [1210, 1],
+          "degrees": {
+            "ji": [0, 1],
+            "ro": [231, 1],
+            "lu": [474, 1],
+            "ma": [717, 1],
+            "nem": [955, 1]
+          }
+        },
+        "sargam": {
+          "tonic": {
+            "step": "D",
+            "octave": 4
+          },
+          "degrees": {
+            "S": [0, 1],
+            "R": [204, 1],
+            "G": [386, 1],
+            "M": [498, 1],
+            "P": [702, 1],
+            "D": [884, 1],
+            "N": [1088, 1]
+          }
+        }
+      }
+    },
+    "omc.strokes/0.1": {
+      "sounds": {
+        "gong-ageng": {
+          "instrument": "gong ageng",
+          "description": "The largest hanging gong, struck once on its boss with a padded mallet and left to ring.",
+          "with": "mallet",
+          "place": "centre",
+          "ring": "open",
+          "register": "low"
+        }
+      }
+    },
+    "omc.inflection/0.1": {
+      "curves": {
+        "sitar2": [
+          {
+            "at": [0, 1],
+            "cents": [0, 1]
+          },
+          {
+            "at": [1, 2],
+            "cents": [182, 1]
+          },
+          {
+            "at": [1, 1],
+            "cents": [182, 1]
+          }
+        ],
+        "sitar4": [
+          {
+            "at": [0, 1],
+            "cents": [-204, 1]
+          },
+          {
+            "at": [1, 2],
+            "cents": [0, 1]
+          },
+          {
+            "at": [2, 1],
+            "cents": [0, 1]
+          }
+        ]
+      },
+      "vibrato": {
+        "sitar1": {
+          "rate": [4, 1],
+          "depth": [18, 1],
+          "from": [1, 1]
+        },
+        "sitar7": {
+          "rate": [5, 1],
+          "depth": [25, 1]
+        }
+      }
+    },
+    "omc.notation/0.1": {
+      "events": {
+        "sitar7": {
+          "fermata": true
+        }
+      },
+      "dynamics": [
+        {
+          "at": [0, 1],
+          "mark": "mp",
+          "voices": [
+            "sitar"
+          ]
+        },
+        {
+          "at": [12, 1],
+          "mark": "mf",
+          "voices": [
+            "sitar"
+          ]
+        },
+        {
+          "at": [12, 1],
+          "mark": "mf",
+          "voices": [
+            "saron"
+          ]
+        },
+        {
+          "at": [12, 1],
+          "mark": "mf",
+          "voices": [
+            "drum"
+          ]
+        },
+        {
+          "at": [12, 1],
+          "mark": "f",
+          "voices": [
+            "gong"
+          ]
+        }
+      ]
+    }
+  }
+}

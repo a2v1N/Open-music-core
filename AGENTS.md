@@ -4,10 +4,10 @@
 
 **Working on this repository or reviewing it:**
 
-1. Read [SPEC.md](SPEC.md), the normative text for 0.5, and `schema/0.5/schema.json`.
+1. Read [SPEC.md](SPEC.md), the normative text for 0.6, and `schema/0.6/schema.json`.
 2. Run `python -m unittest discover -s tests -p 'test_*.py'`. Run
-   `python omc_validate.py examples/example-phrase-0.5.omc.json`.
-3. Never edit a published directory: `schema/0.2` to `schema/0.4`, their examples, or
+   `python omc_validate.py examples/example-phrase-0.6.omc.json`.
+3. Never edit a published directory: `schema/0.2` to `schema/0.5`, their examples and conformance files, or
    a registered extension version. Changes need a new version.
 4. A change to the rules needs SPEC.md, the schema, the validator and a conformance
    file to change together.

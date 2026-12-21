@@ -32,6 +32,15 @@ def registry():
     return load_document(ROOT / "extensions/omc.instruments/0.1/instruments.json")
 
 
+def strokes():
+    return load_document(ROOT / "extensions/omc.strokes/0.1/vocabulary.json")["sounds"]
+
+
+def tuning(document):
+    """The newest tuning the document carries."""
+    return extension(document, "omc.tuning/0.2") or extension(document, "omc.tuning/0.1")
+
+
 def extension(document, name):
     return document.get("extensions", {}).get(name, {})
 
@@ -44,6 +53,8 @@ def missing(document):
     """What a performer would have to guess; an empty list means production-ready."""
     gaps = []
     known = registry()
+    named = {**known["sounds"], **strokes(), **extension(document, "omc.strokes/0.1").get("sounds", {})}
+    tuned = extension(document, "omc.tuning/0.2").get("scales", {})
     instruments = extension(document, "omc.instruments/0.1").get("voices", {})
     marks = extension(document, "omc.notation/0.1").get("dynamics", [])
     first = {}
@@ -58,13 +69,16 @@ def missing(document):
         first[voice] = min(at, first.get(voice, at))
         if kind(event) == "note" and voice not in instruments:
             gaps.append(f"voice {voice}: no instrument in omc.instruments/0.1")
-        if kind(event) == "unpitched" and event["unpitched"]["sound"] not in known["sounds"] and not event["unpitched"]["sound"].startswith("other: "):
-            gaps.append(f"event {event['id']}: sound {event['unpitched']['sound']!r} is not in the list; use it or 'other: description'")
+        if kind(event) == "unpitched" and event["unpitched"]["sound"] not in named and not event["unpitched"]["sound"].startswith("other: "):
+            gaps.append(f"event {event['id']}: sound {event['unpitched']['sound']!r} is not in the lists; define it in omc.strokes/0.1 or use 'other: description'")
+        if "scale" in event.get("pitch", {}) and event["pitch"]["scale"] not in tuned:
+            gaps.append(f"scale {event['pitch']['scale']}: no tuning in omc.tuning/0.2")
     for voice, at in first.items():
         if not any(_rational(m["at"]) <= at and voice in m.get("voices", [voice]) and settles(m["mark"]) for m in marks):
             gaps.append(f"voice {voice}: no dynamic mark at or before its first sound")
-    if "reference" not in extension(document, "omc.tuning/0.1") and any(kind(e) == "note" for e in document["events"]):
-        gaps.append("no reference pitch in omc.tuning/0.1")
+    letters = [e for e in document["events"] if "step" in e.get("pitch", {})]
+    if "reference" not in tuning(document) and (letters or any("step" in s["tonic"] for s in tuned.values())):
+        gaps.append("no reference pitch in omc.tuning/0.2")
     return list(dict.fromkeys(gaps))
 
 
@@ -164,20 +178,29 @@ class Loudness:
 
 
 def frequency(document):
-    body = extension(document, "omc.tuning/0.1")
+    body = tuning(document)
+    octave = float(_rational(body.get("octave", [1200, 1])))
     reference = body.get("reference", dict(step="A", octave=4, hz=[440, 1]))
     offsets = {}
     for item in body.get("offsets", []):
         for voice in item.get("voices", [None]):
             offsets[item["step"], _rational(item.get("alter", [0, 1])), voice] = float(_rational(item["cents"]))
-    base = 12 * reference["octave"] + SEMITONES[reference["step"]]
+    plain = lambda p: octave * int(p["octave"]) + 100 * (SEMITONES[p["step"]] + float(_rational(p.get("alter", [0, 1]))))
+
+    def letter(pitch, voice):
+        key = (pitch["step"], _rational(pitch.get("alter", [0, 1])))
+        cents = offsets.get((*key, voice), offsets.get((*key, None), 0.0))
+        return float(_rational(reference["hz"])) * 2 ** ((plain(pitch) - plain(reference) + cents) / 1200)
 
     def hz(pitch, voice):
-        alter = _rational(pitch.get("alter", [0, 1]))
-        key = (pitch["step"], alter)
-        cents = offsets.get((*key, voice), offsets.get((*key, None), 0.0))
-        height = 12 * int(pitch["octave"]) + SEMITONES[pitch["step"]] + float(alter) + cents / 100
-        return float(_rational(reference["hz"])) * 2 ** ((height - base) / 12)
+        if "step" in pitch:
+            return letter(pitch, voice)
+        scale = body.get("scales", {}).get(pitch["scale"])
+        if scale is None:
+            raise ValueError(f"scale {pitch['scale']!r} has no tuning in omc.tuning/0.2, so its frequencies are unknown")
+        tonic = float(_rational(scale["tonic"]["hz"])) if "hz" in scale["tonic"] else letter(scale["tonic"], voice)
+        period = float(_rational(scale.get("period", [1200, 1])))
+        return tonic * 2 ** ((period * int(pitch["octave"]) + float(_rational(scale["degrees"][pitch["degree"]]))) / 1200)
     return hz
 
 
@@ -194,6 +217,7 @@ def plan(document):
     graces = {g["before"]: g["notes"] for g in extension(document, "omc.grace/0.1").get("groups", []) if "before" in g}
     events = {e["id"]: e for e in document["events"]}
     glides = {g["from"]: g["to"] for g in shaping.get("glides", [])}
+    bends = extension(document, "omc.inflection/0.1")
     pedal = [(_rational(p["from"]), _rational(p["to"]), p["voices"]) for p in shaping.get("pedal", [])]
     loudness, notes = {}, []
     for event in document["events"]:
@@ -235,6 +259,12 @@ def plan(document):
             if event["id"] in glides:
                 target = events[glides[event["id"]]]
                 note["glide_to_hz"] = hz(target["pitch"], target.get("voice"))
+            if event["id"] in bends.get("curves", {}):
+                note["curve"] = [[round(clock.seconds(start + _rational(p["at"]), False), 6), round(float(_rational(p["cents"])), 4)] for p in bends["curves"][event["id"]]]
+            if event["id"] in bends.get("vibrato", {}):
+                wave = bends["vibrato"][event["id"]]
+                note["vibrato"] = {"from": round(clock.seconds(start + _rational(wave.get("from", [0, 1])), False), 6),
+                                   "rate": round(float(_rational(wave["rate"])), 6), "depth": round(float(_rational(wave["depth"])), 4)}
         else:
             note["sound"] = event["unpitched"]["sound"]
         note["level"] = [first, last]
@@ -254,6 +284,22 @@ SPECTRUM = {"strings": (1, .6, .45, .3, .22, .15, .1), "winds": (1, .25, .3, .08
             "voice": (1, .5, .2, .25, .1), "keyboards": (1, .45, .25, .15, .08), "electronic": (1, .5, .33, .25, .2, .16),
             "persian": (1, .7, .5, .35, .2, .12)}
 RATE, TABLE = 32000, 2048
+
+
+def bend(curve, wave, t):
+    """Frequency ratio at time t from a curve of [seconds, cents] and a vibrato."""
+    cents = 0.0
+    if curve:
+        if t <= curve[0][0]:
+            cents = curve[0][1]
+        elif t >= curve[-1][0]:
+            cents = curve[-1][1]
+        else:
+            (t0, c0), (t1, c1) = next((a, b) for a, b in zip(curve, curve[1:]) if a[0] <= t < b[0])
+            cents = c0 + (c1 - c0) * (t - t0) / (t1 - t0)
+    if wave and t > wave["from"]:
+        cents += wave["depth"] * math.sin(2 * math.pi * wave["rate"] * (t - wave["from"]))
+    return 2 ** (cents / 1200)
 
 
 def synthesise(performance, path):
@@ -294,6 +340,7 @@ def synthesise(performance, path):
         drop = math.exp(-2.2 / RATE) if decaying else 1.0
         slope = 0.0 if decaying else (b - a) / held
         amp, live = a, 1.0
+        curve, wobble = note.get("curve"), note.get("vibrato")
         for i in range(min(held + tail, len(mix) - start)):
             gain = amp * live
             if i < rise:
@@ -304,7 +351,7 @@ def synthesise(performance, path):
                 amp += slope
                 step += change
             mix[start + i] += gain * wavetable[int(phase) % TABLE]
-            phase += step
+            phase += step * bend(curve, wobble, note["start"] + i / RATE) if curve or wobble else step
             live *= drop
     peak = max(max(mix, default=0), -min(mix, default=0), 1e-9)
     scale = 32767 * min(1.0, .9 / peak)

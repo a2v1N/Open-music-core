@@ -1,0 +1,31 @@
+{
+  "spec": "open-music-core/0.6",
+  "id": "meter-goes-back",
+  "timeline": {
+    "meter": [
+      {
+        "at": [0, 1],
+        "numerator": 4,
+        "denominator": 4
+      },
+      {
+        "at": [8, 1],
+        "numerator": 3,
+        "denominator": 4
+      },
+      {
+        "at": [4, 1],
+        "numerator": 2,
+        "denominator": 4
+      }
+    ],
+    "tempo": [
+      {
+        "at": [0, 1],
+        "bpm": [90, 1],
+        "beat": [1, 1]
+      }
+    ]
+  },
+  "events": []
+}

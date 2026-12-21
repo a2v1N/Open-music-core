@@ -1,0 +1,36 @@
+{
+  "spec": "open-music-core/0.6",
+  "id": "free-voice",
+  "timeline": {
+    "meter": [
+      {
+        "at": [0, 1],
+        "numerator": 4,
+        "denominator": 4
+      },
+      {
+        "at": [4, 1],
+        "free": true,
+        "voices": [
+          "a"
+        ]
+      }
+    ],
+    "tempo": [
+      {
+        "at": [0, 1],
+        "bpm": [90, 1],
+        "beat": [1, 1]
+      }
+    ]
+  },
+  "voices": [
+    {
+      "id": "a"
+    },
+    {
+      "id": "b"
+    }
+  ],
+  "events": []
+}

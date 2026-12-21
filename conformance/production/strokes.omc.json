@@ -1,0 +1,128 @@
+{
+  "spec": "open-music-core/0.6",
+  "id": "strokes",
+  "timeline": {
+    "meter": [
+      {
+        "at": [0, 1],
+        "numerator": 4,
+        "denominator": 4
+      },
+      {
+        "at": [0, 1],
+        "numerator": 3,
+        "denominator": 4,
+        "voices": [
+          "g"
+        ]
+      }
+    ],
+    "tempo": [
+      {
+        "at": [0, 1],
+        "bpm": [120, 1],
+        "beat": [1, 1]
+      }
+    ]
+  },
+  "voices": [
+    {
+      "id": "t"
+    },
+    {
+      "id": "g"
+    }
+  ],
+  "events": [
+    {
+      "id": "t0",
+      "voice": "t",
+      "kind": "unpitched",
+      "at": [0, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "tabla-dha"
+      }
+    },
+    {
+      "id": "t1",
+      "voice": "t",
+      "kind": "unpitched",
+      "at": [1, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "tabla-dhin"
+      }
+    },
+    {
+      "id": "t2",
+      "voice": "t",
+      "kind": "unpitched",
+      "at": [2, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "tabla-tin"
+      }
+    },
+    {
+      "id": "t3",
+      "voice": "t",
+      "kind": "unpitched",
+      "at": [3, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "tabla-na"
+      }
+    },
+    {
+      "id": "g0",
+      "voice": "g",
+      "kind": "unpitched",
+      "at": [0, 1],
+      "duration": [3, 1],
+      "unpitched": {
+        "sound": "gong-ageng"
+      }
+    },
+    {
+      "id": "g1",
+      "voice": "g",
+      "kind": "unpitched",
+      "at": [3, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "gong-ageng-damped"
+      }
+    }
+  ],
+  "extensions": {
+    "omc.notation/0.1": {
+      "dynamics": [
+        {
+          "at": [0, 1],
+          "mark": "mf"
+        }
+      ]
+    },
+    "omc.strokes/0.1": {
+      "sounds": {
+        "gong-ageng": {
+          "instrument": "gong ageng",
+          "description": "The largest hanging gong, struck on its boss with a padded mallet and left to ring.",
+          "with": "mallet",
+          "place": "centre",
+          "ring": "open",
+          "register": "low"
+        },
+        "gong-ageng-damped": {
+          "instrument": "gong ageng",
+          "description": "The same stroke, stopped at once with the hand.",
+          "with": "mallet",
+          "place": "centre",
+          "ring": "damped",
+          "register": "low"
+        }
+      }
+    }
+  }
+}

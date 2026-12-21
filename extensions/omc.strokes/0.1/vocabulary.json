@@ -1,0 +1,189 @@
+{
+ "note": "A starter list of strokes for hand drums. The descriptions follow common teaching and need review by players of each tradition. A document may define more in omc.strokes/0.1.",
+ "sounds": {
+  "tabla-na": {
+   "instrument": "tabla",
+   "description": "Right drum: index finger strikes the rim while the ring finger rests on the skin.",
+   "with": "fingertip",
+   "place": "rim",
+   "ring": "open",
+   "register": "high"
+  },
+  "tabla-tin": {
+   "instrument": "tabla",
+   "description": "Right drum: index finger strikes between rim and centre, ring finger resting; softer than na.",
+   "with": "fingertip",
+   "place": "between",
+   "ring": "open",
+   "register": "high"
+  },
+  "tabla-tun": {
+   "instrument": "tabla",
+   "description": "Right drum: index finger strikes the centre and lifts at once, nothing damping the skin.",
+   "with": "fingertip",
+   "place": "centre",
+   "ring": "open",
+   "register": "middle"
+  },
+  "tabla-te": {
+   "instrument": "tabla",
+   "description": "Right drum: fingers land flat on the centre and stay.",
+   "with": "fingers",
+   "place": "centre",
+   "ring": "damped",
+   "register": "middle"
+  },
+  "tabla-ge": {
+   "instrument": "tabla",
+   "description": "Left drum: fingertips strike while the wrist rests on the skin; the bass rings.",
+   "with": "fingertip",
+   "place": "between",
+   "ring": "open",
+   "register": "low"
+  },
+  "tabla-ke": {
+   "instrument": "tabla",
+   "description": "Left drum: the flat hand slaps the skin and stays.",
+   "with": "palm",
+   "place": "centre",
+   "ring": "damped",
+   "register": "low"
+  },
+  "tabla-dha": {
+   "instrument": "tabla",
+   "description": "na and ge together.",
+   "of": [
+    "tabla-na",
+    "tabla-ge"
+   ]
+  },
+  "tabla-dhin": {
+   "instrument": "tabla",
+   "description": "tin and ge together.",
+   "of": [
+    "tabla-tin",
+    "tabla-ge"
+   ]
+  },
+  "darbuka-dum": {
+   "instrument": "darbuka",
+   "description": "Strong hand strikes the centre and bounces off.",
+   "with": "fingers",
+   "place": "centre",
+   "ring": "open",
+   "register": "low"
+  },
+  "darbuka-tek": {
+   "instrument": "darbuka",
+   "description": "Strong hand: ring finger strikes the edge.",
+   "with": "fingertip",
+   "place": "edge",
+   "ring": "open",
+   "register": "high"
+  },
+  "darbuka-ka": {
+   "instrument": "darbuka",
+   "description": "Other hand: ring finger strikes the edge; the same sound as tek.",
+   "with": "fingertip",
+   "place": "edge",
+   "ring": "open",
+   "register": "high"
+  },
+  "tombak-tom": {
+   "instrument": "tombak",
+   "description": "Fingers strike the centre of the skin.",
+   "with": "fingers",
+   "place": "centre",
+   "ring": "open",
+   "register": "low"
+  },
+  "tombak-bak": {
+   "instrument": "tombak",
+   "description": "Fingertip strikes the edge of the skin.",
+   "with": "fingertip",
+   "place": "edge",
+   "ring": "open",
+   "register": "high"
+  },
+  "daf-tom": {
+   "instrument": "daf",
+   "description": "Fingers strike nearer the centre of the frame drum.",
+   "with": "fingers",
+   "place": "between",
+   "ring": "open",
+   "register": "low"
+  },
+  "daf-bak": {
+   "instrument": "daf",
+   "description": "Fingertip strikes the skin at the edge.",
+   "with": "fingertip",
+   "place": "edge",
+   "ring": "open",
+   "register": "high"
+  },
+  "djembe-bass": {
+   "instrument": "djembe",
+   "description": "Flat palm strikes the centre and bounces off.",
+   "with": "palm",
+   "place": "centre",
+   "ring": "open",
+   "register": "low"
+  },
+  "djembe-tone": {
+   "instrument": "djembe",
+   "description": "Fingers held together strike the edge.",
+   "with": "fingers",
+   "place": "edge",
+   "ring": "open",
+   "register": "middle"
+  },
+  "djembe-slap": {
+   "instrument": "djembe",
+   "description": "Relaxed fingers whip the edge; a sharp, high crack.",
+   "with": "fingers",
+   "place": "edge",
+   "ring": "open",
+   "register": "high"
+  },
+  "conga-bass": {
+   "instrument": "conga",
+   "description": "Flat palm strikes the centre.",
+   "with": "palm",
+   "place": "centre",
+   "ring": "damped",
+   "register": "low"
+  },
+  "conga-slap": {
+   "instrument": "conga",
+   "description": "Cupped fingers whip the edge; a sharp crack.",
+   "with": "fingers",
+   "place": "edge",
+   "ring": "open",
+   "register": "high"
+  },
+  "conga-muted": {
+   "instrument": "conga",
+   "description": "Fingers strike the edge and stay on the skin.",
+   "with": "fingers",
+   "place": "edge",
+   "ring": "damped",
+   "register": "middle"
+  },
+  "cajon-bass": {
+   "instrument": "cajon",
+   "description": "Palm strikes the middle of the front plate.",
+   "with": "palm",
+   "place": "centre",
+   "ring": "open",
+   "register": "low"
+  },
+  "cajon-slap": {
+   "instrument": "cajon",
+   "description": "Fingers strike the top edge of the front plate.",
+   "with": "fingers",
+   "place": "edge",
+   "ring": "open",
+   "register": "high"
+  }
+ }
+}

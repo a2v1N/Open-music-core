@@ -1,7 +1,7 @@
 # MusicXML and MIDI interchange
 
 Profile `omc-interchange/0.4`, written by `omc_convert.py`. This is a reference
-implementation, not part of the standard. It reads OMC 0.4 and 0.5 and writes 0.5.
+implementation, not part of the standard. It reads OMC 0.4, 0.5 and 0.6 and writes 0.6.
 
 ```sh
 python omc_convert.py musicxml-import score.mxl score.omc.json
@@ -105,3 +105,19 @@ and bar start came back the same. A one-off comparison of pitches with Music21 o
 without repeats agreed fully for 106 of 125. The rest differ mainly in how unmatched ties are
 counted; not every difference was traced. MIDI import has not been surveyed on a large
 collection.
+
+## What staff formats cannot carry from 0.6
+
+MusicXML and MIDI are built on letters and bars. On export, each of these is reported:
+
+| In OMC | Written as | Notice |
+| --- | --- | --- |
+| a degree of a tuned scale | the nearest letter, with the exact difference as an alteration | `degree-names`; `degree-rounded` if the tonic is a frequency |
+| a degree of an untuned scale | refused: its pitch is not known | error |
+| music without meter | one bar as long as the passage | `free-meter` |
+| a meter for some voices | dropped from the score; kept in that voice's own part from `omc_parts.py` | `meter-per-voice` |
+| grouping of beats | dropped | `meter-groups` |
+| curves, vibrato, stroke definitions, stretched octaves | not carried | `extension-not-exported` |
+
+MIDI export refuses any pitch that is not one of its 128 notes, as before. Degrees can be
+written on a staff only while the letters themselves are left at plain A4 = 440 Hz.

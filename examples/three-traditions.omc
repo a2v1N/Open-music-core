@@ -1,0 +1,45 @@
+omc 0.6
+id three-traditions
+title "Three traditions"
+by "Open Music Core" composer
+rights "CC BY 4.0"
+
+// An opening without meter, then two meters at once.
+meter free
+at 12 meter 7/8 2+2+3
+at 12 meter 7/4 for drum gong
+tempo 66
+at 12 tempo 132
+end 40
+
+tuning A4 = 440
+
+// Five tones, measured on one set of instruments. Its octave is wider than 2:1.
+scale slendro from 268 period 1210 = ji:0 ro:231 lu:474 ma:717 nem:955
+
+// Seven tones above a chosen tonic, in pure ratios.
+scale sargam from D4 = S:0 R:204 G:386 M:498 P:702 D:884 N:1088
+
+sound gong-ageng = "gong ageng" "The largest hanging gong, struck once on its boss with a padded mallet and left to ring." with mallet place centre ring open register low
+
+voice saron = "saron, a bronze metallophone" scale slendro
+voice sitar = sitar scale sargam
+voice drum = percussion
+voice gong = percussion
+
+define skeleton: 'ro:1/2 'lu:1/2 'ma:1/2 'lu:1/2 'ro:1/2 'ji:1/2 'nem-1:1/2
+define teental: *tabla-dha:1 *tabla-dhin:1 *tabla-dhin:1 *tabla-dha:1 *tabla-na:1 *tabla-tin:1 *tabla-ge:1
+
+sitar:
+  !mp 'S:3 vib(4,18,1) 'R:1 bend(0:0,1/2:182,1:182) 'G:2 'P:2 bend(0:-204,1/2:0,2:0) 'G:1 'R:1 'S:2.fermata vib(5,25) |
+  !mf repeat 2 { 'S:1 'G:1/2 'P:1 'D:1/2 'P:1/2 | 'N:1 'P:1/2 'G:1 'R:1/2 'S:1/2 | }
+  repeat 2 { 'S+1:1 'N:1/2 'D:1 'P:1/2 'G:1/2 | 'R:1 'G:1/2 'R:1 'S:1 | }
+
+saron:
+  _:12 !mf repeat 8 { $skeleton | }
+
+drum:
+  _:12 !mf repeat 4 { $teental | }
+
+gong:
+  _:12 !f repeat 4 { _:6 *gong-ageng:1 | }

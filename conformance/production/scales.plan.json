@@ -1,0 +1,101 @@
+{
+ "notes": [
+  {
+   "event": "s0",
+   "voice": "a",
+   "instrument": "other",
+   "start": 0.0,
+   "end": 1.0,
+   "hz": 268.0,
+   "level": [
+    80,
+    80
+   ]
+  },
+  {
+   "event": "j0",
+   "voice": "b",
+   "instrument": "violin",
+   "start": 0.0,
+   "end": 1.0,
+   "hz": 261.625565,
+   "level": [
+    80,
+    80
+   ]
+  },
+  {
+   "event": "s1",
+   "voice": "a",
+   "instrument": "other",
+   "start": 1.0,
+   "end": 2.0,
+   "hz": 352.40466,
+   "level": [
+    80,
+    80
+   ]
+  },
+  {
+   "event": "j1",
+   "voice": "b",
+   "instrument": "violin",
+   "start": 1.0,
+   "end": 2.0,
+   "hz": 392.448549,
+   "level": [
+    80,
+    80
+   ]
+  },
+  {
+   "event": "s2",
+   "voice": "a",
+   "instrument": "other",
+   "start": 2.0,
+   "end": 3.0,
+   "hz": 539.105016,
+   "level": [
+    80,
+    80
+   ]
+  },
+  {
+   "event": "j2",
+   "voice": "b",
+   "instrument": "violin",
+   "start": 2.0,
+   "end": 3.0,
+   "hz": 653.945402,
+   "level": [
+    80,
+    80
+   ]
+  },
+  {
+   "event": "s3",
+   "voice": "a",
+   "instrument": "other",
+   "start": 3.0,
+   "end": 4.0,
+   "hz": 231.294827,
+   "level": [
+    80,
+    80
+   ]
+  },
+  {
+   "event": "c",
+   "voice": "b",
+   "instrument": "violin",
+   "start": 3.0,
+   "end": 4.0,
+   "hz": 524.158642,
+   "level": [
+    80,
+    80
+   ]
+  }
+ ],
+ "assumed": []
+}

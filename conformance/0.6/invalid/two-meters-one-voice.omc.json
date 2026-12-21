@@ -1,0 +1,46 @@
+{
+  "spec": "open-music-core/0.6",
+  "id": "two-meters-one-voice",
+  "timeline": {
+    "meter": [
+      {
+        "at": [0, 1],
+        "numerator": 4,
+        "denominator": 4
+      },
+      {
+        "at": [2, 1],
+        "numerator": 3,
+        "denominator": 4,
+        "voices": [
+          "a",
+          "b"
+        ]
+      },
+      {
+        "at": [2, 1],
+        "numerator": 6,
+        "denominator": 8,
+        "voices": [
+          "b"
+        ]
+      }
+    ],
+    "tempo": [
+      {
+        "at": [0, 1],
+        "bpm": [90, 1],
+        "beat": [1, 1]
+      }
+    ]
+  },
+  "voices": [
+    {
+      "id": "a"
+    },
+    {
+      "id": "b"
+    }
+  ],
+  "events": []
+}

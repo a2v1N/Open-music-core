@@ -7,7 +7,7 @@ import struct
 from omc_perform import Loudness, registry
 from omc_validate import extension_errors
 from .common import (ConversionError, Report, baseline_losses, exact_grid, frac,
-                     kind, make_document, pair, require_valid,
+                     kind, make_document, pair, require_valid, staff_reduction,
                      ticks, times, voice_groups)
 
 STEPS = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
@@ -66,6 +66,7 @@ def export_midi(doc):
     if "metadata" in doc:
         report.add("metadata", "Title, creators, rights and source are not exported.", "/metadata")
     baseline_losses(doc, report, "SMF", (MIDI_EXTENSION, "omc.instruments/0.1", "omc.notation/0.1"))
+    doc = staff_reduction(doc, report, powers_of_two=True)
     players = doc.get("extensions", {}).get("omc.instruments/0.1", {}).get("voices", {})
     notation = doc.get("extensions", {}).get("omc.notation/0.1", {})
     if players or notation:
@@ -214,7 +215,7 @@ PEDALS = {64: "sustain", 66: "sostenuto", 67: "soft", 69: "hold 2"}
 
 
 def import_midi(data, identifier="imported-midi"):
-    report = Report("midi-smf0/1-ppq", "omc/0.5")
+    report = Report("midi-smf0/1-ppq", "omc/0.6")
 
     def put(markers, when, fields, label):
         if markers.get(when, fields) != fields:

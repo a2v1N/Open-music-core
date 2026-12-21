@@ -1,0 +1,25 @@
+{
+  "spec": "open-music-core/0.6",
+  "id": "free-then-measured",
+  "timeline": {
+    "meter": [
+      {
+        "at": [0, 1],
+        "free": true
+      },
+      {
+        "at": [5, 1],
+        "numerator": 6,
+        "denominator": 8
+      }
+    ],
+    "tempo": [
+      {
+        "at": [0, 1],
+        "bpm": [90, 1],
+        "beat": [1, 1]
+      }
+    ]
+  },
+  "events": []
+}

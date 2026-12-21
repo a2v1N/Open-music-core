@@ -1,0 +1,37 @@
+{
+  "spec": "open-music-core/0.6",
+  "id": "meter-groups",
+  "timeline": {
+    "meter": [
+      {
+        "at": [0, 1],
+        "numerator": 7,
+        "denominator": 8,
+        "groups": [
+          3,
+          2,
+          2
+        ]
+      },
+      {
+        "at": [7, 1],
+        "numerator": 16,
+        "denominator": 4,
+        "groups": [
+          4,
+          4,
+          4,
+          4
+        ]
+      }
+    ],
+    "tempo": [
+      {
+        "at": [0, 1],
+        "bpm": [90, 1],
+        "beat": [1, 1]
+      }
+    ]
+  },
+  "events": []
+}

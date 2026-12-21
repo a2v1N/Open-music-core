@@ -13,7 +13,7 @@ import xml.etree.ElementTree as ET
 
 from omc_validate import extension_errors
 from .common import (MARKERS, ConversionError, Report, baseline_losses, exact_grid, frac,
-                     kind, make_document, pair, require_valid,
+                     kind, make_document, pair, require_valid, staff_reduction,
                      ticks, times, voice_groups)
 from .repeats import agreed_marks, collect_signs, full_order, given_order, lost_ending_starts
 
@@ -205,6 +205,7 @@ def export_musicxml(doc):
     problems=[e for e in extension_errors(doc) if e.startswith(("/extensions/omc.grace~","/extensions/omc.notation~"))]
     if problems:raise ConversionError("Extension validation failed: "+"; ".join(problems[:5]))
     baseline_losses(doc,report,"MusicXML",(GRACE_EXTENSION,NOTATION_EXTENSION))
+    doc=staff_reduction(doc,report)
     marks,slurs,dynamics=notation_marks(doc,report)
     graces=grace_groups(doc,report)
     bounds=measure_bounds(doc,report)
@@ -722,7 +723,7 @@ def restore_markers(parsed, order, offsets, merge):
 
 def import_musicxml(data,identifier="imported-musicxml",play=None):
     """play is an optional playing order such as "1-28,1-55", which replaces the written signs."""
-    root=xml_root(uncompress(data));report=Report("musicxml-4.0-partwise","omc/0.5")
+    root=xml_root(uncompress(data));report=Report("musicxml-4.0-partwise","omc/0.6")
     parts=root.findall("part")
     if not parts:raise ConversionError("Missing MusicXML parts")
     part_names={}

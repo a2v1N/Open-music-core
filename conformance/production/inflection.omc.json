@@ -1,0 +1,122 @@
+{
+  "spec": "open-music-core/0.6",
+  "id": "inflection",
+  "timeline": {
+    "meter": [
+      {
+        "at": [0, 1],
+        "free": true
+      }
+    ],
+    "tempo": [
+      {
+        "at": [0, 1],
+        "bpm": [120, 1],
+        "beat": [1, 1]
+      }
+    ]
+  },
+  "voices": [
+    {
+      "id": "a"
+    }
+  ],
+  "events": [
+    {
+      "id": "bend",
+      "voice": "a",
+      "kind": "note",
+      "at": [0, 1],
+      "duration": [4, 1],
+      "pitch": {
+        "step": "A",
+        "octave": 4
+      }
+    },
+    {
+      "id": "shake",
+      "voice": "a",
+      "kind": "note",
+      "at": [4, 1],
+      "duration": [4, 1],
+      "pitch": {
+        "step": "A",
+        "octave": 4
+      }
+    },
+    {
+      "id": "both",
+      "voice": "a",
+      "kind": "note",
+      "at": [8, 1],
+      "duration": [2, 1],
+      "pitch": {
+        "step": "A",
+        "octave": 3
+      }
+    }
+  ],
+  "extensions": {
+    "omc.notation/0.1": {
+      "dynamics": [
+        {
+          "at": [0, 1],
+          "mark": "mf"
+        }
+      ]
+    },
+    "omc.instruments/0.1": {
+      "voices": {
+        "a": {
+          "instrument": "sitar"
+        }
+      }
+    },
+    "omc.tuning/0.2": {
+      "reference": {
+        "step": "A",
+        "octave": 4,
+        "hz": [440, 1]
+      }
+    },
+    "omc.inflection/0.1": {
+      "curves": {
+        "bend": [
+          {
+            "at": [1, 1],
+            "cents": [0, 1]
+          },
+          {
+            "at": [2, 1],
+            "cents": [200, 1]
+          },
+          {
+            "at": [3, 1],
+            "cents": [-50, 1]
+          }
+        ],
+        "both": [
+          {
+            "at": [0, 1],
+            "cents": [-100, 1]
+          },
+          {
+            "at": [1, 2],
+            "cents": [0, 1]
+          }
+        ]
+      },
+      "vibrato": {
+        "shake": {
+          "rate": [5, 1],
+          "depth": [30, 1],
+          "from": [1, 1]
+        },
+        "both": {
+          "rate": [11, 2],
+          "depth": [25, 2]
+        }
+      }
+    }
+  }
+}

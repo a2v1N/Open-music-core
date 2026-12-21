@@ -1,0 +1,197 @@
+{
+  "spec": "open-music-core/0.6",
+  "id": "scales",
+  "scales": {
+    "slendro": {
+      "degrees": [
+        "ji",
+        "ro",
+        "lu",
+        "ma",
+        "nem"
+      ]
+    },
+    "just": {
+      "degrees": [
+        "do",
+        "mi",
+        "sol"
+      ]
+    }
+  },
+  "timeline": {
+    "meter": [
+      {
+        "at": [0, 1],
+        "free": true
+      }
+    ],
+    "tempo": [
+      {
+        "at": [0, 1],
+        "bpm": [60, 1],
+        "beat": [1, 1]
+      }
+    ]
+  },
+  "voices": [
+    {
+      "id": "a"
+    },
+    {
+      "id": "b"
+    }
+  ],
+  "events": [
+    {
+      "id": "s0",
+      "voice": "a",
+      "kind": "note",
+      "at": [0, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "ji",
+        "octave": 0
+      }
+    },
+    {
+      "id": "s1",
+      "voice": "a",
+      "kind": "note",
+      "at": [1, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "lu",
+        "octave": 0
+      }
+    },
+    {
+      "id": "s2",
+      "voice": "a",
+      "kind": "note",
+      "at": [2, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "ji",
+        "octave": 1
+      }
+    },
+    {
+      "id": "s3",
+      "voice": "a",
+      "kind": "note",
+      "at": [3, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "nem",
+        "octave": -1
+      }
+    },
+    {
+      "id": "j0",
+      "voice": "b",
+      "kind": "note",
+      "at": [0, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "scale": "just",
+        "degree": "do",
+        "octave": 0
+      }
+    },
+    {
+      "id": "j1",
+      "voice": "b",
+      "kind": "note",
+      "at": [1, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "scale": "just",
+        "degree": "sol",
+        "octave": 0
+      }
+    },
+    {
+      "id": "j2",
+      "voice": "b",
+      "kind": "note",
+      "at": [2, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "scale": "just",
+        "degree": "mi",
+        "octave": 1
+      }
+    },
+    {
+      "id": "c",
+      "voice": "b",
+      "kind": "note",
+      "at": [3, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "C",
+        "octave": 5
+      }
+    }
+  ],
+  "extensions": {
+    "omc.notation/0.1": {
+      "dynamics": [
+        {
+          "at": [0, 1],
+          "mark": "mf"
+        }
+      ]
+    },
+    "omc.instruments/0.1": {
+      "voices": {
+        "a": {
+          "instrument": "other",
+          "description": "saron"
+        },
+        "b": {
+          "instrument": "violin"
+        }
+      }
+    },
+    "omc.tuning/0.2": {
+      "reference": {
+        "step": "A",
+        "octave": 4,
+        "hz": [440, 1]
+      },
+      "octave": [1203, 1],
+      "scales": {
+        "slendro": {
+          "tonic": {
+            "hz": [268, 1]
+          },
+          "period": [1210, 1],
+          "degrees": {
+            "ji": [0, 1],
+            "ro": [231, 1],
+            "lu": [474, 1],
+            "ma": [717, 1],
+            "nem": [955, 1]
+          }
+        },
+        "just": {
+          "tonic": {
+            "step": "C",
+            "octave": 4
+          },
+          "degrees": {
+            "do": [0, 1],
+            "mi": [386, 1],
+            "sol": [702, 1]
+          }
+        }
+      }
+    }
+  }
+}

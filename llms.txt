@@ -1,13 +1,16 @@
 # Open Music Core
 
-> A common written language for music between AI systems: exact JSON documents that one system writes and another reads, checks, changes and returns, without audio. Current draft: 0.5.
+> A common written language for music between AI systems: exact JSON documents that one system writes and another reads, checks, changes and returns, without audio. Current draft: 0.6.
 
 ## Start here
 - [Guide for AI agents](docs/for-agents.md): one page on reading, writing and editing
 - [Specification](SPEC.md): normative rules, canonical form, exchange rules
 - [Production profile](PRODUCTION.md): how to write a score any system can perform alike
-- [Schema](schema/0.5/schema.json)
-- [Short example](examples/example-phrase-0.5.omc.json)
+- [Schema](schema/0.6/schema.json)
+- [Short example](examples/example-phrase-0.6.omc.json)
+- [Music written as text, compiled to a document](docs/code.md)
+- [Example beyond staff notation: scales, free time, two meters, drum strokes](examples/three-traditions.omc)
+- [Why it is built this way](docs/foundations.md)
 - [Complete ensemble example](examples/shur-for-ensemble.omc.json)
 
 ## Tools
@@ -16,7 +19,9 @@
 - Check completeness, plan or sketch a performance: python omc_perform.py --help
 - Compare and record changes: python omc_exchange.py --help
 - Content hash: python omc_canonical.py FILE --hash
-- Migrate 0.3 and 0.4: python omc_migrate.py OLD NEW
+- Migrate 0.3, 0.4 and 0.5: python omc_migrate.py OLD NEW
+- Compile text to a document, or show a document as text: python omc_code.py --help
+- One written page for each instrument: python omc_parts.py FILE FOLDER
 
 ## More
 - [Registered extensions](extensions/README.md)
@@ -25,7 +30,7 @@
 - [Benchmarks against ABC and MusicXML](benchmark/README.md)
 - [Contributing](CONTRIBUTING.md)
 - [Feedback](https://github.com/a2v1N/Open-music-core/issues/1)
-- Earlier drafts, unchanged: schema/0.2, schema/0.3, schema/0.4
+- Earlier drafts, unchanged: schema/0.2, schema/0.3, schema/0.4, schema/0.5
 
 ## Licensing
 

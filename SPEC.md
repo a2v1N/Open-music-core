@@ -1,4 +1,4 @@
-# Open Music Core 0.5
+# Open Music Core 0.6
 
 **Status:** draft for review, 21 December 2026. Editor: Arvin Nazari-moghaddam.
 **Licence:** [CC BY 4.0](LICENSE-SPEC).
@@ -8,10 +8,10 @@ One system can write a piece, and another can read, analyse, change and return i
 with no audio, no shared code and no guessing. People and ordinary software can
 use it in the same way.
 
-This document is the normative text for version 0.5. The words MUST, MUST NOT,
+This document is the normative text for version 0.6. The words MUST, MUST NOT,
 SHOULD, SHOULD NOT and MAY are used as in RFC 2119 and RFC 8174 when in capitals.
 Notes and examples are not normative. If this text and the
-[schema](schema/0.5/schema.json) disagree, this text wins and the difference is a
+[schema](schema/0.6/schema.json) disagree, this text wins and the difference is a
 defect to report.
 
 ## 1. Principles
@@ -24,6 +24,9 @@ defect to report.
 4. **Nothing hidden.** Every event states its full pitch and position. No event
    depends on a key signature, an earlier accidental or its place in a list.
 5. **Loss is reported.** Software that cannot carry a fact says so.
+6. **No tradition is the default.** Letters and bars are one way to name pitches and
+   count time. Music that names its pitches otherwise, or has no bars, is written as
+   it is, not as its nearest Western likeness.
 
 ## 2. Document
 
@@ -33,9 +36,10 @@ appear outside `extensions`.
 
 | Member | Required | Content |
 | --- | --- | --- |
-| `spec` | yes | exactly `"open-music-core/0.5"` |
+| `spec` | yes | exactly `"open-music-core/0.6"` |
 | `id` | yes | non-empty string naming the document |
 | `metadata` | no | section 2.2 |
+| `scales` | no | section 6.2 |
 | `timeline` | yes | section 4 |
 | `voices` | no | section 5 |
 | `events` | yes | section 6; may be empty |
@@ -68,26 +72,50 @@ fractions. A dotted quarter is `[3, 2]`; one note of an eighth-note triplet is
 `[1, 3]`. Neither meter nor tempo changes these numbers. Positions are zero or
 more; lengths are more than zero.
 
+The quarter note is the unit of time for all music, whether or not the music has a
+beat. In music without meter it is only a unit: the tempo says how long it lasts,
+and nothing is implied about pulse or stress.
+
 ## 4. Timeline
 
 `timeline` holds lists of markers. A marker applies from its `at` until the next
 marker of the same kind that concerns the same voices.
 
-- **`meter`** (required): `numerator`, `denominator`. The first MUST be at `[0, 1]`
-  and positions MUST increase. **Every meter marker starts a new bar.** From there,
-  bars last `4 × numerator / denominator` quarter notes. A bar cut off by the next
-  marker is simply shorter.
+- **`meter`** (required, at least one marker). A marker is one of two kinds:
+  - **measured:** `numerator` and `denominator`. Bars last `4 × numerator /
+    denominator` quarter notes. Optional `groups` lists how the beats of a bar are
+    grouped, such as `[3, 2, 2]` for 7/8 or `[4, 4, 4, 4]` for a cycle of sixteen; its
+    members MUST add up to `numerator`.
+  - **free:** `"free": true` and none of the members above. From here there are no
+    bars and no beats.
+
+  A marker may list `voices`; it then concerns those voices only. Without `voices` it
+  concerns all. **The meter of a voice at a position** is the latest marker, at or
+  before that position, among those that concern the voice; of two at the same
+  position, the one that lists the voice. In this way voices can be in different
+  meters at once, and one voice can be free while others are measured.
+
+  The first marker MUST be at `[0, 1]` and MUST NOT list voices. Positions MUST NOT
+  decrease. Two markers at one position MUST NOT both be without `voices`, and MUST
+  NOT list the same voice. Listed voices MUST be declared. **Every measured marker
+  starts a new bar** for the voices it concerns; a bar cut off by the next marker is
+  simply shorter.
 - **`tempo`** (required): `bpm` beats per minute, each `beat` quarter notes long.
   The first MUST be at `[0, 1]` and positions MUST increase.
 - **`key_signature`** (optional): `fifths` from -7 (seven flats) to 7 (seven
   sharps), optional `mode`, optional `voices`. Without `voices` it applies to all.
   Positions MUST NOT decrease, and no voice may receive two signatures at one
-  position. It is notation only: it MUST NOT be used to alter any event's pitch.
+  position. It is notation only: it MUST NOT be used to alter any event's pitch,
+  and it says nothing about pitches that are degrees of a scale.
 - **`end`** (optional): the length of the piece, for silence after the last event.
   It MUST NOT be earlier than the end of any event or the position of any marker.
 
 > **Pickup bars.** For a one-beat pickup in 4/4, write 4/4 at `[0, 1]` and again
 > at `[1, 1]`. The first bar then lasts one quarter note.
+
+> **Cycles.** A rhythmic cycle, such as a tala or a gong cycle, is a measured meter
+> whose bar is one turn of the cycle, with `groups` for its sections. A repeating
+> bell or clapping pattern is written as events, like any other part.
 
 ## 5. Voices
 
@@ -112,7 +140,12 @@ written. Events may overlap, also within one voice; a chord is several events at
 one position. The order of the list carries no meaning. Silence needs no rest: use
 rests where the silence is a written fact.
 
-**Pitch** is the sounding pitch, never a transposed part's written pitch:
+### 6.1 Pitch
+
+`pitch` is the sounding pitch, never a transposed part's written pitch. It has one
+of two forms, and MUST NOT mix their members.
+
+**By letter:**
 
 - `step`: a letter from A to G.
 - `octave`: scientific pitch notation, -1 to 9. It belongs to the letter, so C♭4
@@ -121,8 +154,34 @@ rests where the silence is a written fact.
   means zero. The koron, a Persian quarter-tone flat, is about `[-1, 2]`.
 
 Spelling is a fact: G♯4 and A♭4 are different pitches in the core, even though many
-instruments play them alike. Exact frequency needs a tuning, which the core does
-not define.
+instruments play them alike.
+
+**By degree of a scale:**
+
+- `scale`: the name of a scale declared in `scales`.
+- `degree`: one of that scale's degree names.
+- `octave`: the register, from -9 to 9. Register 0 is the scale's home register,
+  and each step is one period of the scale higher or lower.
+
+Use this form where the music itself does not name its pitches by letter: the tones
+of a gamelan, sargam relative to a chosen Sa, a new tuning. Do not use it as a
+second way to write letter pitches.
+
+Exact frequency needs a tuning, which the core does not define for either form.
+
+### 6.2 Scales
+
+`scales` maps a name to a scale. A scale has `degrees`: its degree names, **in
+rising order of pitch within one period**, each a non-empty string and none
+repeated. It may have a `description` in plain text.
+
+A reader of the core alone therefore knows, for two pitches of one scale, which is
+higher: compare `octave`, then the place of `degree` in the list. It knows nothing
+about the size of the steps, or how pitches of different scales, or a degree and a
+letter, relate. That is the work of a tuning.
+
+A pitch MUST name a declared scale and one of its degrees. A declared scale need
+not be used.
 
 ## 7. Extensions
 
@@ -147,12 +206,14 @@ names those needed for a score that any system can perform in the same way.
 Two systems can check that they mean the same music by comparing one short string.
 To make the canonical form of a valid document:
 
-1. Remove `extensions`. Remove `voices` or `key_signature` if the list is empty.
+1. Remove `extensions`. Remove `voices`, `scales` or `key_signature` if empty.
 2. Write `kind` on every event. Remove any `alter` equal to zero.
 3. Sort events by position, then by the order of their voice in `voices` (events
-   without a voice last), then by `id`. Sort key signatures by position, then
-   unscoped first, then by their first voice. Within a signature, order `voices`
-   as in the document's `voices`.
+   without a voice last), then by `id`. Within each meter and key signature marker,
+   order `voices` as in the document's `voices`. Sort meters, and sort key
+   signatures, by position, then those without `voices` first, then by their first
+   voice. The order of `degrees` in a scale and of `groups` in a meter is kept: it
+   is a fact.
 4. Write JSON without whitespace. Write integers in plain decimal. Sort member
    names, and serialise strings, as in RFC 8785.
 
@@ -192,7 +253,7 @@ The hash shows whether the music changed. It does not prove who changed it.
 - A **conforming editor** is both, and follows section 9.
 - A **conforming converter** reports every fact it cannot carry.
 
-The files in [conformance/0.5](conformance/0.5) state for each sample whether it is
+The files in [conformance/0.6](conformance/0.6) state for each sample whether it is
 valid. An implementation SHOULD pass all of them. Passing does not by itself prove
 conformance.
 
@@ -203,13 +264,14 @@ compatibility and will describe the migration. Published schema directories do n
 change. A 1.0 needs at least two independent implementations that pass the
 conformance files, and use by people outside this project.
 
-**From 0.4:** change `spec`. A 0.4 document then conforms unless it uses an `alter`
-beyond three semitones, integers beyond 2^53 - 1, or an empty `role` or
-`instrument_hint`. `python omc_migrate.py OLD NEW` does this and reports problems.
+**From 0.5:** change `spec`. Every 0.5 document then conforms. The content hash
+changes, because it covers `spec`; `python omc_migrate.py OLD NEW` does this and adds
+a step to an existing record of provenance. From 0.4, the same tool reports any
+`alter` beyond three semitones, integer beyond 2^53 - 1, or empty `role`.
 
-New in 0.5: `metadata`, `timeline.end`, `voices[].part`, key signatures for some
-voices only, seven more modes, the meaning of a meter marker inside a bar, the
-canonical form, and the exchange rules.
+New in 0.6: pitch by degree of a declared scale; music without meter; different
+meters in different voices at once; the grouping of beats in a bar. The canonical
+form of 0.5 documents is unchanged.
 
 ## 12. Security
 
@@ -219,6 +281,8 @@ hold misleading instructions aimed at AI systems; rule 9.7 applies.
 
 ## 13. Not covered yet
 
-Repeats as written, different meters in different voices, tuning systems, tempo ramps, playing technique, layout, a
-registered media type, and signatures that prove authorship. Proposals are welcome
-in the [RFC issue](https://github.com/a2v1N/Open-music-core/issues/1).
+Repeats as written, different tempos in different voices at once, pitches that are
+not notes at all (noise, speech, sliding tones with no resting pitch), sections left
+to the performer to improvise, layout, a registered media type, and signatures that
+prove authorship. Proposals are welcome in the
+[RFC issue](https://github.com/a2v1N/Open-music-core/issues/1).

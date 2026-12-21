@@ -1,0 +1,60 @@
+{
+  "spec": "open-music-core/0.6",
+  "id": "scale-and-letters",
+  "scales": {
+    "slendro": {
+      "degrees": [
+        "ji",
+        "ro",
+        "lu",
+        "ma",
+        "nem"
+      ]
+    },
+    "unused": {
+      "degrees": [
+        "1"
+      ],
+      "description": "Declared but not used"
+    }
+  },
+  "timeline": {
+    "meter": [
+      {
+        "at": [0, 1],
+        "numerator": 4,
+        "denominator": 4
+      }
+    ],
+    "tempo": [
+      {
+        "at": [0, 1],
+        "bpm": [90, 1],
+        "beat": [1, 1]
+      }
+    ]
+  },
+  "events": [
+    {
+      "id": "e1",
+      "kind": "note",
+      "at": [0, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "lu",
+        "octave": 0
+      }
+    },
+    {
+      "id": "e2",
+      "kind": "note",
+      "at": [0, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "D",
+        "octave": 4
+      }
+    }
+  ]
+}

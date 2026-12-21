@@ -1,0 +1,66 @@
+{
+  "spec": "open-music-core/0.6",
+  "id": "degree-pitch",
+  "scales": {
+    "slendro": {
+      "degrees": [
+        "ji",
+        "ro",
+        "lu",
+        "ma",
+        "nem"
+      ]
+    }
+  },
+  "timeline": {
+    "meter": [
+      {
+        "at": [0, 1],
+        "numerator": 4,
+        "denominator": 4
+      }
+    ],
+    "tempo": [
+      {
+        "at": [0, 1],
+        "bpm": [90, 1],
+        "beat": [1, 1]
+      }
+    ]
+  },
+  "events": [
+    {
+      "id": "e1",
+      "kind": "note",
+      "at": [0, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "ji",
+        "octave": 0
+      }
+    },
+    {
+      "id": "e2",
+      "kind": "note",
+      "at": [1, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "nem",
+        "octave": -1
+      }
+    },
+    {
+      "id": "e3",
+      "kind": "note",
+      "at": [2, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "scale": "slendro",
+        "degree": "ro",
+        "octave": 1
+      }
+    }
+  ]
+}

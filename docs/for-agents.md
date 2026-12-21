@@ -7,7 +7,7 @@ this page into any model's context.
 
 ```json
 {
-  "spec": "open-music-core/0.5",
+  "spec": "open-music-core/0.6",
   "id": "my-piece",
   "metadata": { "title": "My piece" },
   "timeline": {
@@ -49,7 +49,7 @@ A performer cannot ask you what you meant, so write everything down. Add these t
 ```json
 "extensions": {
   "omc.instruments/0.1": { "voices": { "melody": { "instrument": "violin" } } },
-  "omc.tuning/0.1": { "reference": { "step": "A", "octave": 4, "hz": [440, 1] } },
+  "omc.tuning/0.2": { "reference": { "step": "A", "octave": 4, "hz": [440, 1] } },
   "omc.notation/0.1": {
     "dynamics": [{ "at": [0, 1], "mark": "mp" }],
     "slurs": [{ "from": "e1", "to": "e3" }]
@@ -66,6 +66,39 @@ Instrument names come from [this list](../extensions/omc.instruments/0.1/instrum
 otherwise use `other` with a `description`. Every voice needs a dynamic mark before its
 first sound. What each mark means in time, pitch and level is in
 [PRODUCTION.md](../PRODUCTION.md).
+
+## Music that is not written in letters and bars
+
+Write the music as its own tradition names it. Do not force it into the nearest
+Western shape.
+
+```json
+"scales": { "slendro": { "degrees": ["ji", "ro", "lu", "ma", "nem"] } },
+"timeline": {
+  "meter": [
+    { "at": [0, 1], "free": true },
+    { "at": [12, 1], "numerator": 7, "denominator": 8, "groups": [2, 2, 3] },
+    { "at": [12, 1], "numerator": 7, "denominator": 4, "voices": ["drum"] }
+  ],
+  "tempo": [{ "at": [0, 1], "bpm": [66, 1], "beat": [1, 1] }]
+}
+```
+
+- **Pitch by degree:** `"pitch": { "scale": "slendro", "degree": "lu", "octave": 0 }`.
+  List the degrees of a scale from low to high. `octave` 0 is the home register.
+- **Its tuning** goes in `omc.tuning/0.2`: `"scales": { "slendro": { "tonic": { "hz":
+  [268, 1] }, "period": [1210, 1], "degrees": { "ji": [0, 1], "ro": [231, 1], … } } }`,
+  in cents above the tonic. Never invent a tuning; if you do not know it, leave it out
+  and say so.
+- **No meter:** `"free": true`. Positions still count quarter notes; the tempo says how
+  long one lasts.
+- **A meter for some voices:** add `voices`. The others keep the general meter.
+- **Slides and vibrato** go in `omc.inflection/0.1`, as cents over time.
+- **Drum strokes** are unpitched events with a `sound` from
+  [this list](../extensions/omc.strokes/0.1/vocabulary.json), or defined in
+  `omc.strokes/0.1` with the instrument and how it is struck.
+
+If you can run tools, it is easier to write [text](code.md) and compile it.
 
 ## Change a document you received
 

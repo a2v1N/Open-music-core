@@ -1,0 +1,42 @@
+{
+  "spec": "open-music-core/0.6",
+  "id": "free-meter",
+  "timeline": {
+    "meter": [
+      {
+        "at": [0, 1],
+        "free": true
+      }
+    ],
+    "tempo": [
+      {
+        "at": [0, 1],
+        "bpm": [90, 1],
+        "beat": [1, 1]
+      }
+    ]
+  },
+  "events": [
+    {
+      "id": "e1",
+      "kind": "note",
+      "at": [0, 1],
+      "duration": [7, 3],
+      "pitch": {
+        "step": "D",
+        "octave": 4
+      }
+    },
+    {
+      "id": "e2",
+      "kind": "note",
+      "at": [7, 3],
+      "duration": [11, 4],
+      "pitch": {
+        "step": "E",
+        "octave": 4,
+        "alter": [-1, 2]
+      }
+    }
+  ]
+}

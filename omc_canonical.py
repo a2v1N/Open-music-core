@@ -1,4 +1,4 @@
-"""Canonical form and content hash of an Open Music Core 0.5 document.
+"""Canonical form and content hash of an Open Music Core 0.6 or 0.5 document.
 
 Run: python omc_canonical.py FILE [--hash]
 Two documents with the same core content give the same bytes, whatever the order
@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 import sys
 
-from omc_validate import CURRENT, _rational, load_document, validate_document
+from omc_validate import MODERN, _rational, load_document, validate_document
 
 
 def _plain(value):
@@ -29,15 +29,16 @@ def _utf16(text):
 
 
 def canonical_bytes(document):
-    if document.get("spec") != CURRENT:
-        raise ValueError(f"canonical form is defined for {CURRENT}")
+    if document.get("spec") not in MODERN:
+        raise ValueError(f"canonical form is defined for {' and '.join(MODERN)}")
     errors = validate_document(document)
     if errors:
         raise ValueError("invalid document: " + "; ".join(errors[:3]))
     core = {k: v for k, v in document.items() if k != "extensions"}
     order = {voice["id"]: i for i, voice in enumerate(core.get("voices", []))}
-    if not core.get("voices"):
-        core.pop("voices", None)
+    for name in ("voices", "scales"):
+        if not core.get(name):
+            core.pop(name, None)
     events = []
     for event in core["events"]:
         event = dict(event, kind=event.get("kind", "note" if "pitch" in event else "unpitched"))
@@ -49,9 +50,10 @@ def canonical_bytes(document):
         events.append(event)
     core["events"] = sorted(events, key=lambda e: (_rational(e["at"]), order.get(e.get("voice"), len(order)), _utf16(e["id"])))
     timeline = dict(core["timeline"])
-    keys = [dict(m, voices=sorted(m["voices"], key=order.get)) if "voices" in m else m for m in timeline.pop("key_signature", [])]
-    if keys:
-        timeline["key_signature"] = sorted(keys, key=lambda m: (_rational(m["at"]), order[m["voices"][0]] if "voices" in m else -1))
+    for name in ("meter", "key_signature"):
+        marks = [dict(m, voices=sorted(m["voices"], key=order.get)) if "voices" in m else m for m in timeline.pop(name, [])]
+        if marks:
+            timeline[name] = sorted(marks, key=lambda m: (_rational(m["at"]), order[m["voices"][0]] if "voices" in m else -1))
     core["timeline"] = timeline
     return json.dumps(_plain(core), ensure_ascii=False, separators=(",", ":")).encode("utf-8")
 

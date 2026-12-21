@@ -18,7 +18,7 @@ import sys
 import xml.etree.ElementTree as ET
 
 from omc_code import compile_source, read_pitch
-from omc_interop.common import ConversionError, frac
+from omc_interop.common import ConversionError, frac, meters_for, staff_reduction
 from omc_interop.musicxml import Report, export_musicxml, import_musicxml, measure_bounds, transpose_fifths, transpose_pitch
 from omc_perform import LEVELS, SEMITONES, Clock, Loudness
 from omc_validate import ROOT, _rational, extension_errors, load_document, validate_document
@@ -230,6 +230,8 @@ def make_parts(document):
     for title, instrument, ids in groups(document):
         about = conventions().get(instrument, {})
         shift = about.get("written_to_sounding", [0, 0])
+        losses, score = Report("omc", "part"), document
+        document = staff_reduction(meters_for(score, ids), losses)
         reduced = one_part(document, title, ids, shift)
         xml, _ = export_musicxml(reduced)
         notes = [height(e["pitch"]) for e in document["events"] if e.get("voice") in ids and "pitch" in e]
@@ -240,7 +242,8 @@ def make_parts(document):
         wanted = dict(events=[e for e in document["events"] if e.get("voice") in ids])
         if sounding(import_musicxml(page)[0]) != sounding(wanted):
             raise ConversionError(f"part {title}: the written part would not sound like the score")
-        result.append((title, page, warnings(document, instrument, ids)))
+        result.append((title, page, warnings(document, instrument, ids) + [n["detail"] for n in losses.notices if n["code"] != "meter-per-voice"]))
+        document = score
     return result
 
 

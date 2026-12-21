@@ -28,7 +28,7 @@ def by_event(document):
 class Plans(unittest.TestCase):
     def test_published_plans(self):
         scores = sorted(FILES.glob("*.omc.json"))
-        self.assertEqual(len(scores), 5)
+        self.assertEqual(len(scores), 8)
         for path in scores:
             with self.subTest(path.name):
                 expected = json.loads(Path(str(path).replace(".omc.json", ".plan.json")).read_text())

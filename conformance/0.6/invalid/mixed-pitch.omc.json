@@ -1,0 +1,45 @@
+{
+  "spec": "open-music-core/0.6",
+  "id": "mixed-pitch",
+  "scales": {
+    "slendro": {
+      "degrees": [
+        "ji",
+        "ro",
+        "lu",
+        "ma",
+        "nem"
+      ]
+    }
+  },
+  "timeline": {
+    "meter": [
+      {
+        "at": [0, 1],
+        "numerator": 4,
+        "denominator": 4
+      }
+    ],
+    "tempo": [
+      {
+        "at": [0, 1],
+        "bpm": [90, 1],
+        "beat": [1, 1]
+      }
+    ]
+  },
+  "events": [
+    {
+      "id": "e1",
+      "kind": "note",
+      "at": [0, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "C",
+        "octave": 4,
+        "scale": "slendro",
+        "degree": "ji"
+      }
+    }
+  ]
+}

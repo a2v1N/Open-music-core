@@ -1,6 +1,6 @@
-"""Strict producer validation for Open Music Core 0.5 and 0.4.
+"""Strict producer validation for Open Music Core 0.6, 0.5 and 0.4.
 
-Run: python omc_validate.py examples/example-phrase-0.5.omc.json
+Run: python omc_validate.py examples/example-phrase-0.6.omc.json
 The JSON Schema checks shape; the semantic pass checks relationships and exact time.
 Registered extensions are checked too, and reported apart from the core.
 """
@@ -18,10 +18,11 @@ from pathlib import Path
 from jsonschema import Draft202012Validator, validators
 
 ROOT = Path(__file__).resolve().parent
-CURRENT = "open-music-core/0.5"
-VERSIONS = {"open-music-core/0.4": "0.4", CURRENT: "0.5"}
-REGISTERED = ("omc.analysis/0.1", "omc.analysis/0.2", "omc.expression/0.1", "omc.grace/0.1", "omc.instruments/0.1",
-              "omc.midi/0.1", "omc.notation/0.1", "omc.provenance/0.1", "omc.tuning/0.1")
+CURRENT = "open-music-core/0.6"
+VERSIONS = {"open-music-core/0.4": "0.4", "open-music-core/0.5": "0.5", CURRENT: "0.6"}
+MODERN = ("open-music-core/0.5", CURRENT)  # versions with a canonical form
+REGISTERED = ("omc.analysis/0.1", "omc.analysis/0.2", "omc.expression/0.1", "omc.grace/0.1", "omc.inflection/0.1", "omc.instruments/0.1",
+              "omc.midi/0.1", "omc.notation/0.1", "omc.provenance/0.1", "omc.strokes/0.1", "omc.tuning/0.1", "omc.tuning/0.2")
 MAX_ALTER = 3  # semitones; beyond a triple accidental the letter name means nothing
 
 
@@ -70,7 +71,8 @@ def _rational(value):
 def semantic_errors(document):
     """Validate semantic rules on a document that has already passed the schema."""
     errors = []
-    latest = document["spec"] == CURRENT
+    latest = document["spec"] in MODERN
+    newest = document["spec"] == CURRENT
 
     def report(path, message):
         errors.append(f"{path}: {message}")
@@ -99,6 +101,12 @@ def semantic_errors(document):
             report(f"{path}/voice", f"undeclared voice {event['voice']!r}")
         check_fraction(event["at"], f"{path}/at")
         check_fraction(event["duration"], f"{path}/duration")
+        pitch = event.get("pitch", {})
+        if "scale" in pitch:
+            if pitch["scale"] not in document.get("scales", {}):
+                report(f"{path}/pitch/scale", f"undeclared scale {pitch['scale']!r}")
+            elif pitch["degree"] not in document["scales"][pitch["scale"]]["degrees"]:
+                report(f"{path}/pitch/degree", f"scale {pitch['scale']!r} has no degree {pitch['degree']!r}")
         if "alter" in event.get("pitch", {}):
             alter = check_fraction(event["pitch"]["alter"], f"{path}/pitch/alter")
             if latest and abs(alter) > MAX_ALTER:
@@ -113,15 +121,20 @@ def semantic_errors(document):
             at = check_fraction(marker["at"], f"{path}/at")
             if i == 0 and name in ("meter", "tempo") and at != 0:
                 report(f"{path}/at", f"initial {name} must be at [0,1]")
-            if latest and name == "key_signature":
+            if newest and name == "meter" and i == 0 and "voices" in marker:
+                report(f"{path}/voices", "the first meter must apply to all voices")
+            if "groups" in marker and sum(map(int, marker["groups"])) != int(marker["numerator"]):
+                report(f"{path}/groups", "groups must add up to the numerator")
+            if (latest and name == "key_signature") or (newest and name == "meter"):
                 # Several signatures may share a time if they concern different voices.
                 scope = set(marker.get("voices", [None]))
                 for voice in sorted(scope - voice_ids - {None}):
                     report(f"{path}/voices", f"undeclared voice {voice!r}")
                 if previous is not None and at < previous:
-                    report(f"{path}/at", "key_signature times must not decrease")
-                if at == previous and (None in scope | covered or scope & covered):
-                    report(f"{path}/voices", "two key signatures apply to one voice at the same time")
+                    report(f"{path}/at", f"{name} times must not decrease")
+                # A meter for named voices may stand beside the general one and replaces it for them.
+                if at == previous and (scope & covered if name == "meter" else (None in scope | covered or scope & covered)):
+                    report(f"{path}/voices", ("two key signatures apply" if name == "key_signature" else "two meters apply") + " to one voice at the same time")
                 covered = scope | covered if at == previous else scope
             elif previous is not None and at <= previous:
                 report(f"{path}/at", f"{name} times must be strictly increasing (no duplicates)")
@@ -185,7 +198,65 @@ def extension_errors(document):
                         errors.append(f"{base}/voices/{voice}: instrument 'other' needs a description")
                 elif entry["instrument"] not in known:
                     errors.append(f"{base}/voices/{voice}: unknown instrument {entry['instrument']!r}; use 'other' with a description")
-        if name == "omc.tuning/0.1":
+        if name == "omc.inflection/0.1":
+            pitched = {k for k in sounding if "pitch" in events[k]}
+            gliding = {g["from"] for g in document.get("extensions", {}).get("omc.expression/0.1", {}).get("glides", []) if isinstance(g, dict)}
+            for identifier, points in body.get("curves", {}).items():
+                refer(identifier, pitched, "/curves", "pitched event")
+                for i, point in enumerate(points):
+                    reduced(point["at"], f"/curves/{identifier}/{i}/at")
+                    reduced(point["cents"], f"/curves/{identifier}/{i}/cents")
+                    if i and _rational(point["at"]) <= _rational(points[i - 1]["at"]):
+                        errors.append(f"{base}/curves/{identifier}/{i}/at: points must move forward in time")
+                if identifier in pitched and _rational(points[-1]["at"]) > _rational(events[identifier]["duration"]):
+                    errors.append(f"{base}/curves/{identifier}: the curve runs past the end of its event")
+                if identifier in gliding:
+                    errors.append(f"{base}/curves/{identifier}: the event already has a glide in omc.expression/0.1")
+            for identifier, wave in body.get("vibrato", {}).items():
+                refer(identifier, pitched, "/vibrato", "pitched event")
+                for side in ("rate", "depth", "from"):
+                    if side in wave:
+                        reduced(wave[side], f"/vibrato/{identifier}/{side}")
+                if identifier in pitched and "from" in wave and _rational(wave["from"]) >= _rational(events[identifier]["duration"]):
+                    errors.append(f"{base}/vibrato/{identifier}/from: must lie inside its event")
+        if name == "omc.strokes/0.1":
+            listed = load_document(ROOT / "extensions/omc.instruments/0.1/instruments.json")["sounds"]
+            shared = load_document(ROOT / "extensions/omc.strokes/0.1/vocabulary.json")["sounds"]
+            for sound, entry in body["sounds"].items():
+                if sound in listed or sound in shared:
+                    errors.append(f"{base}/sounds/{sound}: this name is already defined in the shared lists")
+                for part in entry.get("of", []):
+                    if part == sound or (part not in body["sounds"] and part not in listed and part not in shared):
+                        errors.append(f"{base}/sounds/{sound}/of: no such sound {part!r}")
+        if name == "omc.tuning/0.2":
+            if "octave" in body:
+                reduced(body["octave"], "/octave")
+            if "alter" in body.get("reference", {}):
+                reduced(body["reference"]["alter"], "/reference/alter")
+            declared = document.get("scales", {})
+            for scale, entry in body.get("scales", {}).items():
+                path = f"/scales/{scale}"
+                for side in ("hz", "alter"):
+                    if side in entry["tonic"]:
+                        reduced(entry["tonic"][side], f"{path}/tonic/{side}")
+                period = _rational(entry.get("period", [1200, 1]))
+                if "period" in entry:
+                    reduced(entry["period"], f"{path}/period")
+                if scale not in declared:
+                    errors.append(f"{base}{path}: the document declares no such scale")
+                    continue
+                order = declared[scale]["degrees"]
+                if set(order) != set(entry["degrees"]):
+                    errors.append(f"{base}{path}/degrees: must give cents for exactly the degrees the scale declares")
+                    continue
+                last = None
+                for degree in order:
+                    reduced(entry["degrees"][degree], f"{path}/degrees/{degree}")
+                    cents = _rational(entry["degrees"][degree])
+                    if cents >= period or (last is not None and cents <= last):
+                        errors.append(f"{base}{path}/degrees/{degree}: cents must rise in the declared order and stay below the period")
+                    last = cents
+        if name in ("omc.tuning/0.1", "omc.tuning/0.2"):
             if "reference" in body:
                 reduced(body["reference"]["hz"], "/reference/hz")
             seen = set()
@@ -228,7 +299,7 @@ def extension_errors(document):
         for i, reading in enumerate(body.get("readings", [])):
             for identifier in reading.get("events", {}):
                 refer(identifier, events, f"/readings/{i}/events", "event")
-        if name == "omc.provenance/0.1" and document["spec"] == CURRENT:
+        if name == "omc.provenance/0.1" and document["spec"] in MODERN:
             from omc_canonical import content_hash
             if body["steps"][-1]["result"] != content_hash(document):
                 errors.append(f"{base}/steps/{len(body['steps']) - 1}/result: does not match the document; the core changed after this step was recorded")
@@ -268,7 +339,7 @@ def validate_document(document, schema=None):
     """Return conformance errors; an empty list means the document is valid."""
     if schema is None:
         spec = document.get("spec") if isinstance(document, dict) else None
-        version = VERSIONS.get(spec if isinstance(spec, str) else None, "0.5")
+        version = VERSIONS.get(spec if isinstance(spec, str) else None, "0.6")
         validator = _validator(f"schema/{version}/schema.json")
     else:
         ExactValidator.check_schema(schema)
@@ -284,7 +355,7 @@ def validate_document(document, schema=None):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("files", nargs="+", type=Path, help="OMC 0.5 or 0.4 JSON file(s)")
+    parser.add_argument("files", nargs="+", type=Path, help="OMC JSON file(s)")
     args = parser.parse_args(argv)
     failed = False
     for path in args.files:

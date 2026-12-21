@@ -9,7 +9,10 @@ extension errors apart from core errors.
 | [`omc.analysis/0.2`](omc.analysis/0.2/schema.json) | readings of harmony, phrase and emotion, each under its agent's name | current |
 | [`omc.analysis/0.1`](omc.analysis/0.1/schema.json) | one anonymous reading | superseded by 0.2 |
 | [`omc.instruments/0.1`](omc.instruments/0.1/schema.json) | the instrument of each voice, from a [fixed list](omc.instruments/0.1/instruments.json) | current |
-| [`omc.tuning/0.1`](omc.tuning/0.1/schema.json) | reference pitch and tuning in cents | current |
+| [`omc.tuning/0.2`](omc.tuning/0.2/schema.json) | reference pitch, size of the octave, tuning in cents, and the tuning of every scale | current |
+| [`omc.tuning/0.1`](omc.tuning/0.1/schema.json) | reference pitch and tuning in cents, for letters only | superseded by 0.2 |
+| [`omc.inflection/0.1`](omc.inflection/0.1/schema.json) | movement of pitch inside a note: curves in cents, and vibrato | current |
+| [`omc.strokes/0.1`](omc.strokes/0.1/schema.json) | what each unpitched sound is: the instrument and how it is struck, beside a [shared list](omc.strokes/0.1/vocabulary.json) | current |
 | [`omc.expression/0.1`](omc.expression/0.1/schema.json) | swells, gradual tempo, technique, glides, pedal | current |
 | [`omc.grace/0.1`](omc.grace/0.1/schema.json) | grace notes | current |
 | [`omc.midi/0.1`](omc.midi/0.1/schema.json) | MIDI note-on velocity | current |
@@ -26,6 +29,14 @@ extension errors apart from core errors.
 - **Tuning, expression:** their meaning in sound is defined in [PRODUCTION.md](../PRODUCTION.md).
   Spans end after they start and do not overlap within a voice. No tempo marker lies
   inside a tempo ramp. `riz` is the tremolo of Persian plucked instruments.
+- **Tuning 0.2:** every tuned scale must be declared in the document, and give cents
+  for exactly its degrees. Cents rise in the declared order, start at zero or above and
+  stay below the period. A document should not carry both versions; if it does, 0.2 counts.
+- **Inflection:** events must be pitched. Points of a curve move forward in time and
+  end within the event. An event with a curve has no glide.
+- **Strokes:** a name already in the shared lists is not defined again. `of` names
+  sounds that exist. The fields say how a sound is made, so that a system without that
+  instrument can choose the nearest it has; they do not fix how it sounds.
 - **Provenance:** steps run from oldest to newest. The last `result` must be the
   content hash of the document itself. `from` lists the hashes the step started from.
   The names are claims, not proof.

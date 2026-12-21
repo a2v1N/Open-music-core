@@ -15,6 +15,7 @@ from omc_migrate import migrate
 from omc_validate import REGISTERED, ROOT, extension_errors, load_document, validate_document
 
 FILES = ROOT / "conformance/0.5"
+SCHEMA = json.loads((ROOT / "schema/0.5/schema.json").read_text())  # these files are judged as a 0.5 reader would
 
 
 def example():
@@ -30,7 +31,7 @@ class ConformanceFiles(unittest.TestCase):
             with self.subTest(item["file"]):
                 try:
                     document = load_document(FILES / item["file"])
-                    errors = validate_document(document)
+                    errors = validate_document(document, SCHEMA)
                 except ValueError as error:
                     errors = [str(error)]
                 self.assertEqual(not errors, item["valid"], errors)
@@ -47,7 +48,8 @@ class ConformanceFiles(unittest.TestCase):
                 self.assertLessEqual(len({e.split(":")[0] for e in errors}), 1, errors)
 
     def test_published_schemas_never_change(self):
-        published = {"0.2": "b60b4cc7bde473de19d984396f21fdff537143b25465c61917a556331de75685", "0.3": "afc17c7107fdde61fa71559d4abb2c014a200bb1ffd69d672c49c4f58679941b", "0.4": "89de9c52a2afe6557bcb6af55acbcc73e911f0ddee28f319d2e00352ef9fa50d"}
+        published = {"0.2": "b60b4cc7bde473de19d984396f21fdff537143b25465c61917a556331de75685", "0.3": "afc17c7107fdde61fa71559d4abb2c014a200bb1ffd69d672c49c4f58679941b", "0.4": "89de9c52a2afe6557bcb6af55acbcc73e911f0ddee28f319d2e00352ef9fa50d",
+                     "0.5": "5e5b8b9450905471d2ace15a9297a8e240703568782ce0cecdaec45a2828e9d1"}
         for version, digest in published.items():
             data = (ROOT / f"schema/{version}/schema.json").read_bytes()
             self.assertEqual(hashlib.sha256(data).hexdigest(), digest, version)
@@ -168,7 +170,7 @@ class Documentation(unittest.TestCase):
             self.assertEqual(extension_errors(dict(document, **json.loads("{" + block + "}"))), [])
 
     def test_local_links_exist(self):
-        for path in [*ROOT.glob("*.md"), *(ROOT / "docs").glob("*.md"), *ROOT.glob("*/README.md"), ROOT / "schema/0.5/README.md", ROOT / "llms.txt"]:
+        for path in [*ROOT.glob("*.md"), *(ROOT / "docs").glob("*.md"), *ROOT.glob("*/README.md"), ROOT / "schema/0.5/README.md", ROOT / "schema/0.6/README.md", ROOT / "llms.txt"]:
             for link in re.findall(r"\]\(([^)#:]+)(?:#[^)]*)?\)", path.read_text()):
                 with self.subTest(file=path.name, link=link):
                     self.assertTrue((path.parent / link).exists())
@@ -184,7 +186,7 @@ class Migration(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "three|3 semitones"):
             migrate(bad)
         with self.assertRaises(ValueError):
-            migrate(example())
+            migrate(migrate(example()))  # already current
 
 
 if __name__ == "__main__":

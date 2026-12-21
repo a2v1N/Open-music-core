@@ -1,0 +1,380 @@
+{
+  "spec": "open-music-core/0.6",
+  "files": [
+    {
+      "file": "valid/minimal.omc.json",
+      "valid": true,
+      "section": "2",
+      "reason": "Only the required members, and no events",
+      "content_hash": "sha256:8ed4515941b5a786a15c003ba408221da442c52a1477d9ddb3721ae10195f027"
+    },
+    {
+      "file": "valid/metadata.omc.json",
+      "valid": true,
+      "section": "2.2",
+      "reason": "Title, creators, rights and source",
+      "content_hash": "sha256:8a631ee5b92159a1facd7ded62b1f8e5849b9d947d97489219408bc37ec8cbb2"
+    },
+    {
+      "file": "valid/triplet.omc.json",
+      "valid": true,
+      "section": "3",
+      "reason": "A triplet needs no rounding",
+      "content_hash": "sha256:d3144bac986a7ec5b14a32d864dbaa6b8bcf4d49e2193f16bed19f5cea6b968a"
+    },
+    {
+      "file": "valid/pickup.omc.json",
+      "valid": true,
+      "section": "4",
+      "reason": "A second meter marker makes the first bar one quarter long",
+      "content_hash": "sha256:ba9bc38b4dbcafa984378c9577890e227f3399f00d645ffb634c74abb8f90724"
+    },
+    {
+      "file": "valid/keys-per-voice.omc.json",
+      "valid": true,
+      "section": "4",
+      "reason": "Two voices with different key signatures at one position",
+      "content_hash": "sha256:514674343c8b10258290d142d02572a63a0b7ae43cddbd3f25368320b6dba6a0"
+    },
+    {
+      "file": "valid/trailing-silence.omc.json",
+      "valid": true,
+      "section": "4",
+      "reason": "The piece lasts beyond its last event",
+      "content_hash": "sha256:a5e163714f467e897d5b99e6193597550953df96a76f1bae5ccb906407107f78"
+    },
+    {
+      "file": "valid/piano-part.omc.json",
+      "valid": true,
+      "section": "5",
+      "reason": "Two voices played by one player",
+      "content_hash": "sha256:c2d132e8d4abae0050c3eb0abced9c79a11d40ed36e2ddd6e8be4e161255876a"
+    },
+    {
+      "file": "valid/chord.omc.json",
+      "valid": true,
+      "section": "6",
+      "reason": "Three events at one position in one voice",
+      "content_hash": "sha256:0b9d3efc0a4187dbf7c7d8dbdf58787a0c9ad21040b8e8157d94767b38eb484c"
+    },
+    {
+      "file": "valid/koron.omc.json",
+      "valid": true,
+      "section": "6",
+      "reason": "A quarter-tone flat",
+      "content_hash": "sha256:e3af68c88e17d9aa8eb71cacf25e81216371b1086ad77c207a3a451bc93c1ac7"
+    },
+    {
+      "file": "valid/implied-kind.omc.json",
+      "valid": true,
+      "section": "6",
+      "reason": "kind may be left out for a pitched event",
+      "content_hash": "sha256:0e28d1788e4ec125ec010bc0ece796e3e294c4c74a9b73c7bd1b94ea1775ce04"
+    },
+    {
+      "file": "valid/rest-and-percussion.omc.json",
+      "valid": true,
+      "section": "6",
+      "reason": "An explicit rest and an unpitched event",
+      "content_hash": "sha256:c995fa9f50bba4fd2b5a611ab756502e845b6318d0803f9ca5592614fdbdeb12"
+    },
+    {
+      "file": "valid/unsorted-events.omc.json",
+      "valid": true,
+      "section": "6",
+      "reason": "List order carries no meaning",
+      "content_hash": "sha256:6fd65cb4e3e8557dd008e6584101a89204fc8d5b58bdd21c8aa4e4cc584e491a"
+    },
+    {
+      "file": "valid/unknown-extension.omc.json",
+      "valid": true,
+      "section": "7",
+      "reason": "Unknown extensions are never an error",
+      "content_hash": "sha256:bfb80ee97a0220163a7029bd626d56b4a991e4ba9e09daa6fd50544cd424ebaf"
+    },
+    {
+      "file": "valid/integer-as-decimal.omc.json",
+      "valid": true,
+      "section": "2.1",
+      "reason": "4.0 is the integer 4",
+      "content_hash": "sha256:11b04927c60bde2b36877cc814afd36fe49493713e4c79483c113a894fe2c419"
+    },
+    {
+      "file": "invalid/wrong-spec.omc.json",
+      "valid": false,
+      "section": "2",
+      "reason": "spec must match exactly"
+    },
+    {
+      "file": "invalid/unknown-member.omc.json",
+      "valid": false,
+      "section": "2",
+      "reason": "Unknown members belong in extensions"
+    },
+    {
+      "file": "invalid/missing-timeline.omc.json",
+      "valid": false,
+      "section": "2",
+      "reason": "timeline is required"
+    },
+    {
+      "file": "invalid/unreduced-fraction.omc.json",
+      "valid": false,
+      "section": "2.1",
+      "reason": "Fractions must be in lowest terms"
+    },
+    {
+      "file": "invalid/unreduced-zero.omc.json",
+      "valid": false,
+      "section": "2.1",
+      "reason": "Zero is [0, 1]"
+    },
+    {
+      "file": "invalid/zero-denominator.omc.json",
+      "valid": false,
+      "section": "2.1",
+      "reason": "A denominator is at least 1"
+    },
+    {
+      "file": "invalid/decimal-time.omc.json",
+      "valid": false,
+      "section": "2.1",
+      "reason": "Times are never decimals"
+    },
+    {
+      "file": "invalid/integer-too-large.omc.json",
+      "valid": false,
+      "section": "2.1",
+      "reason": "Integers stop at 2^53 - 1"
+    },
+    {
+      "file": "invalid/duplicate-event-id.omc.json",
+      "valid": false,
+      "section": "2.1",
+      "reason": "Event ids are unique"
+    },
+    {
+      "file": "invalid/duplicate-voice-id.omc.json",
+      "valid": false,
+      "section": "2.1",
+      "reason": "Voice ids are unique"
+    },
+    {
+      "file": "invalid/zero-duration.omc.json",
+      "valid": false,
+      "section": "3",
+      "reason": "Lengths are more than zero"
+    },
+    {
+      "file": "invalid/negative-position.omc.json",
+      "valid": false,
+      "section": "3",
+      "reason": "Positions are zero or more"
+    },
+    {
+      "file": "invalid/no-initial-tempo.omc.json",
+      "valid": false,
+      "section": "4",
+      "reason": "The first tempo is at [0, 1]"
+    },
+    {
+      "file": "invalid/duplicate-meter.omc.json",
+      "valid": false,
+      "section": "4",
+      "reason": "Two meters for all voices at one position"
+    },
+    {
+      "file": "invalid/conflicting-keys.omc.json",
+      "valid": false,
+      "section": "4",
+      "reason": "One voice, one signature at a position"
+    },
+    {
+      "file": "invalid/key-unknown-voice.omc.json",
+      "valid": false,
+      "section": "4",
+      "reason": "Key signatures name declared voices"
+    },
+    {
+      "file": "invalid/end-too-early.omc.json",
+      "valid": false,
+      "section": "4",
+      "reason": "end is not before the last event ends"
+    },
+    {
+      "file": "invalid/undeclared-voice.omc.json",
+      "valid": false,
+      "section": "6",
+      "reason": "Event voices are declared"
+    },
+    {
+      "file": "invalid/rest-with-pitch.omc.json",
+      "valid": false,
+      "section": "6",
+      "reason": "A rest has no pitch"
+    },
+    {
+      "file": "invalid/rest-without-kind.omc.json",
+      "valid": false,
+      "section": "6",
+      "reason": "A rest states its kind"
+    },
+    {
+      "file": "invalid/note-without-pitch.omc.json",
+      "valid": false,
+      "section": "6",
+      "reason": "A note has a pitch"
+    },
+    {
+      "file": "invalid/midi-in-pitch.omc.json",
+      "valid": false,
+      "section": "6",
+      "reason": "Derived values are not stored"
+    },
+    {
+      "file": "invalid/alter-too-large.omc.json",
+      "valid": false,
+      "section": "6",
+      "reason": "alter is within three semitones"
+    },
+    {
+      "file": "invalid/bad-extension-name.omc.json",
+      "valid": false,
+      "section": "7",
+      "reason": "Extension names carry a version"
+    },
+    {
+      "file": "invalid/duplicate-member.omc.json",
+      "valid": false,
+      "section": "2",
+      "reason": "Member names are unique"
+    },
+    {
+      "file": "valid/degree-pitch.omc.json",
+      "valid": true,
+      "section": "6.1",
+      "reason": "Pitches named as degrees of a declared scale, in three registers",
+      "content_hash": "sha256:aabd122be54cdb5de9703ffd2854a0280b7a9e580aa8486844c646a1ec03d692"
+    },
+    {
+      "file": "valid/scale-and-letters.omc.json",
+      "valid": true,
+      "section": "6.1",
+      "reason": "Degrees and letters in one document; an unused scale is allowed",
+      "content_hash": "sha256:5f47986e51dc7a0c1312793ecc66a3a17e018aece304cff84e7b196ea5c69249"
+    },
+    {
+      "file": "valid/free-meter.omc.json",
+      "valid": true,
+      "section": "4",
+      "reason": "No bars and no beats; time still counts quarter notes",
+      "content_hash": "sha256:3181bee06d5f1086a5ba814140c120a3090a821b153316e3bb550e58b8534067"
+    },
+    {
+      "file": "valid/free-then-measured.omc.json",
+      "valid": true,
+      "section": "4",
+      "reason": "A free opening, then bars",
+      "content_hash": "sha256:635e7894047d623150726e6745148c242fd0cb6630e93fbc31ec4513a910bcda"
+    },
+    {
+      "file": "valid/meter-groups.omc.json",
+      "valid": true,
+      "section": "4",
+      "reason": "Seven beats grouped 3+2+2, and a cycle of sixteen in four sections",
+      "content_hash": "sha256:1235ff31ee4f80c83afc18655dac972d319ccc86a568878c698071dff621accf"
+    },
+    {
+      "file": "valid/meters-per-voice.omc.json",
+      "valid": true,
+      "section": "4",
+      "reason": "Two meters at once: a general one, and another for one voice from the same position",
+      "content_hash": "sha256:4a384ca537d4983952029894f7a3b14f33b920aed6f940c92e966639db3a9d64"
+    },
+    {
+      "file": "valid/free-voice.omc.json",
+      "valid": true,
+      "section": "4",
+      "reason": "One voice without meter while the other is measured",
+      "content_hash": "sha256:ec3f0d8491ecd54191c122efb1a0cd0d34b89cc717f03812cb59a13e59c8dfc1"
+    },
+    {
+      "file": "invalid/undeclared-scale.omc.json",
+      "valid": false,
+      "section": "6.1",
+      "reason": "A pitch names a scale that is not declared"
+    },
+    {
+      "file": "invalid/unknown-degree.omc.json",
+      "valid": false,
+      "section": "6.1",
+      "reason": "A pitch names a degree its scale does not have"
+    },
+    {
+      "file": "invalid/mixed-pitch.omc.json",
+      "valid": false,
+      "section": "6.1",
+      "reason": "A pitch must not mix the letter form and the degree form"
+    },
+    {
+      "file": "invalid/degree-with-alter.omc.json",
+      "valid": false,
+      "section": "6.1",
+      "reason": "A degree takes no alter; a different pitch is a different degree"
+    },
+    {
+      "file": "invalid/repeated-degree.omc.json",
+      "valid": false,
+      "section": "6.2",
+      "reason": "Degree names are not repeated"
+    },
+    {
+      "file": "invalid/empty-scale.omc.json",
+      "valid": false,
+      "section": "6.2",
+      "reason": "A scale has at least one degree"
+    },
+    {
+      "file": "invalid/groups-wrong-sum.omc.json",
+      "valid": false,
+      "section": "4",
+      "reason": "Groups add up to the numerator"
+    },
+    {
+      "file": "invalid/free-with-numerator.omc.json",
+      "valid": false,
+      "section": "4",
+      "reason": "A free meter has no numerator"
+    },
+    {
+      "file": "invalid/meter-without-kind.omc.json",
+      "valid": false,
+      "section": "4",
+      "reason": "A meter is measured or free"
+    },
+    {
+      "file": "invalid/first-meter-scoped.omc.json",
+      "valid": false,
+      "section": "4",
+      "reason": "The first meter concerns all voices"
+    },
+    {
+      "file": "invalid/two-meters-one-voice.omc.json",
+      "valid": false,
+      "section": "4",
+      "reason": "Two meters list the same voice at one position"
+    },
+    {
+      "file": "invalid/meter-unknown-voice.omc.json",
+      "valid": false,
+      "section": "4",
+      "reason": "A meter lists an undeclared voice"
+    },
+    {
+      "file": "invalid/meter-goes-back.omc.json",
+      "valid": false,
+      "section": "4",
+      "reason": "Meter positions do not decrease"
+    }
+  ]
+}
