@@ -131,10 +131,12 @@ exchange format. The OMC core still fully determines event structure.
 The regression suite exercises both directions, exact rational tuplets, chords,
 rests, microtones, percussion, tie chains, independent SMF running-status bytes,
 historical MusicXML reviewer fixtures, CLI sidecars and failures. A converter
-round trip is useful but does not alone establish external conformance. Full
-XSD checks and a broader independent DAW/notation-editor corpus, instrument
-mapping, tuning profiles, MIDI performance fidelity, canonical serialization
-and resource limits for untrusted large files remain future work.
+round trip is useful but does not alone establish external conformance. An independent MusicXML 4.0 XSD gate now validates exported scores (see
+[MusicXML validation](musicxml-xsd-validation.md)). It does not establish broad
+DAW/notation-editor interoperability. A real-world repertoire corpus, independent
+reader/DAW checks, instrument mapping, tuning profiles, MIDI performance fidelity,
+canonical serialization and resource limits for untrusted large files remain
+future work.
 
 Format references: [Standard MIDI Files](https://midi.org/standard-midi-files)
 and [MusicXML 4.0](https://www.w3.org/2021/06/musicxml40/).

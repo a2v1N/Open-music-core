@@ -1,0 +1,2 @@
+# Test-only dependency; the OMC runtime does not require lxml.
+lxml==6.1.1

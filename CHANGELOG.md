@@ -5,6 +5,7 @@
 - Add bidirectional OMC 0.4 / SMF MIDI and MusicXML conversion with explicit JSON compatibility reports.
 - Preserve exact rational event timing within target grids; reject unsupported cases without silent pitch or time rounding.
 - Add interoperability tests and document the optional MIDI velocity extension, normalisations, inferences and limitations.
+- Add an independent, checksum-pinned MusicXML 4.0 XSD test gate: 111 accepted documents and three invalid controls, including 100 generated scores. No third-party schema binaries added to the repository.
 - No changes to any core schema or historical example.
 
 ## 0.4 — conformance revision (draft)
