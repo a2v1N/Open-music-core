@@ -1,0 +1,116 @@
+{
+  "spec": "open-music-core/0.5",
+  "id": "swell-and-accents",
+  "timeline": {
+    "meter": [
+      {
+        "at": [0, 1],
+        "numerator": 4,
+        "denominator": 4
+      }
+    ],
+    "tempo": [
+      {
+        "at": [0, 1],
+        "bpm": [60, 1],
+        "beat": [1, 1]
+      }
+    ]
+  },
+  "voices": [
+    {
+      "id": "a"
+    }
+  ],
+  "events": [
+    {
+      "id": "e0",
+      "voice": "a",
+      "kind": "note",
+      "at": [0, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "A",
+        "octave": 4
+      }
+    },
+    {
+      "id": "e1",
+      "voice": "a",
+      "kind": "note",
+      "at": [1, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "A",
+        "octave": 4
+      }
+    },
+    {
+      "id": "e2",
+      "voice": "a",
+      "kind": "note",
+      "at": [2, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "A",
+        "octave": 4
+      }
+    },
+    {
+      "id": "e3",
+      "voice": "a",
+      "kind": "note",
+      "at": [3, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "A",
+        "octave": 4
+      }
+    }
+  ],
+  "extensions": {
+    "omc.instruments/0.1": {
+      "voices": {
+        "a": {
+          "instrument": "flute"
+        }
+      }
+    },
+    "omc.tuning/0.1": {
+      "reference": {
+        "step": "A",
+        "octave": 4,
+        "hz": [440, 1]
+      }
+    },
+    "omc.notation/0.1": {
+      "dynamics": [
+        {
+          "at": [0, 1],
+          "mark": "p"
+        },
+        {
+          "at": [3, 1],
+          "mark": "sfz"
+        }
+      ],
+      "events": {
+        "e1": {
+          "articulations": [
+            "accent",
+            "staccato"
+          ]
+        }
+      }
+    },
+    "omc.expression/0.1": {
+      "swells": [
+        {
+          "from": [0, 1],
+          "to": [2, 1],
+          "mark": "f"
+        }
+      ]
+    }
+  }
+}

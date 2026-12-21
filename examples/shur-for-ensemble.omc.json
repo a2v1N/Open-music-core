@@ -1,0 +1,1501 @@
+{
+  "spec": "open-music-core/0.5",
+  "id": "shur-for-ensemble",
+  "metadata": {
+    "title": "Shur for small ensemble",
+    "creators": [
+      {
+        "name": "Claude (Anthropic)",
+        "role": "composer"
+      }
+    ],
+    "rights": "CC BY 4.0"
+  },
+  "timeline": {
+    "meter": [
+      {
+        "at": [0, 1],
+        "numerator": 4,
+        "denominator": 4
+      }
+    ],
+    "tempo": [
+      {
+        "at": [0, 1],
+        "bpm": [72, 1],
+        "beat": [1, 1]
+      }
+    ],
+    "end": [40, 1]
+  },
+  "voices": [
+    {
+      "id": "ney",
+      "role": "melody"
+    },
+    {
+      "id": "hi",
+      "part": "strings"
+    },
+    {
+      "id": "lo",
+      "part": "strings"
+    },
+    {
+      "id": "bass"
+    },
+    {
+      "id": "daf"
+    }
+  ],
+  "events": [
+    {
+      "id": "hi1",
+      "voice": "hi",
+      "kind": "note",
+      "at": [0, 1],
+      "duration": [4, 1],
+      "pitch": {
+        "step": "G",
+        "octave": 4
+      }
+    },
+    {
+      "id": "lo1",
+      "voice": "lo",
+      "kind": "note",
+      "at": [0, 1],
+      "duration": [4, 1],
+      "pitch": {
+        "step": "D",
+        "octave": 4
+      }
+    },
+    {
+      "id": "bass1",
+      "voice": "bass",
+      "kind": "note",
+      "at": [0, 1],
+      "duration": [4, 1],
+      "pitch": {
+        "step": "G",
+        "octave": 2
+      }
+    },
+    {
+      "id": "hi2",
+      "voice": "hi",
+      "kind": "note",
+      "at": [4, 1],
+      "duration": [4, 1],
+      "pitch": {
+        "step": "G",
+        "octave": 4
+      }
+    },
+    {
+      "id": "lo2",
+      "voice": "lo",
+      "kind": "note",
+      "at": [4, 1],
+      "duration": [4, 1],
+      "pitch": {
+        "step": "D",
+        "octave": 4
+      }
+    },
+    {
+      "id": "bass2",
+      "voice": "bass",
+      "kind": "note",
+      "at": [4, 1],
+      "duration": [4, 1],
+      "pitch": {
+        "step": "G",
+        "octave": 2
+      }
+    },
+    {
+      "id": "ney1",
+      "voice": "ney",
+      "kind": "note",
+      "at": [8, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "G",
+        "octave": 4
+      }
+    },
+    {
+      "id": "hi3",
+      "voice": "hi",
+      "kind": "note",
+      "at": [8, 1],
+      "duration": [4, 1],
+      "pitch": {
+        "step": "G",
+        "octave": 4
+      }
+    },
+    {
+      "id": "lo3",
+      "voice": "lo",
+      "kind": "note",
+      "at": [8, 1],
+      "duration": [4, 1],
+      "pitch": {
+        "step": "B",
+        "octave": 3,
+        "alter": [-1, 1]
+      }
+    },
+    {
+      "id": "bass3",
+      "voice": "bass",
+      "kind": "note",
+      "at": [8, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "G",
+        "octave": 2
+      }
+    },
+    {
+      "id": "daf1",
+      "voice": "daf",
+      "kind": "unpitched",
+      "at": [8, 1],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "daf-tom"
+      }
+    },
+    {
+      "id": "ney2",
+      "voice": "ney",
+      "kind": "note",
+      "at": [9, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "step": "A",
+        "octave": 4,
+        "alter": [-1, 2]
+      }
+    },
+    {
+      "id": "bass4",
+      "voice": "bass",
+      "kind": "note",
+      "at": [9, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "D",
+        "octave": 3
+      }
+    },
+    {
+      "id": "ney3",
+      "voice": "ney",
+      "kind": "note",
+      "at": [19, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "step": "B",
+        "octave": 4,
+        "alter": [-1, 1]
+      }
+    },
+    {
+      "id": "daf2",
+      "voice": "daf",
+      "kind": "unpitched",
+      "at": [19, 2],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "daf-bak"
+      }
+    },
+    {
+      "id": "ney4",
+      "voice": "ney",
+      "kind": "note",
+      "at": [10, 1],
+      "duration": [2, 1],
+      "pitch": {
+        "step": "C",
+        "octave": 5
+      }
+    },
+    {
+      "id": "bass5",
+      "voice": "bass",
+      "kind": "note",
+      "at": [10, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "G",
+        "octave": 2
+      }
+    },
+    {
+      "id": "daf3",
+      "voice": "daf",
+      "kind": "unpitched",
+      "at": [10, 1],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "daf-tom"
+      }
+    },
+    {
+      "id": "bass6",
+      "voice": "bass",
+      "kind": "note",
+      "at": [11, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "D",
+        "octave": 3
+      }
+    },
+    {
+      "id": "daf4",
+      "voice": "daf",
+      "kind": "unpitched",
+      "at": [11, 1],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "daf-bak"
+      }
+    },
+    {
+      "id": "daf5",
+      "voice": "daf",
+      "kind": "unpitched",
+      "at": [23, 2],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "daf-bak"
+      }
+    },
+    {
+      "id": "ney5",
+      "voice": "ney",
+      "kind": "note",
+      "at": [12, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "step": "B",
+        "octave": 4,
+        "alter": [-1, 1]
+      }
+    },
+    {
+      "id": "hi4",
+      "voice": "hi",
+      "kind": "note",
+      "at": [12, 1],
+      "duration": [4, 1],
+      "pitch": {
+        "step": "F",
+        "octave": 4
+      }
+    },
+    {
+      "id": "lo4",
+      "voice": "lo",
+      "kind": "note",
+      "at": [12, 1],
+      "duration": [4, 1],
+      "pitch": {
+        "step": "C",
+        "octave": 4
+      }
+    },
+    {
+      "id": "bass7",
+      "voice": "bass",
+      "kind": "note",
+      "at": [12, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "F",
+        "octave": 2
+      }
+    },
+    {
+      "id": "daf6",
+      "voice": "daf",
+      "kind": "unpitched",
+      "at": [12, 1],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "daf-tom"
+      }
+    },
+    {
+      "id": "ney6",
+      "voice": "ney",
+      "kind": "note",
+      "at": [25, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "step": "C",
+        "octave": 5
+      }
+    },
+    {
+      "id": "ney7",
+      "voice": "ney",
+      "kind": "note",
+      "at": [13, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "D",
+        "octave": 5
+      }
+    },
+    {
+      "id": "bass8",
+      "voice": "bass",
+      "kind": "note",
+      "at": [13, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "C",
+        "octave": 3
+      }
+    },
+    {
+      "id": "daf7",
+      "voice": "daf",
+      "kind": "unpitched",
+      "at": [27, 2],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "daf-bak"
+      }
+    },
+    {
+      "id": "ney8",
+      "voice": "ney",
+      "kind": "note",
+      "at": [14, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "step": "C",
+        "octave": 5
+      }
+    },
+    {
+      "id": "bass9",
+      "voice": "bass",
+      "kind": "note",
+      "at": [14, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "F",
+        "octave": 2
+      }
+    },
+    {
+      "id": "daf8",
+      "voice": "daf",
+      "kind": "unpitched",
+      "at": [14, 1],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "daf-tom"
+      }
+    },
+    {
+      "id": "ney9",
+      "voice": "ney",
+      "kind": "note",
+      "at": [29, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "step": "B",
+        "octave": 4,
+        "alter": [-1, 1]
+      }
+    },
+    {
+      "id": "ney10",
+      "voice": "ney",
+      "kind": "note",
+      "at": [15, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "A",
+        "octave": 4,
+        "alter": [-1, 2]
+      }
+    },
+    {
+      "id": "bass10",
+      "voice": "bass",
+      "kind": "note",
+      "at": [15, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "C",
+        "octave": 3
+      }
+    },
+    {
+      "id": "daf9",
+      "voice": "daf",
+      "kind": "unpitched",
+      "at": [15, 1],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "daf-bak"
+      }
+    },
+    {
+      "id": "daf10",
+      "voice": "daf",
+      "kind": "unpitched",
+      "at": [31, 2],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "daf-bak"
+      }
+    },
+    {
+      "id": "ney11",
+      "voice": "ney",
+      "kind": "note",
+      "at": [16, 1],
+      "duration": [3, 2],
+      "pitch": {
+        "step": "B",
+        "octave": 4,
+        "alter": [-1, 1]
+      }
+    },
+    {
+      "id": "hi5",
+      "voice": "hi",
+      "kind": "note",
+      "at": [16, 1],
+      "duration": [4, 1],
+      "pitch": {
+        "step": "G",
+        "octave": 4
+      }
+    },
+    {
+      "id": "lo5",
+      "voice": "lo",
+      "kind": "note",
+      "at": [16, 1],
+      "duration": [4, 1],
+      "pitch": {
+        "step": "D",
+        "octave": 4
+      }
+    },
+    {
+      "id": "bass11",
+      "voice": "bass",
+      "kind": "note",
+      "at": [16, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "G",
+        "octave": 2
+      }
+    },
+    {
+      "id": "daf11",
+      "voice": "daf",
+      "kind": "unpitched",
+      "at": [16, 1],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "daf-tom"
+      }
+    },
+    {
+      "id": "bass12",
+      "voice": "bass",
+      "kind": "note",
+      "at": [17, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "D",
+        "octave": 3
+      }
+    },
+    {
+      "id": "ney12",
+      "voice": "ney",
+      "kind": "note",
+      "at": [35, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "step": "A",
+        "octave": 4,
+        "alter": [-1, 2]
+      }
+    },
+    {
+      "id": "daf12",
+      "voice": "daf",
+      "kind": "unpitched",
+      "at": [35, 2],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "daf-bak"
+      }
+    },
+    {
+      "id": "ney13",
+      "voice": "ney",
+      "kind": "note",
+      "at": [18, 1],
+      "duration": [2, 1],
+      "pitch": {
+        "step": "G",
+        "octave": 4
+      }
+    },
+    {
+      "id": "bass13",
+      "voice": "bass",
+      "kind": "note",
+      "at": [18, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "G",
+        "octave": 2
+      }
+    },
+    {
+      "id": "daf13",
+      "voice": "daf",
+      "kind": "unpitched",
+      "at": [18, 1],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "daf-tom"
+      }
+    },
+    {
+      "id": "bass14",
+      "voice": "bass",
+      "kind": "note",
+      "at": [19, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "D",
+        "octave": 3
+      }
+    },
+    {
+      "id": "daf14",
+      "voice": "daf",
+      "kind": "unpitched",
+      "at": [19, 1],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "daf-bak"
+      }
+    },
+    {
+      "id": "daf15",
+      "voice": "daf",
+      "kind": "unpitched",
+      "at": [39, 2],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "daf-bak"
+      }
+    },
+    {
+      "id": "ney14",
+      "voice": "ney",
+      "kind": "note",
+      "at": [20, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "D",
+        "octave": 5
+      }
+    },
+    {
+      "id": "hi6",
+      "voice": "hi",
+      "kind": "note",
+      "at": [20, 1],
+      "duration": [4, 1],
+      "pitch": {
+        "step": "B",
+        "octave": 4,
+        "alter": [-1, 1]
+      }
+    },
+    {
+      "id": "lo6",
+      "voice": "lo",
+      "kind": "note",
+      "at": [20, 1],
+      "duration": [4, 1],
+      "pitch": {
+        "step": "F",
+        "octave": 4
+      }
+    },
+    {
+      "id": "bass15",
+      "voice": "bass",
+      "kind": "note",
+      "at": [20, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "B",
+        "octave": 2,
+        "alter": [-1, 1]
+      }
+    },
+    {
+      "id": "daf16",
+      "voice": "daf",
+      "kind": "unpitched",
+      "at": [20, 1],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "daf-tom"
+      }
+    },
+    {
+      "id": "ney15",
+      "voice": "ney",
+      "kind": "note",
+      "at": [21, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "step": "E",
+        "octave": 5,
+        "alter": [-1, 1]
+      }
+    },
+    {
+      "id": "bass16",
+      "voice": "bass",
+      "kind": "note",
+      "at": [21, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "F",
+        "octave": 3
+      }
+    },
+    {
+      "id": "ney16",
+      "voice": "ney",
+      "kind": "note",
+      "at": [43, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "step": "D",
+        "octave": 5
+      }
+    },
+    {
+      "id": "daf17",
+      "voice": "daf",
+      "kind": "unpitched",
+      "at": [43, 2],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "daf-bak"
+      }
+    },
+    {
+      "id": "ney17",
+      "voice": "ney",
+      "kind": "note",
+      "at": [22, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "C",
+        "octave": 5
+      }
+    },
+    {
+      "id": "bass17",
+      "voice": "bass",
+      "kind": "note",
+      "at": [22, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "B",
+        "octave": 2,
+        "alter": [-1, 1]
+      }
+    },
+    {
+      "id": "daf18",
+      "voice": "daf",
+      "kind": "unpitched",
+      "at": [22, 1],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "daf-tom"
+      }
+    },
+    {
+      "id": "ney18",
+      "voice": "ney",
+      "kind": "note",
+      "at": [23, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "B",
+        "octave": 4,
+        "alter": [-1, 1]
+      }
+    },
+    {
+      "id": "bass18",
+      "voice": "bass",
+      "kind": "note",
+      "at": [23, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "F",
+        "octave": 3
+      }
+    },
+    {
+      "id": "daf19",
+      "voice": "daf",
+      "kind": "unpitched",
+      "at": [23, 1],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "daf-bak"
+      }
+    },
+    {
+      "id": "daf20",
+      "voice": "daf",
+      "kind": "unpitched",
+      "at": [47, 2],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "daf-bak"
+      }
+    },
+    {
+      "id": "ney19",
+      "voice": "ney",
+      "kind": "note",
+      "at": [24, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "step": "C",
+        "octave": 5
+      }
+    },
+    {
+      "id": "hi7",
+      "voice": "hi",
+      "kind": "note",
+      "at": [24, 1],
+      "duration": [4, 1],
+      "pitch": {
+        "step": "A",
+        "octave": 4,
+        "alter": [-1, 2]
+      }
+    },
+    {
+      "id": "lo7",
+      "voice": "lo",
+      "kind": "note",
+      "at": [24, 1],
+      "duration": [4, 1],
+      "pitch": {
+        "step": "F",
+        "octave": 4
+      }
+    },
+    {
+      "id": "bass19",
+      "voice": "bass",
+      "kind": "note",
+      "at": [24, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "F",
+        "octave": 2
+      }
+    },
+    {
+      "id": "daf21",
+      "voice": "daf",
+      "kind": "unpitched",
+      "at": [24, 1],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "daf-tom"
+      }
+    },
+    {
+      "id": "ney20",
+      "voice": "ney",
+      "kind": "note",
+      "at": [49, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "step": "D",
+        "octave": 5
+      }
+    },
+    {
+      "id": "ney21",
+      "voice": "ney",
+      "kind": "note",
+      "at": [25, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "F",
+        "octave": 5
+      }
+    },
+    {
+      "id": "bass20",
+      "voice": "bass",
+      "kind": "note",
+      "at": [25, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "C",
+        "octave": 3
+      }
+    },
+    {
+      "id": "daf22",
+      "voice": "daf",
+      "kind": "unpitched",
+      "at": [51, 2],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "daf-bak"
+      }
+    },
+    {
+      "id": "ney22",
+      "voice": "ney",
+      "kind": "note",
+      "at": [26, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "step": "E",
+        "octave": 5,
+        "alter": [-1, 1]
+      }
+    },
+    {
+      "id": "bass21",
+      "voice": "bass",
+      "kind": "note",
+      "at": [26, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "F",
+        "octave": 2
+      }
+    },
+    {
+      "id": "daf23",
+      "voice": "daf",
+      "kind": "unpitched",
+      "at": [26, 1],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "daf-tom"
+      }
+    },
+    {
+      "id": "ney23",
+      "voice": "ney",
+      "kind": "note",
+      "at": [53, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "step": "D",
+        "octave": 5
+      }
+    },
+    {
+      "id": "ney24",
+      "voice": "ney",
+      "kind": "note",
+      "at": [27, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "C",
+        "octave": 5
+      }
+    },
+    {
+      "id": "bass22",
+      "voice": "bass",
+      "kind": "note",
+      "at": [27, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "C",
+        "octave": 3
+      }
+    },
+    {
+      "id": "daf24",
+      "voice": "daf",
+      "kind": "unpitched",
+      "at": [27, 1],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "daf-bak"
+      }
+    },
+    {
+      "id": "daf25",
+      "voice": "daf",
+      "kind": "unpitched",
+      "at": [55, 2],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "daf-bak"
+      }
+    },
+    {
+      "id": "ney25",
+      "voice": "ney",
+      "kind": "note",
+      "at": [28, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "step": "B",
+        "octave": 4,
+        "alter": [-1, 1]
+      }
+    },
+    {
+      "id": "hi8",
+      "voice": "hi",
+      "kind": "note",
+      "at": [28, 1],
+      "duration": [4, 1],
+      "pitch": {
+        "step": "G",
+        "octave": 4
+      }
+    },
+    {
+      "id": "lo8",
+      "voice": "lo",
+      "kind": "note",
+      "at": [28, 1],
+      "duration": [4, 1],
+      "pitch": {
+        "step": "D",
+        "octave": 4
+      }
+    },
+    {
+      "id": "bass23",
+      "voice": "bass",
+      "kind": "note",
+      "at": [28, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "G",
+        "octave": 2
+      }
+    },
+    {
+      "id": "daf26",
+      "voice": "daf",
+      "kind": "unpitched",
+      "at": [28, 1],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "daf-tom"
+      }
+    },
+    {
+      "id": "ney26",
+      "voice": "ney",
+      "kind": "note",
+      "at": [57, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "step": "C",
+        "octave": 5
+      }
+    },
+    {
+      "id": "ney27",
+      "voice": "ney",
+      "kind": "note",
+      "at": [29, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "step": "B",
+        "octave": 4,
+        "alter": [-1, 1]
+      }
+    },
+    {
+      "id": "bass24",
+      "voice": "bass",
+      "kind": "note",
+      "at": [29, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "D",
+        "octave": 3
+      }
+    },
+    {
+      "id": "ney28",
+      "voice": "ney",
+      "kind": "note",
+      "at": [59, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "step": "A",
+        "octave": 4,
+        "alter": [-1, 2]
+      }
+    },
+    {
+      "id": "daf27",
+      "voice": "daf",
+      "kind": "unpitched",
+      "at": [59, 2],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "daf-bak"
+      }
+    },
+    {
+      "id": "ney29",
+      "voice": "ney",
+      "kind": "note",
+      "at": [30, 1],
+      "duration": [2, 1],
+      "pitch": {
+        "step": "G",
+        "octave": 4
+      }
+    },
+    {
+      "id": "bass25",
+      "voice": "bass",
+      "kind": "note",
+      "at": [30, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "G",
+        "octave": 2
+      }
+    },
+    {
+      "id": "daf28",
+      "voice": "daf",
+      "kind": "unpitched",
+      "at": [30, 1],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "daf-tom"
+      }
+    },
+    {
+      "id": "bass26",
+      "voice": "bass",
+      "kind": "note",
+      "at": [31, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "D",
+        "octave": 3
+      }
+    },
+    {
+      "id": "daf29",
+      "voice": "daf",
+      "kind": "unpitched",
+      "at": [31, 1],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "daf-bak"
+      }
+    },
+    {
+      "id": "daf30",
+      "voice": "daf",
+      "kind": "unpitched",
+      "at": [63, 2],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "daf-bak"
+      }
+    },
+    {
+      "id": "ney30",
+      "voice": "ney",
+      "kind": "note",
+      "at": [32, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "A",
+        "octave": 4,
+        "alter": [-1, 2]
+      }
+    },
+    {
+      "id": "hi9",
+      "voice": "hi",
+      "kind": "note",
+      "at": [32, 1],
+      "duration": [2, 1],
+      "pitch": {
+        "step": "F",
+        "octave": 4
+      }
+    },
+    {
+      "id": "lo9",
+      "voice": "lo",
+      "kind": "note",
+      "at": [32, 1],
+      "duration": [2, 1],
+      "pitch": {
+        "step": "C",
+        "octave": 4
+      }
+    },
+    {
+      "id": "bass27",
+      "voice": "bass",
+      "kind": "note",
+      "at": [32, 1],
+      "duration": [2, 1],
+      "pitch": {
+        "step": "F",
+        "octave": 2
+      }
+    },
+    {
+      "id": "ney31",
+      "voice": "ney",
+      "kind": "note",
+      "at": [33, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "step": "B",
+        "octave": 4,
+        "alter": [-1, 1]
+      }
+    },
+    {
+      "id": "ney32",
+      "voice": "ney",
+      "kind": "note",
+      "at": [67, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "step": "A",
+        "octave": 4,
+        "alter": [-1, 2]
+      }
+    },
+    {
+      "id": "ney33",
+      "voice": "ney",
+      "kind": "note",
+      "at": [34, 1],
+      "duration": [4, 1],
+      "pitch": {
+        "step": "G",
+        "octave": 4
+      }
+    },
+    {
+      "id": "hi10",
+      "voice": "hi",
+      "kind": "note",
+      "at": [34, 1],
+      "duration": [6, 1],
+      "pitch": {
+        "step": "G",
+        "octave": 4
+      }
+    },
+    {
+      "id": "lo10",
+      "voice": "lo",
+      "kind": "note",
+      "at": [34, 1],
+      "duration": [6, 1],
+      "pitch": {
+        "step": "D",
+        "octave": 4
+      }
+    },
+    {
+      "id": "bass28",
+      "voice": "bass",
+      "kind": "note",
+      "at": [34, 1],
+      "duration": [6, 1],
+      "pitch": {
+        "step": "G",
+        "octave": 2
+      }
+    }
+  ],
+  "extensions": {
+    "omc.instruments/0.1": {
+      "voices": {
+        "ney": {
+          "instrument": "ney"
+        },
+        "hi": {
+          "instrument": "violin",
+          "players": 6
+        },
+        "lo": {
+          "instrument": "viola",
+          "players": 4
+        },
+        "bass": {
+          "instrument": "cello",
+          "players": 3
+        },
+        "daf": {
+          "instrument": "other",
+          "description": "daf, frame drum with rings"
+        }
+      }
+    },
+    "omc.tuning/0.1": {
+      "reference": {
+        "step": "A",
+        "octave": 4,
+        "hz": [440, 1]
+      },
+      "name": "Equal semitones, with the koron slightly above a quarter tone flat",
+      "offsets": [
+        {
+          "step": "A",
+          "alter": [-1, 2],
+          "cents": [10, 1]
+        }
+      ]
+    },
+    "omc.notation/0.1": {
+      "dynamics": [
+        {
+          "at": [0, 1],
+          "mark": "pp",
+          "voices": [
+            "hi",
+            "lo",
+            "bass"
+          ]
+        },
+        {
+          "at": [8, 1],
+          "mark": "mf",
+          "voices": [
+            "ney"
+          ]
+        },
+        {
+          "at": [8, 1],
+          "mark": "p",
+          "voices": [
+            "bass",
+            "daf"
+          ]
+        }
+      ],
+      "events": {
+        "ney33": {
+          "fermata": true
+        }
+      },
+      "slurs": [
+        {
+          "from": "ney1",
+          "to": "ney4"
+        },
+        {
+          "from": "ney5",
+          "to": "ney10"
+        }
+      ]
+    },
+    "omc.expression/0.1": {
+      "swells": [
+        {
+          "from": [0, 1],
+          "to": [8, 1],
+          "mark": "p",
+          "voices": [
+            "hi",
+            "lo"
+          ]
+        },
+        {
+          "from": [20, 1],
+          "to": [26, 1],
+          "mark": "f",
+          "voices": [
+            "ney"
+          ]
+        },
+        {
+          "from": [20, 1],
+          "to": [26, 1],
+          "mark": "mf",
+          "voices": [
+            "hi",
+            "lo",
+            "bass",
+            "daf"
+          ]
+        },
+        {
+          "from": [28, 1],
+          "to": [40, 1],
+          "mark": "pp"
+        }
+      ],
+      "tempo_ramps": [
+        {
+          "from": [32, 1],
+          "to": [36, 1],
+          "bpm": [54, 1],
+          "beat": [1, 1]
+        }
+      ],
+      "techniques": {
+        "bass3": [
+          "pizzicato"
+        ],
+        "bass4": [
+          "pizzicato"
+        ],
+        "bass5": [
+          "pizzicato"
+        ],
+        "bass6": [
+          "pizzicato"
+        ],
+        "bass7": [
+          "pizzicato"
+        ],
+        "bass8": [
+          "pizzicato"
+        ],
+        "bass9": [
+          "pizzicato"
+        ],
+        "bass10": [
+          "pizzicato"
+        ],
+        "bass11": [
+          "pizzicato"
+        ],
+        "bass12": [
+          "pizzicato"
+        ],
+        "bass13": [
+          "pizzicato"
+        ],
+        "bass14": [
+          "pizzicato"
+        ],
+        "bass15": [
+          "pizzicato"
+        ],
+        "bass16": [
+          "pizzicato"
+        ],
+        "bass17": [
+          "pizzicato"
+        ],
+        "bass18": [
+          "pizzicato"
+        ],
+        "bass19": [
+          "pizzicato"
+        ],
+        "bass20": [
+          "pizzicato"
+        ],
+        "bass21": [
+          "pizzicato"
+        ],
+        "bass22": [
+          "pizzicato"
+        ],
+        "bass23": [
+          "pizzicato"
+        ],
+        "bass24": [
+          "pizzicato"
+        ],
+        "bass25": [
+          "pizzicato"
+        ],
+        "bass26": [
+          "pizzicato"
+        ]
+      }
+    },
+    "omc.grace/0.1": {
+      "groups": [
+        {
+          "before": "ney11",
+          "voice": "ney",
+          "at": [16, 1],
+          "notes": [
+            {
+              "pitches": [
+                {
+                  "step": "C",
+                  "octave": 5
+                }
+              ],
+              "slash": true,
+              "type": "eighth"
+            }
+          ]
+        }
+      ]
+    },
+    "omc.provenance/0.1": {
+      "steps": [
+        {
+          "by": {
+            "name": "Claude",
+            "kind": "agent"
+          },
+          "action": "created",
+          "result": "sha256:167f371be9989b1f191a398dc220fa308c6d5a0d0748b6e68e0d08c309e55a38",
+          "note": "Original example for the production profile"
+        }
+      ]
+    }
+  }
+}

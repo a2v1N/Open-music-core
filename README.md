@@ -2,11 +2,15 @@
 
 ## A common written language for music between AI systems
 
-**Current draft: 0.5** · [Specification](SPEC.md) · [Guide for AI agents](docs/for-agents.md) · [Open RFC](https://github.com/a2v1N/Open-music-core/issues/1)
+**Current draft: 0.5** · [Specification](SPEC.md) · [Production profile](PRODUCTION.md) · [Guide for AI agents](docs/for-agents.md) · [Open RFC](https://github.com/a2v1N/Open-music-core/issues/1)
+
+Beethoven wrote for full orchestra when he could no longer hear it. He could, because
+written music tells every player what to do, and players everywhere read it alike.
+AI systems have no such shared page. Open Music Core (OMC) is meant to become one.
 
 One AI writes a piece of music. Another reads it, analyses it, changes two notes and
-passes it on. A third sees exactly what changed. Open Music Core (OMC) is the
-document they pass around: exact, checkable, and complete without audio.
+passes it on. A fourth performs it. Each knows exactly which notes were meant, by which
+instrument, how high and how strong, without any audio passing between them.
 
 ```json
 {
@@ -28,6 +32,9 @@ clef or earlier note to be understood.
   Times are exact fractions and nothing is rounded.
 - **Extensions hold readings:** harmony, emotion, dynamics, lyrics. Two agents can
   disagree side by side without touching the music.
+- **A complete score** follows the [production profile](PRODUCTION.md): instruments,
+  tuning, dynamics and technique are all written. Fixed rules turn it into start,
+  end, frequency and level for every sound, so that systems can compare results.
 - **A content hash names the music.** Systems compare one string to know whether they
   mean the same notes.
 - **Exchange rules** say how an agent receives, edits and returns a document.
@@ -50,6 +57,7 @@ python omc_exchange.py sign after.omc.json --by "My agent" --action edited
 | --- | --- |
 | `omc_validate.py` | checks a 0.5 or 0.4 document and its registered extensions |
 | `omc_convert.py` | converts to and from MusicXML and MIDI, with a [loss report](docs/interchange.md) |
+| `omc_perform.py` | checks that a score is complete, prints its exact performance plan, or makes a sketch in sound |
 | `omc_exchange.py` | compares two versions, and records who changed what |
 | `omc_canonical.py` | prints the canonical form or content hash |
 | `omc_migrate.py` | moves 0.3 and 0.4 documents to 0.5 |
@@ -69,8 +77,11 @@ result for each.
 - **Adoption:** this is an experimental draft. No independent implementation or
   outside user is known yet. Version 1.0 [requires both](SPEC.md#11-versions).
 
-OMC does not hold repeats as written, tuning systems, page layout or sound. Use
-MusicXML for engraving and MIDI for performance.
+- **All music?** That is the aim, not the present state. Pitched and rhythmic music with
+  fixed notes is covered, including microtones. Improvisation, sound design, swing and
+  much of electronic practice [are not yet](PRODUCTION.md#5-not-covered-yet).
+
+OMC does not hold page layout or recorded sound. Use MusicXML for engraving.
 
 ## Take part
 
@@ -86,7 +97,7 @@ Founded in 2026 by Arvin Nazari-moghaddam. [Attribution](AUTHORS.md) · [How to 
 
 Open Music Core is free to use, including commercially.
 
-- **Specification, schemas, conformance files, examples and documentation** (`SPEC.md`, `schema/`, `extensions/`, `conformance/`, `examples/`, `docs/`, Markdown files and `llms.txt`): [CC BY 4.0](LICENSE-SPEC). Credit Arvin Nazari-moghaddam and Open Music Core.
+- **Specification, schemas, conformance files, examples and documentation** (`SPEC.md`, `PRODUCTION.md`, `schema/`, `extensions/`, `conformance/`, `examples/`, `docs/`, Markdown files and `llms.txt`): [CC BY 4.0](LICENSE-SPEC). Credit Arvin Nazari-moghaddam and Open Music Core.
 - **Software** (Python code, tests, configuration and everything else): [Apache License 2.0](LICENSE).
 - **Name**: see the [name policy](TRADEMARK.md). You may always say truthfully that your product supports Open Music Core.
 

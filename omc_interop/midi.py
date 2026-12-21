@@ -4,6 +4,8 @@ from fractions import Fraction
 import re
 import struct
 
+from omc_perform import Loudness, registry
+from omc_validate import extension_errors
 from .common import (ConversionError, Report, baseline_losses, exact_grid, frac,
                      kind, make_document, pair, require_valid,
                      ticks, times, voice_groups)
@@ -63,7 +65,16 @@ def export_midi(doc):
     report = Report("omc", "midi-smf1-ppq")
     if "metadata" in doc:
         report.add("metadata", "Title, creators, rights and source are not exported.", "/metadata")
-    baseline_losses(doc, report, "SMF", (MIDI_EXTENSION,))
+    baseline_losses(doc, report, "SMF", (MIDI_EXTENSION, "omc.instruments/0.1", "omc.notation/0.1"))
+    players = doc.get("extensions", {}).get("omc.instruments/0.1", {}).get("voices", {})
+    notation = doc.get("extensions", {}).get("omc.notation/0.1", {})
+    if players or notation:
+        problems = [e for e in extension_errors(doc) if e.startswith(("/extensions/omc.instruments~", "/extensions/omc.notation~"))]
+        if problems:
+            raise ConversionError("Extension validation failed: " + "; ".join(problems[:5]))
+    if notation:
+        report.add("notation", "Dynamic marks set velocities. Articulation, fermatas, slurs and lyrics are not exported.")
+    catalogue = registry()["instruments"] if players else {}
     grid = exact_grid(times(doc), 32767, 480)
     conductor = []
     for m in doc["timeline"]["meter"]:
@@ -116,6 +127,13 @@ def export_midi(doc):
             if channel is None:
                 raise ConversionError("SMF profile allows at most 15 pitched voice groups")
             messages = [(0, -1, meta(0x03, (voice or "unspecified").encode("utf-8")))]
+            if voice in players and not percussion:
+                program = catalogue.get(players[voice]["instrument"], {}).get("midi_program")
+                if program is None:
+                    report.add("instrument-without-program", f"General MIDI has no close sound for {players[voice]['instrument']}; none was chosen.", "/voices/" + voice)
+                else:
+                    messages.append((0, -1, bytes([0xc0 | channel, program])))
+            loudness = Loudness(doc, voice) if notation.get("dynamics") else None
             occupied = used_drum_spans if percussion else {}
             for e in notes:
                 if percussion:
@@ -141,6 +159,8 @@ def export_midi(doc):
                     velocity = data["velocity"]; used_perf.add(e["id"])
                     if set(data) - {"velocity"}:
                         report.add("midi-event-fields", "Unrecognised MIDI event fields not exported.", "/events/" + e["id"])
+                elif loudness:
+                    velocity = max(1, min(127, round(loudness.attack(frac(e["at"])))))
                 else:
                     default_vel += 1
                 messages += [(start, 1, bytes([0x90|channel, number, velocity])),
@@ -155,7 +175,7 @@ def export_midi(doc):
         report.add("default-velocity", f"Velocity 80 used for {default_vel} notes without a MIDI velocity extension.", category="inference")
     for key in sorted(set(performance) - used_perf):
         report.add("unused-midi-event", "MIDI event metadata was not exported.", "/extensions/" + MIDI_EXTENSION + "/events/" + key)
-    report.add("instrument-playback", "No program, tuning, or performance controls inferred; MIDI note-number pitches only.", category="inference")
+    report.add("instrument-playback", "No tuning or performance controls written, and no program beyond those named; MIDI note-number pitches only.", category="inference")
     if len(output_tracks)>65535:
         raise ConversionError("SMF track-count field exceeds 16 bits")
     header = b"MThd" + struct.pack(">IHHH", 6, 1, len(output_tracks), grid)

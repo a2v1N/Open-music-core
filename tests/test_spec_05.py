@@ -162,6 +162,10 @@ class Documentation(unittest.TestCase):
         self.assertEqual(validate_document(document), [])
         readings = json.loads("{" + re.search(r"```json\n(\"extensions\".*?)```", text, re.S)[1] + "}")
         self.assertEqual(extension_errors(dict(document, **readings)), [])
+        blocks = re.findall(r"```json\n(\"extensions\".*?)```", text, re.S)
+        self.assertEqual(len(blocks), 2)
+        for block in blocks:
+            self.assertEqual(extension_errors(dict(document, **json.loads("{" + block + "}"))), [])
 
     def test_local_links_exist(self):
         for path in [*ROOT.glob("*.md"), *(ROOT / "docs").glob("*.md"), *ROOT.glob("*/README.md"), ROOT / "schema/0.5/README.md", ROOT / "llms.txt"]:

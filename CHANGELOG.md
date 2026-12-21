@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Add the [production profile](PRODUCTION.md): what a score needs so that any system can
+  perform it alike, and exact rules for time, pitch and level.
+- Register `omc.instruments/0.1` (107 instruments, 41 percussion sounds),
+  `omc.tuning/0.1` and `omc.expression/0.1`.
+- Add `omc_perform.py`, five scores with expected plans, and a complete ensemble example.
+- MIDI export writes the named instruments and takes velocities from dynamic marks.
+
 - MusicXML import writes out da capo, dal segno, fine and coda, and accepts a playing
   order with `--play` where the score has no single reading.
 - Repair first endings without a start; accept chord notes written in another voice, and

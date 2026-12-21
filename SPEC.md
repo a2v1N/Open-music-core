@@ -139,7 +139,8 @@ SHOULD use a domain they control, written backwards, such as `org.example.tuning
 5. A published name and version never changes meaning. Changes need a new version.
 
 Registered extensions, with their schemas, are listed in
-[extensions/README.md](extensions/README.md).
+[extensions/README.md](extensions/README.md). The [production profile](PRODUCTION.md)
+names those needed for a score that any system can perform in the same way.
 
 ## 8. Canonical form and content hash
 

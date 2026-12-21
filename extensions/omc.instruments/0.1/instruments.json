@@ -1,0 +1,586 @@
+{
+  "note": "Identifiers for omc.instruments/0.1. midi_program counts from 0 and midi_note is on channel 10; both are the General MIDI sound of that name or the nearest one, and are absent where none is close.",
+  "instruments": {
+    "violin": {
+      "family": "strings",
+      "tone": "sustained",
+      "midi_program": 40
+    },
+    "viola": {
+      "family": "strings",
+      "tone": "sustained",
+      "midi_program": 41
+    },
+    "cello": {
+      "family": "strings",
+      "tone": "sustained",
+      "midi_program": 42
+    },
+    "double-bass": {
+      "family": "strings",
+      "tone": "sustained",
+      "midi_program": 43
+    },
+    "string-section": {
+      "family": "strings",
+      "tone": "sustained",
+      "midi_program": 48
+    },
+    "harp": {
+      "family": "strings",
+      "tone": "decaying",
+      "midi_program": 46
+    },
+    "flute": {
+      "family": "winds",
+      "tone": "sustained",
+      "midi_program": 73
+    },
+    "piccolo": {
+      "family": "winds",
+      "tone": "sustained",
+      "midi_program": 72
+    },
+    "oboe": {
+      "family": "winds",
+      "tone": "sustained",
+      "midi_program": 68
+    },
+    "english-horn": {
+      "family": "winds",
+      "tone": "sustained",
+      "midi_program": 69
+    },
+    "clarinet": {
+      "family": "winds",
+      "tone": "sustained",
+      "midi_program": 71
+    },
+    "bass-clarinet": {
+      "family": "winds",
+      "tone": "sustained"
+    },
+    "bassoon": {
+      "family": "winds",
+      "tone": "sustained",
+      "midi_program": 70
+    },
+    "contrabassoon": {
+      "family": "winds",
+      "tone": "sustained"
+    },
+    "recorder": {
+      "family": "winds",
+      "tone": "sustained",
+      "midi_program": 74
+    },
+    "soprano-saxophone": {
+      "family": "winds",
+      "tone": "sustained",
+      "midi_program": 64
+    },
+    "alto-saxophone": {
+      "family": "winds",
+      "tone": "sustained",
+      "midi_program": 65
+    },
+    "tenor-saxophone": {
+      "family": "winds",
+      "tone": "sustained",
+      "midi_program": 66
+    },
+    "baritone-saxophone": {
+      "family": "winds",
+      "tone": "sustained",
+      "midi_program": 67
+    },
+    "pan-flute": {
+      "family": "winds",
+      "tone": "sustained",
+      "midi_program": 75
+    },
+    "ocarina": {
+      "family": "winds",
+      "tone": "sustained",
+      "midi_program": 79
+    },
+    "bagpipe": {
+      "family": "winds",
+      "tone": "sustained",
+      "midi_program": 109
+    },
+    "harmonica": {
+      "family": "winds",
+      "tone": "sustained",
+      "midi_program": 22
+    },
+    "accordion": {
+      "family": "winds",
+      "tone": "sustained",
+      "midi_program": 21
+    },
+    "french-horn": {
+      "family": "brass",
+      "tone": "sustained",
+      "midi_program": 60
+    },
+    "trumpet": {
+      "family": "brass",
+      "tone": "sustained",
+      "midi_program": 56
+    },
+    "cornet": {
+      "family": "brass",
+      "tone": "sustained"
+    },
+    "flugelhorn": {
+      "family": "brass",
+      "tone": "sustained"
+    },
+    "trombone": {
+      "family": "brass",
+      "tone": "sustained",
+      "midi_program": 57
+    },
+    "bass-trombone": {
+      "family": "brass",
+      "tone": "sustained"
+    },
+    "euphonium": {
+      "family": "brass",
+      "tone": "sustained"
+    },
+    "tuba": {
+      "family": "brass",
+      "tone": "sustained",
+      "midi_program": 58
+    },
+    "brass-section": {
+      "family": "brass",
+      "tone": "sustained",
+      "midi_program": 61
+    },
+    "piano": {
+      "family": "keyboards",
+      "tone": "decaying",
+      "midi_program": 0
+    },
+    "electric-piano": {
+      "family": "keyboards",
+      "tone": "decaying",
+      "midi_program": 4
+    },
+    "harpsichord": {
+      "family": "keyboards",
+      "tone": "decaying",
+      "midi_program": 6
+    },
+    "clavichord": {
+      "family": "keyboards",
+      "tone": "decaying"
+    },
+    "celesta": {
+      "family": "keyboards",
+      "tone": "decaying",
+      "midi_program": 8
+    },
+    "pipe-organ": {
+      "family": "keyboards",
+      "tone": "sustained",
+      "midi_program": 19
+    },
+    "hammond-organ": {
+      "family": "keyboards",
+      "tone": "sustained",
+      "midi_program": 16
+    },
+    "harmonium": {
+      "family": "keyboards",
+      "tone": "sustained",
+      "midi_program": 20
+    },
+    "glockenspiel": {
+      "family": "pitched-percussion",
+      "tone": "decaying",
+      "midi_program": 9
+    },
+    "vibraphone": {
+      "family": "pitched-percussion",
+      "tone": "decaying",
+      "midi_program": 11
+    },
+    "marimba": {
+      "family": "pitched-percussion",
+      "tone": "decaying",
+      "midi_program": 12
+    },
+    "xylophone": {
+      "family": "pitched-percussion",
+      "tone": "decaying",
+      "midi_program": 13
+    },
+    "tubular-bells": {
+      "family": "pitched-percussion",
+      "tone": "decaying",
+      "midi_program": 14
+    },
+    "timpani": {
+      "family": "pitched-percussion",
+      "tone": "decaying",
+      "midi_program": 47
+    },
+    "steelpan": {
+      "family": "pitched-percussion",
+      "tone": "decaying",
+      "midi_program": 114
+    },
+    "handpan": {
+      "family": "pitched-percussion",
+      "tone": "decaying"
+    },
+    "kalimba": {
+      "family": "pitched-percussion",
+      "tone": "decaying",
+      "midi_program": 108
+    },
+    "acoustic-guitar": {
+      "family": "plucked",
+      "tone": "decaying",
+      "midi_program": 24
+    },
+    "steel-guitar": {
+      "family": "plucked",
+      "tone": "decaying",
+      "midi_program": 25
+    },
+    "electric-guitar": {
+      "family": "plucked",
+      "tone": "decaying",
+      "midi_program": 27
+    },
+    "distorted-guitar": {
+      "family": "plucked",
+      "tone": "sustained",
+      "midi_program": 30
+    },
+    "electric-bass": {
+      "family": "plucked",
+      "tone": "decaying",
+      "midi_program": 33
+    },
+    "fretless-bass": {
+      "family": "plucked",
+      "tone": "decaying",
+      "midi_program": 35
+    },
+    "ukulele": {
+      "family": "plucked",
+      "tone": "decaying"
+    },
+    "banjo": {
+      "family": "plucked",
+      "tone": "decaying",
+      "midi_program": 105
+    },
+    "mandolin": {
+      "family": "plucked",
+      "tone": "decaying"
+    },
+    "lute": {
+      "family": "plucked",
+      "tone": "decaying"
+    },
+    "soprano": {
+      "family": "voice",
+      "tone": "sustained"
+    },
+    "mezzo-soprano": {
+      "family": "voice",
+      "tone": "sustained"
+    },
+    "alto": {
+      "family": "voice",
+      "tone": "sustained"
+    },
+    "tenor": {
+      "family": "voice",
+      "tone": "sustained"
+    },
+    "baritone": {
+      "family": "voice",
+      "tone": "sustained"
+    },
+    "bass-voice": {
+      "family": "voice",
+      "tone": "sustained"
+    },
+    "child-voice": {
+      "family": "voice",
+      "tone": "sustained"
+    },
+    "choir": {
+      "family": "voice",
+      "tone": "sustained",
+      "midi_program": 52
+    },
+    "tar": {
+      "family": "persian",
+      "tone": "decaying"
+    },
+    "setar": {
+      "family": "persian",
+      "tone": "decaying"
+    },
+    "santur": {
+      "family": "persian",
+      "tone": "decaying"
+    },
+    "kamancheh": {
+      "family": "persian",
+      "tone": "sustained"
+    },
+    "ney": {
+      "family": "persian",
+      "tone": "sustained"
+    },
+    "barbat": {
+      "family": "persian",
+      "tone": "decaying"
+    },
+    "qanun": {
+      "family": "persian",
+      "tone": "decaying"
+    },
+    "gheychak": {
+      "family": "persian",
+      "tone": "sustained"
+    },
+    "oud": {
+      "family": "middle-eastern",
+      "tone": "decaying"
+    },
+    "saz": {
+      "family": "middle-eastern",
+      "tone": "decaying"
+    },
+    "duduk": {
+      "family": "middle-eastern",
+      "tone": "sustained"
+    },
+    "zurna": {
+      "family": "middle-eastern",
+      "tone": "sustained"
+    },
+    "rebab": {
+      "family": "middle-eastern",
+      "tone": "sustained"
+    },
+    "sitar": {
+      "family": "south-asian",
+      "tone": "decaying",
+      "midi_program": 104
+    },
+    "sarod": {
+      "family": "south-asian",
+      "tone": "decaying"
+    },
+    "veena": {
+      "family": "south-asian",
+      "tone": "decaying"
+    },
+    "sarangi": {
+      "family": "south-asian",
+      "tone": "sustained"
+    },
+    "bansuri": {
+      "family": "south-asian",
+      "tone": "sustained"
+    },
+    "shehnai": {
+      "family": "south-asian",
+      "tone": "sustained",
+      "midi_program": 111
+    },
+    "tanpura": {
+      "family": "south-asian",
+      "tone": "decaying"
+    },
+    "erhu": {
+      "family": "east-asian",
+      "tone": "sustained"
+    },
+    "pipa": {
+      "family": "east-asian",
+      "tone": "decaying"
+    },
+    "guzheng": {
+      "family": "east-asian",
+      "tone": "decaying"
+    },
+    "guqin": {
+      "family": "east-asian",
+      "tone": "decaying"
+    },
+    "dizi": {
+      "family": "east-asian",
+      "tone": "sustained"
+    },
+    "koto": {
+      "family": "east-asian",
+      "tone": "decaying",
+      "midi_program": 107
+    },
+    "shamisen": {
+      "family": "east-asian",
+      "tone": "decaying",
+      "midi_program": 106
+    },
+    "shakuhachi": {
+      "family": "east-asian",
+      "tone": "sustained",
+      "midi_program": 77
+    },
+    "gayageum": {
+      "family": "east-asian",
+      "tone": "decaying"
+    },
+    "gamelan-metallophone": {
+      "family": "southeast-asian",
+      "tone": "decaying"
+    },
+    "kora": {
+      "family": "african",
+      "tone": "decaying"
+    },
+    "balafon": {
+      "family": "african",
+      "tone": "decaying"
+    },
+    "mbira": {
+      "family": "african",
+      "tone": "decaying"
+    },
+    "synth-lead": {
+      "family": "electronic",
+      "tone": "sustained",
+      "midi_program": 81
+    },
+    "synth-pad": {
+      "family": "electronic",
+      "tone": "sustained",
+      "midi_program": 89
+    },
+    "synth-bass": {
+      "family": "electronic",
+      "tone": "sustained",
+      "midi_program": 38
+    },
+    "sine-wave": {
+      "family": "electronic",
+      "tone": "sustained"
+    },
+    "square-wave": {
+      "family": "electronic",
+      "tone": "sustained",
+      "midi_program": 80
+    },
+    "sawtooth-wave": {
+      "family": "electronic",
+      "tone": "sustained",
+      "midi_program": 81
+    }
+  },
+  "sounds": {
+    "kick-drum": {
+      "midi_note": 36
+    },
+    "side-stick": {
+      "midi_note": 37
+    },
+    "snare-drum": {
+      "midi_note": 38
+    },
+    "hand-clap": {
+      "midi_note": 39
+    },
+    "closed-hi-hat": {
+      "midi_note": 42
+    },
+    "pedal-hi-hat": {
+      "midi_note": 44
+    },
+    "open-hi-hat": {
+      "midi_note": 46
+    },
+    "low-tom": {
+      "midi_note": 45
+    },
+    "mid-tom": {
+      "midi_note": 47
+    },
+    "high-tom": {
+      "midi_note": 50
+    },
+    "crash-cymbal": {
+      "midi_note": 49
+    },
+    "ride-cymbal": {
+      "midi_note": 51
+    },
+    "splash-cymbal": {
+      "midi_note": 55
+    },
+    "tambourine": {
+      "midi_note": 54
+    },
+    "cowbell": {
+      "midi_note": 56
+    },
+    "high-bongo": {
+      "midi_note": 60
+    },
+    "low-bongo": {
+      "midi_note": 61
+    },
+    "open-conga": {
+      "midi_note": 63
+    },
+    "low-conga": {
+      "midi_note": 64
+    },
+    "maracas": {
+      "midi_note": 70
+    },
+    "claves": {
+      "midi_note": 75
+    },
+    "woodblock-high": {
+      "midi_note": 76
+    },
+    "woodblock-low": {
+      "midi_note": 77
+    },
+    "triangle": {
+      "midi_note": 81
+    },
+    "bass-drum": {
+      "midi_note": 35
+    },
+    "gong": {},
+    "cymbals-clashed": {},
+    "daf-tom": {},
+    "daf-bak": {},
+    "tombak-tom": {},
+    "tombak-bak": {},
+    "darbuka-dum": {},
+    "darbuka-tek": {},
+    "tabla-na": {},
+    "tabla-ge": {},
+    "cajon-bass": {},
+    "cajon-slap": {},
+    "djembe-bass": {},
+    "djembe-tone": {},
+    "djembe-slap": {},
+    "taiko": {}
+  }
+}

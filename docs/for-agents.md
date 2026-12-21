@@ -41,6 +41,32 @@ this page into any model's context.
 Bar number of an event, while the meter does not change:
 `floor(at ÷ (4 × numerator ÷ denominator)) + 1`.
 
+## Produce music for others to perform
+
+A performer cannot ask you what you meant, so write everything down. Add these to
+`extensions`, then run `python omc_perform.py check FILE` if you can:
+
+```json
+"extensions": {
+  "omc.instruments/0.1": { "voices": { "melody": { "instrument": "violin" } } },
+  "omc.tuning/0.1": { "reference": { "step": "A", "octave": 4, "hz": [440, 1] } },
+  "omc.notation/0.1": {
+    "dynamics": [{ "at": [0, 1], "mark": "mp" }],
+    "slurs": [{ "from": "e1", "to": "e3" }]
+  },
+  "omc.expression/0.1": {
+    "swells": [{ "from": [0, 1], "to": [3, 1], "mark": "f" }],
+    "tempo_ramps": [{ "from": [2, 1], "to": [4, 1], "bpm": [70, 1], "beat": [1, 1] }],
+    "techniques": { "e3": ["vibrato"] }
+  }
+}
+```
+
+Instrument names come from [this list](../extensions/omc.instruments/0.1/instruments.json);
+otherwise use `other` with a `description`. Every voice needs a dynamic mark before its
+first sound. What each mark means in time, pitch and level is in
+[PRODUCTION.md](../PRODUCTION.md).
+
 ## Change a document you received
 
 - Change only what was asked, and return the whole document.

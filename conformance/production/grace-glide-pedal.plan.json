@@ -1,0 +1,93 @@
+{
+ "notes": [
+  {
+   "event": "m",
+   "voice": "a",
+   "instrument": "flute",
+   "grace": true,
+   "start": 0.0,
+   "end": 0.125,
+   "hz": 391.995436,
+   "level": [
+    80,
+    80
+   ]
+  },
+  {
+   "event": "m",
+   "voice": "a",
+   "instrument": "flute",
+   "grace": true,
+   "start": 0.125,
+   "end": 0.25,
+   "hz": 493.883301,
+   "level": [
+    80,
+    80
+   ]
+  },
+  {
+   "event": "m",
+   "voice": "a",
+   "instrument": "flute",
+   "start": 0.25,
+   "end": 2.0,
+   "hz": 440.0,
+   "level": [
+    80,
+    80
+   ]
+  },
+  {
+   "event": "g",
+   "voice": "a",
+   "instrument": "flute",
+   "start": 1.0,
+   "end": 2.0,
+   "hz": 440.0,
+   "glide_to_hz": 659.255114,
+   "level": [
+    80,
+    80
+   ]
+  },
+  {
+   "event": "t",
+   "voice": "a",
+   "instrument": "flute",
+   "start": 2.0,
+   "end": 3.0,
+   "hz": 659.255114,
+   "level": [
+    80,
+    80
+   ]
+  },
+  {
+   "event": "x",
+   "voice": "a",
+   "instrument": "flute",
+   "grace": true,
+   "start": 3.0,
+   "end": 3.0625,
+   "hz": 391.995436,
+   "level": [
+    80,
+    80
+   ]
+  },
+  {
+   "event": "x",
+   "voice": "a",
+   "instrument": "flute",
+   "start": 3.0625,
+   "end": 3.125,
+   "hz": 440.0,
+   "level": [
+    80,
+    80
+   ]
+  }
+ ],
+ "assumed": []
+}

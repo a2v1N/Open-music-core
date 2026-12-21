@@ -1,0 +1,128 @@
+{
+  "spec": "open-music-core/0.5",
+  "id": "fermata",
+  "timeline": {
+    "meter": [
+      {
+        "at": [0, 1],
+        "numerator": 4,
+        "denominator": 4
+      }
+    ],
+    "tempo": [
+      {
+        "at": [0, 1],
+        "bpm": [60, 1],
+        "beat": [1, 1]
+      }
+    ]
+  },
+  "voices": [
+    {
+      "id": "a"
+    },
+    {
+      "id": "b"
+    }
+  ],
+  "events": [
+    {
+      "id": "e0",
+      "voice": "a",
+      "kind": "note",
+      "at": [0, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "A",
+        "octave": 4
+      }
+    },
+    {
+      "id": "e1",
+      "voice": "a",
+      "kind": "note",
+      "at": [1, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "A",
+        "octave": 4
+      }
+    },
+    {
+      "id": "e2",
+      "voice": "a",
+      "kind": "note",
+      "at": [2, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "A",
+        "octave": 4
+      }
+    },
+    {
+      "id": "e3",
+      "voice": "a",
+      "kind": "note",
+      "at": [3, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "A",
+        "octave": 4
+      }
+    },
+    {
+      "id": "h",
+      "voice": "b",
+      "kind": "note",
+      "at": [0, 1],
+      "duration": [2, 1],
+      "pitch": {
+        "step": "E",
+        "octave": 3
+      }
+    },
+    {
+      "id": "l",
+      "voice": "b",
+      "kind": "note",
+      "at": [0, 1],
+      "duration": [3, 1],
+      "pitch": {
+        "step": "C",
+        "octave": 3
+      }
+    }
+  ],
+  "extensions": {
+    "omc.instruments/0.1": {
+      "voices": {
+        "a": {
+          "instrument": "flute"
+        },
+        "b": {
+          "instrument": "flute"
+        }
+      }
+    },
+    "omc.tuning/0.1": {
+      "reference": {
+        "step": "A",
+        "octave": 4,
+        "hz": [440, 1]
+      }
+    },
+    "omc.notation/0.1": {
+      "dynamics": [
+        {
+          "at": [0, 1],
+          "mark": "mf"
+        }
+      ],
+      "events": {
+        "e1": {
+          "fermata": true
+        }
+      }
+    }
+  }
+}

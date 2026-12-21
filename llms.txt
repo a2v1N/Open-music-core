@@ -5,12 +5,15 @@
 ## Start here
 - [Guide for AI agents](docs/for-agents.md): one page on reading, writing and editing
 - [Specification](SPEC.md): normative rules, canonical form, exchange rules
+- [Production profile](PRODUCTION.md): how to write a score any system can perform alike
 - [Schema](schema/0.5/schema.json)
-- [Example](examples/example-phrase-0.5.omc.json)
+- [Short example](examples/example-phrase-0.5.omc.json)
+- [Complete ensemble example](examples/shur-for-ensemble.omc.json)
 
 ## Tools
 - Validate: python omc_validate.py FILE
 - Convert MusicXML and MIDI: python omc_convert.py --help
+- Check completeness, plan or sketch a performance: python omc_perform.py --help
 - Compare and record changes: python omc_exchange.py --help
 - Content hash: python omc_canonical.py FILE --hash
 - Migrate 0.3 and 0.4: python omc_migrate.py OLD NEW

@@ -1,0 +1,53 @@
+{
+ "notes": [
+  {
+   "event": "e0",
+   "voice": "a",
+   "instrument": "flute",
+   "start": 0.0,
+   "end": 1.0,
+   "hz": 440.0,
+   "level": [
+    49.0,
+    72.5
+   ]
+  },
+  {
+   "event": "e1",
+   "voice": "a",
+   "instrument": "flute",
+   "start": 1.0,
+   "end": 1.5,
+   "hz": 440.0,
+   "level": [
+    82.5,
+    96.0
+   ]
+  },
+  {
+   "event": "e2",
+   "voice": "a",
+   "instrument": "flute",
+   "start": 2.0,
+   "end": 3.0,
+   "hz": 440.0,
+   "level": [
+    96,
+    96
+   ]
+  },
+  {
+   "event": "e3",
+   "voice": "a",
+   "instrument": "flute",
+   "start": 3.0,
+   "end": 4.0,
+   "hz": 440.0,
+   "level": [
+    112,
+    96
+   ]
+  }
+ ],
+ "assumed": []
+}

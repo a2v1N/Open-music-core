@@ -20,7 +20,8 @@ from jsonschema import Draft202012Validator, validators
 ROOT = Path(__file__).resolve().parent
 CURRENT = "open-music-core/0.5"
 VERSIONS = {"open-music-core/0.4": "0.4", CURRENT: "0.5"}
-REGISTERED = ("omc.analysis/0.1", "omc.analysis/0.2", "omc.grace/0.1", "omc.midi/0.1", "omc.notation/0.1", "omc.provenance/0.1")
+REGISTERED = ("omc.analysis/0.1", "omc.analysis/0.2", "omc.expression/0.1", "omc.grace/0.1", "omc.instruments/0.1",
+              "omc.midi/0.1", "omc.notation/0.1", "omc.provenance/0.1", "omc.tuning/0.1")
 MAX_ALTER = 3  # semitones; beyond a triple accidental the letter name means nothing
 
 
@@ -175,6 +176,55 @@ def extension_errors(document):
 
         for identifier in body.get("events", {}):
             refer(identifier, events if name == "omc.analysis/0.1" else sounding, "/events", "event" if name == "omc.analysis/0.1" else "sounding event")
+        if name == "omc.instruments/0.1":
+            known = load_document(ROOT / "extensions/omc.instruments/0.1/instruments.json")["instruments"]
+            for voice, entry in body["voices"].items():
+                refer(voice, voices, "/voices", "voice")
+                if entry["instrument"] == "other":
+                    if "description" not in entry:
+                        errors.append(f"{base}/voices/{voice}: instrument 'other' needs a description")
+                elif entry["instrument"] not in known:
+                    errors.append(f"{base}/voices/{voice}: unknown instrument {entry['instrument']!r}; use 'other' with a description")
+        if name == "omc.tuning/0.1":
+            if "reference" in body:
+                reduced(body["reference"]["hz"], "/reference/hz")
+            seen = set()
+            for i, offset in enumerate(body.get("offsets", [])):
+                reduced(offset["cents"], f"/offsets/{i}/cents")
+                if "alter" in offset:
+                    reduced(offset["alter"], f"/offsets/{i}/alter")
+                for voice in offset.get("voices", [None]):
+                    if voice is not None:
+                        refer(voice, voices, f"/offsets/{i}/voices", "voice")
+                    key = (offset["step"], _rational(offset.get("alter", [0, 1])), voice)
+                    if key in seen:
+                        errors.append(f"{base}/offsets/{i}: a second offset for the same pitch and voice")
+                    seen.add(key)
+        if name == "omc.expression/0.1":
+            for kind in ("swells", "tempo_ramps", "pedal"):
+                spans = {}
+                for i, span in enumerate(body.get(kind, [])):
+                    for side in ("from", "to"):
+                        reduced(span[side], f"/{kind}/{i}/{side}")
+                    for side in ("bpm", "beat"):
+                        if side in span:
+                            reduced(span[side], f"/{kind}/{i}/{side}")
+                    start, stop = _rational(span["from"]), _rational(span["to"])
+                    if start >= stop:
+                        errors.append(f"{base}/{kind}/{i}: must end after it starts")
+                    for voice in span.get("voices", sorted(voices) or [None]) if kind != "tempo_ramps" else [None]:
+                        if voice is not None:
+                            refer(voice, voices, f"/{kind}/{i}/voices", "voice")
+                        if any(start < b and a < stop for a, b in spans.setdefault(voice, [])):
+                            errors.append(f"{base}/{kind}/{i}: overlaps another for the same voice")
+                        spans[voice].append((start, stop))
+                    if kind == "tempo_ramps" and any(start < _rational(m["at"]) < stop for m in document["timeline"]["tempo"]):
+                        errors.append(f"{base}/{kind}/{i}: a tempo marker lies inside the ramp")
+            for identifier in body.get("techniques", {}):
+                refer(identifier, sounding, "/techniques", "sounding event")
+            for i, glide in enumerate(body.get("glides", [])):
+                for side in ("from", "to"):
+                    refer(glide[side], {k for k in sounding if "pitch" in events[k]}, f"/glides/{i}/{side}", "pitched event")
         for i, reading in enumerate(body.get("readings", [])):
             for identifier in reading.get("events", {}):
                 refer(identifier, events, f"/readings/{i}/events", "event")

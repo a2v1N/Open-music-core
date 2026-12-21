@@ -28,7 +28,7 @@ If AI tools helped materially, say how. You are responsible for checking the res
 
 Open Music Core is free to use, including commercially.
 
-- **Specification, schemas, conformance files, examples and documentation** (`SPEC.md`, `schema/`, `extensions/`, `conformance/`, `examples/`, `docs/`, Markdown files and `llms.txt`): [CC BY 4.0](LICENSE-SPEC). Credit Arvin Nazari-moghaddam and Open Music Core.
+- **Specification, schemas, conformance files, examples and documentation** (`SPEC.md`, `PRODUCTION.md`, `schema/`, `extensions/`, `conformance/`, `examples/`, `docs/`, Markdown files and `llms.txt`): [CC BY 4.0](LICENSE-SPEC). Credit Arvin Nazari-moghaddam and Open Music Core.
 - **Software** (Python code, tests, configuration and everything else): [Apache License 2.0](LICENSE).
 - **Name**: see the [name policy](TRADEMARK.md). You may always say truthfully that your product supports Open Music Core.
 
