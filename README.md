@@ -6,7 +6,9 @@
 
 Open Music Core represents the shared, explicit structure of music as data so agents can read, reason about and exchange musical ideas without needing audio input. Sound, performance and interpretation are related but distinct.
 
-Copyright (c) 2026 Arvin Nazari-moghaddam. Non-commercial use is free; commercial use requires prior written permission. Earlier MIT grants remain valid.
+Founder: Arvin Nazari-moghaddam. Copyright (c) 2026 Arvin Nazari-moghaddam.
+
+Non-commercial use is permitted free of charge. Any redistribution of the Work or its derivatives must be free of charge and non-commercial. Direct or indirect monetisation, advertising-supported exploitation, paid services, subscriptions, commercial integration and use for commercial advantage require prior written permission from Arvin Nazari-moghaddam, to the extent he controls the relevant rights. Earlier MIT grants and third-party rights remain unaffected. See [LICENSE](LICENSE).
 
 ## Core principle
 
