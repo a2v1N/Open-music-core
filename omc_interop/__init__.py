@@ -1,2 +1,2 @@
-"""Reference interchange profiles for Open Music Core 0.4."""
+"""reference interchange profiles for Open Music Core."""
 from .common import ConversionError, Report

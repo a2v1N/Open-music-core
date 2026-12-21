@@ -5,7 +5,7 @@ import re
 import struct
 
 from .common import (ConversionError, Report, baseline_losses, exact_grid, frac,
-                     kind, make_document, merge_marker, pair, require_valid,
+                     kind, make_document, pair, require_valid,
                      ticks, times, voice_groups)
 
 STEPS = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
@@ -44,13 +44,13 @@ def meta(code, payload):
     return bytes([0xff, code]) + vlq(len(payload)) + payload
 
 
-def track(messages):
+def track(messages, end=0):
     previous = 0
     out = bytearray()
     for at, priority, data in sorted(messages, key=lambda m: (m[0], m[1], m[2])):
         out += vlq(at - previous) + data
         previous = at
-    out += b"\x00\xff\x2f\x00"
+    out += vlq(max(0, end - previous)) + b"\xff\x2f\x00"
     return b"MTrk" + struct.pack(">I", len(out)) + out
 
 
@@ -60,7 +60,9 @@ def signed_byte(x):
 
 def export_midi(doc):
     require_valid(doc)
-    report = Report("omc/0.4", "midi-smf1-ppq")
+    report = Report("omc", "midi-smf1-ppq")
+    if "metadata" in doc:
+        report.add("metadata", "Title, creators, rights and source are not exported.", "/metadata")
     baseline_losses(doc, report, "SMF", (MIDI_EXTENSION,))
     grid = exact_grid(times(doc), 32767, 480)
     conductor = []
@@ -80,12 +82,21 @@ def export_midi(doc):
         if frac(m["beat"]) != 1:
             report.add("tempo-beat-normalised", "Tempo expressed as quarter notes per minute.", "/timeline/tempo", "normalisation")
         conductor.append((ticks(frac(m["at"]), grid), 1, meta(0x51, us.to_bytes(3, "big"))))
-    for m in doc["timeline"].get("key_signature", []):
-        mode = m.get("mode", "major")
+    keys = doc["timeline"].get("key_signature", [])
+    if any("voices" in m for m in keys):
+        # SMF key signatures belong to the whole file.
+        report.add("key-scope", "Key signatures that differ between voices are not exported.", "/timeline/key_signature")
+        keys = [m for m in keys if "voices" not in m]
+    for m in keys:
+        mode = {"ionian": "major", "aeolian": "minor"}.get(m.get("mode"), m.get("mode", "major"))
+        if mode not in ("major", "minor"):
+            report.add("key-mode-lost", f"SMF has no {mode} mode; wrote major with the same signature.", "/timeline/key_signature")
+            mode = "major"
         if "mode" not in m:
             report.add("key-mode-default", "SMF requires major/minor; chose major for unspecified mode.", "/timeline/key_signature", "inference")
         conductor.append((ticks(frac(m["at"]), grid), 2, meta(0x59, bytes([signed_byte(m["fifths"]), int(mode == "minor")]))))
-    output_tracks = [track(conductor)]
+    end = ticks(frac(doc["timeline"]["end"]), grid) if "end" in doc["timeline"] else 0
+    output_tracks = [track(conductor, end)]
     channels = iter(c for c in range(16) if c != 9)
     performance = doc.get("extensions", {}).get(MIDI_EXTENSION, {}).get("events", {})
     if not isinstance(performance, dict):
@@ -178,8 +189,17 @@ class Reader:
         return self.pos == len(self.data)
 
 
+# Pedals prolong or soften the sound; written key presses stay exact without them.
+PEDALS = {64: "sustain", 66: "sostenuto", 67: "soft", 69: "hold 2"}
+
+
 def import_midi(data, identifier="imported-midi"):
-    report = Report("midi-smf0/1-ppq", "omc/0.4")
+    report = Report("midi-smf0/1-ppq", "omc/0.5")
+
+    def put(markers, when, fields, label):
+        if markers.get(when, fields) != fields:
+            report.add("marker-replaced", f"Two {label} events at quarter-note {when}; the later one in the file is used.", "/timeline", "inference")
+        markers[when] = fields
     reader = Reader(data)
     if reader.read(4) != b"MThd":
         raise ConversionError("Not a Standard MIDI File")
@@ -196,11 +216,12 @@ def import_midi(data, identifier="imported-midi"):
     events, voices, velocities = [], {}, {}
     discarded = Counter()
     span_by_channel = {}
+    file_end = Fraction(0)
     for ti in range(num_tracks):
         if reader.read(4) != b"MTrk":
             raise ConversionError("Expected SMF MTrk chunk")
         r = Reader(reader.read(int.from_bytes(reader.read(4), "big")))
-        at = 0; running = None; active = {}; ended = False; last_note_end = 0
+        at = 0; running = None; active = {}; ended = False
         while not r.done():
             at += r.vlq()
             status = r.byte()
@@ -219,11 +240,11 @@ def import_midi(data, identifier="imported-midi"):
                 if code == 0x51:
                     if len(payload) != 3 or not int.from_bytes(payload, "big"):
                         raise ConversionError("Invalid tempo meta event")
-                    merge_marker(tempo, when, dict(bpm=pair(Fraction(60_000_000, int.from_bytes(payload, "big"))), beat=[1,1]), "tempo")
+                    put(tempo, when, dict(bpm=pair(Fraction(60_000_000, int.from_bytes(payload, "big"))), beat=[1,1]), "tempo")
                 elif code == 0x58:
                     if len(payload) != 4 or not payload[0]:
                         raise ConversionError("Invalid meter meta event")
-                    merge_marker(meter, when, dict(numerator=payload[0], denominator=1 << payload[1]), "meter")
+                    put(meter, when, dict(numerator=payload[0], denominator=1 << payload[1]), "meter")
                     if payload[2:] != bytes([24,8]):
                         discarded["metronome-click/notation parameters"] += 1
                 elif code == 0x59:
@@ -232,7 +253,7 @@ def import_midi(data, identifier="imported-midi"):
                     fifths = int.from_bytes(payload[:1], "big", signed=True)
                     if not -7 <= fifths <= 7:
                         raise ConversionError("Invalid key signature")
-                    merge_marker(key, when, dict(fifths=fifths, mode="minor" if payload[1] else "major"), "key signature")
+                    put(key, when, dict(fifths=fifths, mode="minor" if payload[1] else "major"), "key signature")
                 else:
                     discarded[f"meta 0x{code:02x}"] += 1
                 continue
@@ -254,7 +275,6 @@ def import_midi(data, identifier="imported-midi"):
                 if (ch,a) not in active:
                     raise ConversionError("MIDI note off has no corresponding note on")
                 start,velocity = active.pop((ch,a))
-                last_note_end = max(last_note_end, at)
                 if at <= start:
                     raise ConversionError("Zero-length MIDI note cannot be a positive OMC event")
                 spans = span_by_channel.setdefault((ch,a), [])
@@ -272,22 +292,27 @@ def import_midi(data, identifier="imported-midi"):
                 events.append(event); velocities[eid] = {"velocity":velocity}
                 if op == 8 and b:
                     discarded["release velocity"] += 1
+            elif op == 0xe and (a, b) == (0, 64):
+                discarded["centred pitch bend"] += 1
             elif op == 0xe:
                 raise ConversionError("Pitch bend is outside the discrete-pitch MIDI profile; no silent microtone loss.")
-            elif op == 0xb and a in (64,66,69,120,121,123,124,125,126,127):
-                # These messages can change sounding note lengths or channel state.
-                raise ConversionError(f"MIDI controller {a} can change sounding notes; unsupported by this profile")
+            elif op == 0xb and a in PEDALS:
+                discarded[f"{PEDALS[a]} pedal"] += 1
+            elif op == 0xb and a in (120, 123, 124, 125, 126, 127) and any(c == ch for c, _ in active):
+                # These cut notes that are still held, so written lengths would be wrong.
+                raise ConversionError(f"MIDI controller {a} cuts sounding notes; unsupported by this profile")
             else:
                 discarded[f"channel message 0x{op:x}"] += 1
         if not ended or active:
             raise ConversionError("MIDI track missing end-of-track or has unclosed notes")
-        if last_note_end and at > last_note_end:
-            report.add("trailing-silence", f"Track {ti+1} ends after its final note; OMC has no standalone track-end marker.")
+        file_end = max(file_end, Fraction(at, grid))
     if not reader.done():
         raise ConversionError("Unexpected data after SMF tracks")
+    if any(name.endswith("pedal") for name in discarded):
+        report.add("pedal", "Durations are key presses. With the pedals the sound may last longer.")
     for name,count in sorted(discarded.items()):
         report.add("midi-unmapped", f"{count} {name} message(s) not represented.")
     report.add("midi-spelling", "Note numbers use a deterministic sharp spelling; original written spelling and tuning cannot be inferred.", category="inference")
     report.add("midi-voice", "Voice IDs generated per track/channel; note-on velocities retained in omc.midi/0.1.", category="normalisation")
     report.add("midi-rests", "SMF has gaps, not explicit score rests; none invented.", category="normalisation")
-    return make_document(identifier,meter,tempo,key,list(voices.values()),events,report,{MIDI_EXTENSION:{"events":velocities}}), report
+    return make_document(identifier,meter,tempo,key,list(voices.values()),events,report,{MIDI_EXTENSION:{"events":velocities}},file_end), report

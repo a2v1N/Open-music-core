@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/a2v1N/Open-music-core/main/extensions/omc.analysis/0.2/schema.json",
+  "title": "omc.analysis/0.2",
+  "description": "Readings of the music by named agents. Readings may disagree; none of them is core fact.",
+  "type": "object",
+  "required": [
+    "readings"
+  ],
+  "properties": {
+    "readings": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "by"
+        ],
+        "properties": {
+          "by": {
+            "type": "string",
+            "minLength": 1
+          },
+          "key": {
+            "type": "object",
+            "properties": {
+              "tonic": {
+                "type": "string",
+                "pattern": "^[A-G](#|b)*(?![\\s\\S])"
+              },
+              "mode": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "tonic"
+            ],
+            "additionalProperties": false
+          },
+          "events": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "chord": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "scale_degree": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 12
+                },
+                "phrase_role": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "emotion": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

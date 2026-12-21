@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.5 — a language for exchange between AI systems (draft)
+
+- Add [SPEC.md](SPEC.md), a normative text with conformance classes.
+- Add rules for exchange between agents, a canonical form and a content hash, with
+  `omc_exchange.py` and `omc_canonical.py`.
+- Core additions: `metadata`, `timeline.end`, `voices[].part`, key signatures for some
+  voices only, more modes. A meter marker now always starts a new bar, so pickups can
+  be written. Integers stop at 2^53 - 1 and `alter` at three semitones.
+- Register extensions with schemas: analysis 0.2 (several named readings), grace,
+  MIDI, notation and provenance.
+- Add 39 conformance files with expected results and hashes, and `omc_migrate.py`.
+- Interchange profile 0.4: compressed MusicXML, transposing parts, pickups, a key per
+  part, titles, lyrics, slurs, articulation and dynamics; MIDI pedals are reported
+  instead of rejected. 565 of 585 real scores import, up from 484.
+- Record a second benchmark, writing and editing: OMC 12/12, MusicXML 12/12, ABC 11/12.
+  The claim that OMC is easier for AI to understand is withdrawn.
+- Published 0.2, 0.3 and 0.4 schemas and examples are unchanged, and now checked by a test.
+
 ## Unreleased — reference interchange profile 0.3 and agent benchmark
 
 - MusicXML import writes out repeats and numbered endings, and rejects unclear

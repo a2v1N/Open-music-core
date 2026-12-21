@@ -1,0 +1,117 @@
+{
+  "spec": "open-music-core/0.5",
+  "id": "example-phrase",
+  "metadata": {
+    "title": "Example phrase",
+    "creators": [
+      {
+        "name": "Example composer",
+        "role": "composer"
+      }
+    ]
+  },
+  "timeline": {
+    "meter": [
+      {
+        "at": [0, 1],
+        "numerator": 4,
+        "denominator": 4
+      }
+    ],
+    "tempo": [
+      {
+        "at": [0, 1],
+        "bpm": [90, 1],
+        "beat": [1, 1]
+      }
+    ],
+    "key_signature": [
+      {
+        "at": [0, 1],
+        "fifths": 0,
+        "mode": "minor"
+      }
+    ]
+  },
+  "voices": [
+    {
+      "id": "v1",
+      "role": "lead",
+      "instrument_hint": "violin"
+    }
+  ],
+  "events": [
+    {
+      "id": "e1",
+      "voice": "v1",
+      "at": [0, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "E",
+        "octave": 4
+      }
+    },
+    {
+      "id": "e2",
+      "voice": "v1",
+      "at": [1, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "G",
+        "octave": 4
+      }
+    },
+    {
+      "id": "e3",
+      "voice": "v1",
+      "at": [2, 1],
+      "duration": [2, 1],
+      "pitch": {
+        "step": "A",
+        "octave": 4
+      }
+    }
+  ],
+  "extensions": {
+    "omc.analysis/0.2": {
+      "readings": [
+        {
+          "by": "Example agent",
+          "key": {
+            "tonic": "A",
+            "mode": "natural_minor"
+          },
+          "events": {
+            "e1": {
+              "chord": "Am",
+              "scale_degree": 5
+            },
+            "e2": {
+              "chord": "Am",
+              "scale_degree": 7
+            },
+            "e3": {
+              "chord": "Am",
+              "scale_degree": 1,
+              "phrase_role": "resolution",
+              "emotion": "hopeful_tension"
+            }
+          }
+        }
+      ]
+    },
+    "omc.provenance/0.1": {
+      "steps": [
+        {
+          "by": {
+            "name": "Example agent",
+            "kind": "agent"
+          },
+          "action": "created",
+          "result": "sha256:dccbc31ab3e6ce8948c620c93b9efbfa0912277f06eb7eb1fb84c3bd2e649f17",
+          "note": "Melody only"
+        }
+      ]
+    }
+  }
+}

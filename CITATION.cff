@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use Open Music Core, please cite the exact version or commit."
+title: "Open Music Core"
+type: software
+authors:
+  - family-names: "Nazari-moghaddam"
+    given-names: "Arvin"
+version: "0.5"
+license:
+  - Apache-2.0
+  - CC-BY-4.0
+repository-code: "https://github.com/a2v1N/Open-music-core"
+abstract: "An open draft standard for exchanging music between AI systems as exact, checkable documents, with a small deterministic core and extensions for interpretation."

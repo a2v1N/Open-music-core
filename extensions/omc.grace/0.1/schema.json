@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/a2v1N/Open-music-core/main/extensions/omc.grace/0.1/schema.json",
+  "title": "omc.grace/0.1",
+  "description": "Grace notes, which have no measured duration and so cannot be core events.",
+  "type": "object",
+  "required": [
+    "groups"
+  ],
+  "properties": {
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "before": {
+            "type": "string",
+            "minLength": 1
+          },
+          "voice": {
+            "type": "string",
+            "minLength": 1
+          },
+          "at": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "notes": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "pitches": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/$defs/pitch"
+                  }
+                },
+                "slash": {
+                  "type": "boolean"
+                },
+                "type": {
+                  "enum": [
+                    "maxima",
+                    "long",
+                    "breve",
+                    "whole",
+                    "half",
+                    "quarter",
+                    "eighth",
+                    "16th",
+                    "32nd",
+                    "64th",
+                    "128th",
+                    "256th",
+                    "512th",
+                    "1024th"
+                  ]
+                }
+              },
+              "required": [
+                "pitches"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "notes"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "pitch": {
+      "type": "object",
+      "required": [
+        "step",
+        "octave"
+      ],
+      "properties": {
+        "step": {
+          "enum": [
+            "C",
+            "D",
+            "E",
+            "F",
+            "G",
+            "A",
+            "B"
+          ]
+        },
+        "octave": {
+          "type": "integer",
+          "minimum": -1,
+          "maximum": 9
+        },
+        "alter": {
+          "$ref": "#/$defs/rational"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Absolute sounding pitch in scientific pitch notation; alter is rational semitones from the natural letter and defaults to [0,1]. MIDI and frequency are derived, never canonical."
+    },
+    "rational": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "integer",
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991
+        },
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2
+    }
+  }
+}

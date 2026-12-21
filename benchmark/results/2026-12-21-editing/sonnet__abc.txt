@@ -1,0 +1,47 @@
+=== task 1 ===
+X:1
+T:piece-1
+M:6/8
+L:1/16
+Q:1/4=90
+K:G
+V:v1
+z4 f2 c2 z2 z2 | G6 B2 _c3 A | _E8 z3 G | z2 A8 _A d | f2 g2 z a6 a | z4 a2 f3 a2 f | f e4 f3 z2 f2 | c4 A d3 f3 a |]
+V:v2
+E,4 ^A,2 D,2 ^C,2 E,2 | ^D,3 A,4 A,4 E | B,4 _A, E,3 D,4 | G,6 D,3 G,3 | D,4 F,3 F,3 A,2 | E2 ^G2 F2 ^G2 E4 | A,8 ^C4 | E2 F3 z2 E2 C A,2 |]
+
+=== task 2 ===
+X:1
+T:piece-2
+M:4/4
+L:1/16
+Q:1/4=90
+K:F
+V:v1
+f4 c8 c g z2 | a d4 z2 f4 g3 a2 | f8 a6 a2 | a ^g2 c6 z3 =G2 =G2 | c2 g8 a2 a2 a2 | a a6 e4 f2 z2 g | z3 e4 z3 a6 | a6 a6 e4 |]
+V:v2
+C6 _C3 E6 B, | E,4 z3 =B,,3 _B,,4 _B,,2 | C, E,3 B,,2 C,2 C,3 B,,3 F,2 | ^B,,2 =B,,3 =B,,6 z =B,,4 | F,8 ^G,2 z6 | G,2 B, E,2 G,2 ^G,2 D,6 z | E,6 A,3 A,2 z E,2 E,2 | D,3 E,8 C,2 G,2 C |]
+
+=== task 3 ===
+X:1
+T:piece-3
+M:4/4
+L:1/16
+Q:1/4=90
+K:Eb
+V:v1
+a2 a a4 g4 z4 a | a3 ^e z4 d z4 z =a2 | a2 a8 z4 g g | f4 c2 e8 a2 | d2 z4 z c2 _f2 =f3 a a | g2 f3 f3 g8 | a8 a4 z2 z ^a | a2 a2 a2 ^e3 ^d4 c A G |]
+V:v2
+E,4 ^D,4 B,,4 =D, E,2 A, | F2 =B,8 E,4 D, F, | ^B,,8 _B,,4 z3 _B,, | F2 F3 F6 F2 z3 | z _D,4 B,,4 C,2 _C,2 B,, F,2 | E,2 G,2 A, ^D,6 B,,2 =B,,3 | ^B,,4 E,3 D, z _B,,4 D,2 C, | z4 C,6 B,,2 F,4 |]
+
+=== task 4 ===
+X:1
+T:piece-4
+M:6/8
+L:1/16
+Q:1/4=90
+K:A
+V:v1
+^d2 e2 _d6 =G2 | B8 A A2 F | E3 E6 z2 z | E4 B4 A4 | B3 d2 f4 _a2 ^a | f2 z6 _a3 =f | a2 g6 g4 | f2 a8 a2 |]
+V:v2
+B,,2 D,4 G,4 A, D | F2 F3 D2 E3 z z | _F6 ^F6 | z2 C6 E2 F F | F3 D8 A, | z4 _D3 =D3 F C | F,8 A,4 | z6 z A,4 z |]

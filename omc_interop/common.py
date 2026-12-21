@@ -2,7 +2,9 @@
 from dataclasses import dataclass, field
 from fractions import Fraction
 from math import lcm
-from omc_validate import validate_document
+from omc_validate import CURRENT, validate_document
+
+MARKERS = ("meter", "tempo", "key_signature")
 
 
 class ConversionError(ValueError):
@@ -22,7 +24,7 @@ class Report:
         counts = {}
         for item in self.notices:
             counts[item["category"]] = counts.get(item["category"], 0) + 1
-        return dict(profile="omc-0.4-interchange/0.3", source=self.source, target=self.target,
+        return dict(profile="omc-interchange/0.4", source=self.source, target=self.target,
                     counts=counts, notices=self.notices)
 
 
@@ -60,15 +62,17 @@ def times(doc):
     for event in doc["events"]:
         yield frac(event["at"])
         yield frac(event["duration"])
-    for markers in doc["timeline"].values():
-        for marker in markers:
+    for name in MARKERS:
+        for marker in doc["timeline"].get(name, []):
             yield frac(marker["at"])
+    if "end" in doc["timeline"]:
+        yield frac(doc["timeline"]["end"])
 
 
 def require_valid(doc):
     errors = validate_document(doc)
     if errors:
-        raise ConversionError("OMC 0.4 validation failed: " + "; ".join(errors[:5]))
+        raise ConversionError("OMC validation failed: " + "; ".join(errors[:5]))
 
 
 def voice_groups(doc):
@@ -101,7 +105,8 @@ def merge_marker(markers, at, fields, label):
     markers[at] = fields
 
 
-def make_document(identifier, meter, tempo, key, voices, events, report, extensions=None):
+def make_document(identifier, meter, tempo, key, voices, events, report, extensions=None, end=None, metadata=None):
+    """key maps a time to fields, or to a list of fields scoped by voices."""
     if Fraction(0) not in meter:
         meter[Fraction(0)] = dict(numerator=4, denominator=4)
         report.add("default-meter", "No initial meter; assumed 4/4.", "/timeline/meter", "inference")
@@ -112,10 +117,15 @@ def make_document(identifier, meter, tempo, key, voices, events, report, extensi
         return [dict(at=pair(at), **fields) for at, fields in sorted(markers.items())]
     timeline = dict(meter=ordered(meter), tempo=ordered(tempo))
     if key:
-        timeline["key_signature"] = ordered(key)
+        timeline["key_signature"] = [dict(at=pair(at), **fields) for at, scoped in sorted(key.items())
+                                     for fields in (scoped if isinstance(scoped, list) else [scoped])]
+    if end is not None and end > max((frac(e["at"]) + frac(e["duration"]) for e in events), default=Fraction(0)):
+        timeline["end"] = pair(end)
     events.sort(key=lambda event: (frac(event["at"]), event.get("voice", ""), event["id"]))
-    doc = dict(spec="open-music-core/0.4", id=identifier or "imported-score",
-               timeline=timeline, voices=voices, events=events)
+    doc = dict(spec=CURRENT, id=identifier or "imported-score")
+    if metadata:
+        doc["metadata"] = metadata
+    doc.update(timeline=timeline, voices=voices, events=events)
     if extensions:
         doc["extensions"] = extensions
     require_valid(doc)

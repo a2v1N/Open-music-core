@@ -1,5 +1,7 @@
 """Executable interoperability and failure-policy tests for both profiles."""
 import copy
+import io
+import zipfile
 from decimal import Decimal
 from fractions import Fraction
 import json
@@ -11,7 +13,7 @@ import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 
-from omc_validate import ROOT, load_document, validate_document
+from omc_validate import ROOT, extension_errors, load_document, validate_document
 from omc_interop import ConversionError
 from omc_interop.common import frac, kind
 from omc_interop.midi import export_midi, import_midi, pitch_number, MIDI_EXTENSION
@@ -138,12 +140,27 @@ class MIDIInterchange(unittest.TestCase):
             export_midi(score([note("a",duration=(2,1)),note("b",at=(1,1))]))
 
     def test_pitch_bend_rejected(self):
-        data=midi_file(bytes.fromhex("00e00040 00ff2f00"))
+        data=midi_file(bytes.fromhex("00e00050 00ff2f00"))
         with self.assertRaisesRegex(ConversionError,"Pitch bend"):import_midi(data)
+        # 0x2000 is the centre: no bend at all.
+        import_midi(midi_file(bytes.fromhex("00e00040 00ff2f00")))
 
-    def test_sustain_rejected(self):
-        data=midi_file(bytes.fromhex("00b0407f 00ff2f00"))
-        with self.assertRaisesRegex(ConversionError,"controller 64"):import_midi(data)
+    def test_pedal_is_reported_and_key_presses_stay_exact(self):
+        d,r=import_midi(midi_file(bytes.fromhex("00b0407f 00903c40 8360803c40 00b04000 00ff2f00")))
+        self.assertEqual(d["events"][0]["duration"],[1,1])
+        self.assertIn("pedal",[n["code"] for n in r.notices])
+
+    def test_all_notes_off(self):
+        import_midi(midi_file(bytes.fromhex("00b07b00 00b07900 00ff2f00")))
+        with self.assertRaisesRegex(ConversionError,"cuts sounding notes"):
+            import_midi(midi_file(bytes.fromhex("00903c40 60b07b00 60803c40 00ff2f00")))
+
+    def test_repeated_marker_and_trailing_silence(self):
+        d,r=import_midi(midi_file(bytes.fromhex("00ff510307a120 00ff51030f4240 00903c40 8360803c40 8360ff2f00")))
+        self.assertEqual([m["bpm"] for m in d["timeline"]["tempo"]],[[60,1]])
+        self.assertIn("marker-replaced",[n["code"] for n in r.notices])
+        self.assertEqual(d["timeline"]["end"],[2,1])
+        self.assertEqual(import_midi(export_midi(d)[0])[0]["timeline"]["end"],[2,1])
 
     def test_invalid_midi_rejected(self):
         cases=[b"bad",midi_file(bytes.fromhex("00903c40 00ff2f00")),midi_file(bytes.fromhex("00803c40 00ff2f00")),
@@ -256,7 +273,7 @@ class XMLInterchange(unittest.TestCase):
     def test_empty_source_score(self):
         d=score([]);xml,_=export_musicxml(d);actual,_=import_musicxml(xml)
         self.assertEqual(actual["events"],[])
-        self.assertEqual(actual["timeline"],d["timeline"])
+        self.assertEqual(actual["timeline"],dict(d["timeline"],end=[4,1]))  # one written, empty bar
 
     def test_agreed_unmarked_pickup_uses_written_length(self):
         data=b"""<score-partwise version="4.0"><part-list>
@@ -329,17 +346,22 @@ class XMLInterchange(unittest.TestCase):
             d,r=parse(*keys)
             self.assertEqual(d["timeline"]["key_signature"],[dict(at=[0,1],fifths=-1,mode="minor")])
             self.assertNotIn("key-mode-conflict",[n["code"] for n in r.notices])
-        with self.assertRaisesRegex(ConversionError,"Conflicting key"):parse((-1,"minor"),(0,"minor"))
+        # Truly different signatures belong to the voices of their own parts.
+        d,_=parse((-1,"minor"),(0,None))
+        self.assertEqual(d["timeline"]["key_signature"],[dict(at=[0,1],fifths=-1,mode="minor",voices=["p1:v1"]),
+                                                         dict(at=[0,1],fifths=0,voices=["p2:v1"])])
+        again,_=import_musicxml(export_musicxml(d)[0])
+        self.assertEqual(again["timeline"]["key_signature"],d["timeline"]["key_signature"])
 
     def test_invalid_or_unsupported_xml_rejected(self):
         cases=[b"<bad",b"<score-timewise/>",b'<!DOCTYPE score-partwise [<!ENTITY x "value">]><score-partwise/>',
-               xml_score('<attributes><transpose><chromatic>2</chromatic></transpose></attributes>'),
+               xml_score('<attributes><transpose><chromatic>0.5</chromatic></transpose></attributes>'),
+               b"PK not really a zip",
                xml_score('<note><grace/><unpitched/></note>'),
                xml_score('<backup><duration>1</duration></backup>'),
                xml_score('<barline><repeat direction="backward"/></barline>'),
                xml_score('<direction><direction-type><words>D.C. al Fine</words></direction-type></direction>'+note_xml('<rest/>')),
                xml_score('<direction><direction-type><words>Menuetto da capo</words></direction-type></direction>'+note_xml('<rest/>')),
-               xml_score(note_xml('<pitch><step>C</step><octave>4</octave></pitch>',extra='<tie type="stop"/>')),
                xml_score('<attributes><divisions>0</divisions></attributes>')]
         for data in cases:
             with self.subTest(data=data):
@@ -465,6 +487,79 @@ class RepeatsAndGraceNotes(unittest.TestCase):
         self.assertTrue(any("cue note" in n["detail"] for n in r.notices))
 
 
+class RealScoreFeatures(unittest.TestCase):
+    """Things found in ordinary scores: transposition, pickups, marks, .mxl files."""
+    HEAD='<attributes><divisions>1</divisions>'
+
+    @staticmethod
+    def n(step,duration=1,octave=4,extra="",alter=""):
+        return (f'<note><pitch><step>{step}</step>'+(f'<alter>{alter}</alter>' if alter else '')+
+                f'<octave>{octave}</octave></pitch><duration>{duration}</duration>{extra}</note>')
+
+    def one(self,*measures,front=""):
+        body="".join(f'<measure number="{i}">{m}</measure>' for i,m in enumerate(measures,1))
+        return ('<score-partwise version="4.0">'+front+'<part-list><score-part id="P1"><part-name>X</part-name></score-part></part-list>'
+                '<part id="P1">'+body+'</part></score-partwise>').encode()
+
+    def test_transposing_parts_become_concert_pitch(self):
+        def sounding(transpose,written,fifths=0):
+            d,r=import_musicxml(self.one(self.HEAD+f'<key><fifths>{fifths}</fifths></key><transpose>{transpose}</transpose></attributes>'+written))
+            self.assertIn("transposed",[n["code"] for n in r.notices])
+            p=d["events"][0]["pitch"]
+            return p["step"],p.get("alter",[0,1])[0],p["octave"],d["timeline"]["key_signature"][0]["fifths"]
+        # Clarinet in B flat: written C sounds B flat, written D major is concert C.
+        self.assertEqual(sounding("<diatonic>-1</diatonic><chromatic>-2</chromatic>",self.n("C"),2),("B",-1,3,0))
+        # Horn in F and clarinet in A, the latter without a diatonic hint.
+        self.assertEqual(sounding("<diatonic>-4</diatonic><chromatic>-7</chromatic>",self.n("F",alter="1"),1),("B",0,3,0))
+        self.assertEqual(sounding("<chromatic>-3</chromatic>",self.n("C"),0),("A",0,3,3))
+        # Double bass sounds an octave lower; key unchanged.
+        self.assertEqual(sounding("<chromatic>0</chromatic><octave-change>-1</octave-change>",self.n("E"),-2),("E",0,3,-2))
+
+    def test_pickup_keeps_later_bars_in_place(self):
+        d,_=import_musicxml(self.one(self.HEAD+'</attributes>'+self.n("G"),self.n("C",4),self.n("D",4)))
+        self.assertEqual([m["at"] for m in d["timeline"]["meter"]],[[0,1],[1,1]])
+        xml,_=export_musicxml(d);root=ET.fromstring(xml)
+        self.assertEqual([m.get("implicit") for m in root.iter("measure")],["yes",None,None])
+        self.assertEqual(import_musicxml(xml)[0]["timeline"],d["timeline"])
+
+    def test_unmatched_ties_keep_the_notes(self):
+        d,r=import_musicxml(self.one(self.HEAD+'</attributes>'+self.n("C",2,extra='<tie type="stop"/>')+self.n("D",2,extra='<tie type="start"/>')))
+        self.assertEqual([e["duration"] for e in d["events"]],[[2,1],[2,1]])
+        self.assertIn("tie-unresolved",[n["code"] for n in r.notices])
+
+    def test_marks_metadata_and_compressed_file_round_trip(self):
+        front=('<work><work-title>آواز</work-title></work><identification><creator type="composer">A. B.</creator><rights>CC0</rights></identification>')
+        mark=lambda inner:f'<notations>{inner}</notations>'
+        data=self.one(self.HEAD+'</attributes><direction><direction-type><dynamics><mf/></dynamics></direction-type><offset>1</offset></direction>'
+            +self.n("C",extra=mark('<slur type="start" number="1"/><articulations><staccato/><accent/></articulations>')+'<lyric number="1"><syllabic>begin</syllabic><text>آ</text></lyric>')
+            +self.n("D",extra=mark('<slur type="stop" number="1"/><slur type="start" number="2"/>'))
+            +self.n("E",2,extra=mark('<slur type="stop" number="2"/><fermata/>')),front=front)
+        buffer=io.BytesIO()
+        with zipfile.ZipFile(buffer,"w") as z:
+            z.writestr("META-INF/container.xml",'<container><rootfiles><rootfile full-path="score.xml"/></rootfiles></container>')
+            z.writestr("score.xml",data)
+        d,_=import_musicxml(buffer.getvalue())
+        self.assertEqual(extension_errors(d),[])
+        self.assertEqual(d["metadata"],dict(title="آواز",creators=[dict(name="A. B.",role="composer")],rights="CC0"))
+        marks=d["extensions"]["omc.notation/0.1"]
+        self.assertEqual(marks,{"events":{"e1":{"articulations":["staccato","accent"],"lyrics":[dict(verse="1",text="آ",syllabic="begin")]},"e3":{"fermata":True}},
+                                "slurs":[{"from":"e1","to":"e2"},{"from":"e2","to":"e3"}],"dynamics":[dict(at=[1,1],mark="mf")]})
+        again,_=import_musicxml(export_musicxml(d)[0])
+        self.assertEqual((again["metadata"],again["extensions"],signature(again)),(d["metadata"],d["extensions"],signature(d)))
+
+    def test_piano_voices_share_one_part(self):
+        d,_=import_musicxml(self.one(self.HEAD+'</attributes>'+self.n("C",4,extra="<voice>1</voice>")+'<backup><duration>4</duration></backup>'+self.n("E",4,3,"<voice>5</voice>")))
+        self.assertEqual([v["part"] for v in d["voices"]],["p1","p1"])
+        root=ET.fromstring(export_musicxml(d)[0])
+        self.assertEqual(len(root.findall("part")),1)
+        self.assertEqual(sorted(n.findtext("voice") for n in root.iter("note")),["1","2"])
+
+    def test_bad_extension_stops_export(self):
+        d,_=import_musicxml(self.one(self.HEAD+'</attributes>'+self.n("C",4)))
+        d["extensions"]={"omc.notation/0.1":{"slurs":[{"from":"e1","to":"nope"}]}}
+        with self.assertRaisesRegex(ConversionError,"Extension validation"):export_musicxml(d)
+
+
 class ExactNumberInterchange(unittest.TestCase):
     def test_integral_decimal_input(self):
         d=score([note(octave=Decimal("4.0"))])
@@ -502,7 +597,7 @@ class CLIInterchange(unittest.TestCase):
                 r=self.run_cli(name+"-export",source,file)
                 self.assertEqual(r.returncode,0,r.stderr)
                 report=json.loads((t/(file.name+".loss.json")).read_text())
-                self.assertEqual(report["profile"],"omc-0.4-interchange/0.3")
+                self.assertEqual(report["profile"],"omc-interchange/0.4")
                 self.assertTrue(report["notices"])
                 r=self.run_cli(name+"-import",file,output)
                 self.assertEqual(r.returncode,0,r.stderr)

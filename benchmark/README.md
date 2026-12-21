@@ -1,13 +1,13 @@
 # Can agents actually read OMC better?
 
-Open Music Core claims to help AI agents understand music without hearing it.
-This benchmark tests that claim against ABC notation and MusicXML. **So far the
-results do not show an advantage over MusicXML.**
+These benchmarks ask whether language models handle OMC better than ABC notation and
+MusicXML. **They do not show an advantage over MusicXML.** The project no longer
+claims one. The documents tested were OMC 0.4.
 
 | Test | Script | Status |
 | --- | --- | --- |
 | Reading facts from a score | `bench.py` | one run, below |
-| Writing and editing whole scores | `edit.py` | ready, no results yet |
+| Writing and editing whole scores | `edit.py` | one run, below |
 
 ## Results: reading, 21 December 2026
 
@@ -30,6 +30,25 @@ Limits: one run of five short pieces, one model family, chosen by family name
 without recording exact versions. The models read the prompt from a file and were
 told, not forced, to use no other tool. Answers and seed are in
 [`results/2026-12-21-reading`](results/2026-12-21-reading).
+
+## Results: writing and editing, 21 December 2026
+
+Four tasks on eight-bar pieces, the same three models, one attempt each:
+
+| Model | OMC | ABC | MusicXML |
+| --- | --- | --- | --- |
+| Claude Opus | 4/4 | 4/4 | 4/4 |
+| Claude Sonnet | 4/4 | 4/4 | 4/4 |
+| Claude Haiku | 4/4 | 3/4 | 4/4 |
+| Characters written per answer | about 31,800 | about 1,400 | about 57,900 |
+
+The one error was silent: a note a semitone too low, after an earlier accidental in the
+same bar was forgotten. OMC and MusicXML state every alteration, so they avoid this kind
+of slip. Twelve tasks per format can only reveal large differences. Models saved their
+answers to a file. Answers and seed: [`results/2026-12-21-editing`](results/2026-12-21-editing).
+
+**Together:** current models handle all three formats well on short pieces. Between OMC
+and MusicXML, only length differed here, by about 45%. Long scores were not tested.
 
 ## Reading test: method
 

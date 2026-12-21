@@ -1,7 +1,8 @@
-"""Strict producer validation for draft Open Music Core 0.4.
+"""Strict producer validation for Open Music Core 0.5 and 0.4.
 
-Run: python omc_validate.py examples/example-phrase-0.4.omc.json
+Run: python omc_validate.py examples/example-phrase-0.5.omc.json
 The JSON Schema checks shape; the semantic pass checks relationships and exact time.
+Registered extensions are checked too, and reported apart from the core.
 """
 from __future__ import annotations
 
@@ -10,12 +11,17 @@ import json
 import sys
 from decimal import Decimal
 from fractions import Fraction
+from functools import lru_cache
 from math import gcd
 from pathlib import Path
 
 from jsonschema import Draft202012Validator, validators
 
 ROOT = Path(__file__).resolve().parent
+CURRENT = "open-music-core/0.5"
+VERSIONS = {"open-music-core/0.4": "0.4", CURRENT: "0.5"}
+REGISTERED = ("omc.analysis/0.1", "omc.analysis/0.2", "omc.grace/0.1", "omc.midi/0.1", "omc.notation/0.1", "omc.provenance/0.1")
+MAX_ALTER = 3  # semitones; beyond a triple accidental the letter name means nothing
 
 
 def _unique_members(pairs):
@@ -63,6 +69,7 @@ def _rational(value):
 def semantic_errors(document):
     """Validate semantic rules on a document that has already passed the schema."""
     errors = []
+    latest = document["spec"] == CURRENT
 
     def report(path, message):
         errors.append(f"{path}: {message}")
@@ -92,31 +99,130 @@ def semantic_errors(document):
         check_fraction(event["at"], f"{path}/at")
         check_fraction(event["duration"], f"{path}/duration")
         if "alter" in event.get("pitch", {}):
-            check_fraction(event["pitch"]["alter"], f"{path}/pitch/alter")
+            alter = check_fraction(event["pitch"]["alter"], f"{path}/pitch/alter")
+            if latest and abs(alter) > MAX_ALTER:
+                report(f"{path}/pitch/alter", f"alteration must be within {MAX_ALTER} semitones of the letter")
 
     for name in ("meter", "tempo", "key_signature"):
         markers = document["timeline"].get(name, [])
         previous = None
+        covered = set()
         for i, marker in enumerate(markers):
             path = f"/timeline/{name}/{i}"
             at = check_fraction(marker["at"], f"{path}/at")
             if i == 0 and name in ("meter", "tempo") and at != 0:
                 report(f"{path}/at", f"initial {name} must be at [0,1]")
-            if previous is not None and at <= previous:
+            if latest and name == "key_signature":
+                # Several signatures may share a time if they concern different voices.
+                scope = set(marker.get("voices", [None]))
+                for voice in sorted(scope - voice_ids - {None}):
+                    report(f"{path}/voices", f"undeclared voice {voice!r}")
+                if previous is not None and at < previous:
+                    report(f"{path}/at", "key_signature times must not decrease")
+                if at == previous and (None in scope | covered or scope & covered):
+                    report(f"{path}/voices", "two key signatures apply to one voice at the same time")
+                covered = scope | covered if at == previous else scope
+            elif previous is not None and at <= previous:
                 report(f"{path}/at", f"{name} times must be strictly increasing (no duplicates)")
             previous = at
             if name == "tempo":
                 check_fraction(marker["bpm"], f"{path}/bpm")
                 check_fraction(marker["beat"], f"{path}/beat")
+    if "end" in document["timeline"]:
+        end = check_fraction(document["timeline"]["end"], "/timeline/end")
+        last = max((_rational(e["at"]) + _rational(e["duration"]) for e in document["events"]), default=Fraction(0))
+        starts = [_rational(m["at"]) for n in ("meter", "tempo", "key_signature") for m in document["timeline"].get(n, [])]
+        if end < last:
+            report("/timeline/end", "piece ends before its last event does")
+        if end < max(starts):
+            report("/timeline/end", "piece ends before its last timeline marker")
+    return errors
+
+
+@lru_cache(maxsize=None)
+def _validator(path):
+    schema = load_document(ROOT / path)
+    ExactValidator.check_schema(schema)
+    return ExactValidator(schema)
+
+
+def extension_errors(document):
+    """Check registered extensions of a valid document. Unknown ones stay opaque.
+
+    These errors never make the core invalid: a reader may drop the extension.
+    """
+    errors = []
+    events = {e["id"]: e for e in document["events"]}
+    sounding = {i for i, e in events.items() if e.get("kind") != "rest"}
+    voices = {v["id"] for v in document.get("voices", [])}
+    for name in REGISTERED:
+        body = document.get("extensions", {}).get(name)
+        if body is None:
+            continue
+        base = "/extensions/" + name.replace("/", "~1")
+        found = [f"{base}{_pointer(e.absolute_path)}: {e.message}" for e in _validator(f"extensions/{name}/schema.json").iter_errors(body)]
+        if found:
+            errors += found
+            continue
+
+        def refer(identifier, known, path, what):
+            if identifier not in known:
+                errors.append(f"{base}{path}: no such {what} {identifier!r}")
+
+        def reduced(value, path):
+            if gcd(*map(int, value)) != 1:
+                errors.append(f"{base}{path}: fraction must be reduced (including zero as [0,1])")
+
+        for identifier in body.get("events", {}):
+            refer(identifier, events if name == "omc.analysis/0.1" else sounding, "/events", "event" if name == "omc.analysis/0.1" else "sounding event")
+        for i, reading in enumerate(body.get("readings", [])):
+            for identifier in reading.get("events", {}):
+                refer(identifier, events, f"/readings/{i}/events", "event")
+        if name == "omc.provenance/0.1" and document["spec"] == CURRENT:
+            from omc_canonical import content_hash
+            if body["steps"][-1]["result"] != content_hash(document):
+                errors.append(f"{base}/steps/{len(body['steps']) - 1}/result: does not match the document; the core changed after this step was recorded")
+        if name == "omc.grace/0.1":
+            used = set()
+            for i, group in enumerate(body["groups"]):
+                path = f"/groups/{i}"
+                if "before" in group:
+                    refer(group["before"], sounding, path + "/before", "sounding event")
+                    if group["before"] in used:
+                        errors.append(f"{base}{path}/before: event already has a grace group")
+                    used.add(group["before"])
+                if "voice" in group:
+                    refer(group["voice"], voices, path + "/voice", "voice")
+                if "at" in group:
+                    reduced(group["at"], path + "/at")
+                for j, item in enumerate(group["notes"]):
+                    for k, pitch in enumerate(item["pitches"]):
+                        if "alter" in pitch:
+                            reduced(pitch["alter"], f"{path}/notes/{j}/pitches/{k}/alter")
+                            if abs(_rational(pitch["alter"])) > MAX_ALTER:
+                                errors.append(f"{base}{path}/notes/{j}/pitches/{k}/alter: alteration must be within {MAX_ALTER} semitones of the letter")
+        if name == "omc.notation/0.1":
+            for i, slur in enumerate(body.get("slurs", [])):
+                for side in ("from", "to"):
+                    refer(slur[side], sounding, f"/slurs/{i}/{side}", "sounding event")
+                if {slur["from"], slur["to"]} <= sounding and _rational(events[slur["from"]]["at"]) >= _rational(events[slur["to"]]["at"]):
+                    errors.append(f"{base}/slurs/{i}: a slur must end on a later event")
+            for i, mark in enumerate(body.get("dynamics", [])):
+                reduced(mark["at"], f"/dynamics/{i}/at")
+                for voice in mark.get("voices", []):
+                    refer(voice, voices, f"/dynamics/{i}/voices", "voice")
     return errors
 
 
 def validate_document(document, schema=None):
     """Return conformance errors; an empty list means the document is valid."""
     if schema is None:
-        schema = load_document(ROOT / "schema" / "0.4" / "schema.json")
-    ExactValidator.check_schema(schema)
-    validator = ExactValidator(schema)
+        spec = document.get("spec") if isinstance(document, dict) else None
+        version = VERSIONS.get(spec if isinstance(spec, str) else None, "0.5")
+        validator = _validator(f"schema/{version}/schema.json")
+    else:
+        ExactValidator.check_schema(schema)
+        validator = ExactValidator(schema)
     errors = [
         f"{_pointer(error.absolute_path)}: {error.message}"
         for error in validator.iter_errors(document)
@@ -128,12 +234,13 @@ def validate_document(document, schema=None):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("files", nargs="+", type=Path, help="OMC 0.4 JSON file(s)")
+    parser.add_argument("files", nargs="+", type=Path, help="OMC 0.5 or 0.4 JSON file(s)")
     args = parser.parse_args(argv)
     failed = False
     for path in args.files:
         try:
-            errors = validate_document(load_document(path))
+            document = load_document(path)
+            errors = validate_document(document)
         except (OSError, ValueError, ArithmeticError, RecursionError) as error:
             errors = [str(error)]
         if errors:
@@ -142,7 +249,11 @@ def main(argv=None):
             for error in errors:
                 print(f"  {error}", file=sys.stderr)
         else:
-            print(f"{path}: VALID (OMC 0.4)")
+            problems = extension_errors(document)
+            print(f"{path}: VALID (OMC {VERSIONS[document['spec']]})" + (", but with extension errors" if problems else ""))
+            for problem in problems:
+                failed = True
+                print(f"  {problem}", file=sys.stderr)
     return int(failed)
 
 

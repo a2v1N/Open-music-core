@@ -1,30 +1,29 @@
 # Open Music Core
 
-> An open draft standard for music that AI agents can understand without hearing it. Small deterministic core, interpretation in extensions, rendering derived.
+> A common written language for music between AI systems: exact JSON documents that one system writes and another reads, checks, changes and returns, without audio. Current draft: 0.5.
 
-## Current draft 0.4
-- Schema: schema/0.4/schema.json
-- Example: examples/example-phrase-0.4.omc.json
-- Semantic rules: schema/0.4/README.md
-- Reference validator: python omc_validate.py examples/example-phrase-0.4.omc.json
-- Tests: python -m unittest discover -s tests -p 'test_*.py' -v
-- Reference interchange: docs/interchange.md
-- Converter: python omc_convert.py --help
-- Benchmark against ABC and MusicXML: benchmark/README.md
-- Feedback: https://github.com/a2v1N/Open-music-core/issues/1
-- Contribution rules: CONTRIBUTING.md
+## Start here
+- [Guide for AI agents](docs/for-agents.md): one page on reading, writing and editing
+- [Specification](SPEC.md): normative rules, canonical form, exchange rules
+- [Schema](schema/0.5/schema.json)
+- [Example](examples/example-phrase-0.5.omc.json)
 
-## Historical draft 0.3
-- Schema: schema/0.3/schema.json
-- Example: examples/example-phrase-0.3.omc.json
+## Tools
+- Validate: python omc_validate.py FILE
+- Convert MusicXML and MIDI: python omc_convert.py --help
+- Compare and record changes: python omc_exchange.py --help
+- Content hash: python omc_canonical.py FILE --hash
+- Migrate 0.3 and 0.4: python omc_migrate.py OLD NEW
 
-## Historical draft 0.2
-- Schema: schema/0.2/schema.json
-- Example: examples/example-phrase.omc.json
-
-## Core principle
-The core keeps meaning fixed; creativity lives in interpretation, performance and extensions.
+## More
+- [Registered extensions](extensions/README.md)
+- [Conformance files](conformance/README.md)
+- [Converter limits](docs/interchange.md)
+- [Benchmarks against ABC and MusicXML](benchmark/README.md)
+- [Contributing](CONTRIBUTING.md)
+- [Feedback](https://github.com/a2v1N/Open-music-core/issues/1)
+- Earlier drafts, unchanged: schema/0.2, schema/0.3, schema/0.4
 
 ## Licensing
 
-Free to use, including commercially. Specification, schemas, examples and documentation: CC BY 4.0 (LICENSE-SPEC). Software and everything else: Apache License 2.0 (LICENSE). Name: TRADEMARK.md. Music and OMC documents you create are yours.
+Free to use, including commercially. Specification, schemas, conformance files, examples and documentation: CC BY 4.0 (LICENSE-SPEC). Software and everything else: Apache License 2.0 (LICENSE). Name: TRADEMARK.md. Music and OMC documents you create are yours.

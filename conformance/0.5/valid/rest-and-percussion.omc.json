@@ -1,0 +1,47 @@
+{
+  "spec": "open-music-core/0.5",
+  "id": "rest-and-percussion",
+  "timeline": {
+    "meter": [
+      {
+        "at": [0, 1],
+        "numerator": 4,
+        "denominator": 4
+      }
+    ],
+    "tempo": [
+      {
+        "at": [0, 1],
+        "bpm": [90, 1],
+        "beat": [1, 1]
+      }
+    ]
+  },
+  "voices": [
+    {
+      "id": "a"
+    },
+    {
+      "id": "b"
+    }
+  ],
+  "events": [
+    {
+      "id": "r",
+      "voice": "a",
+      "kind": "rest",
+      "at": [0, 1],
+      "duration": [1, 1]
+    },
+    {
+      "id": "u",
+      "voice": "b",
+      "kind": "unpitched",
+      "at": [1, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "daf"
+      }
+    }
+  ]
+}

@@ -135,7 +135,10 @@ def check_music21_timeline(s,doc,assume_defaults=False):
         actual_meter.insert(0,(Fraction(0),4,4))
     expected_meter=[(frac(m["at"]),int(m["numerator"]),int(m["denominator"]))
                     for m in doc["timeline"]["meter"]]
-    require_equal(actual_meter,expected_meter,"Music21 meter")
+    # OMC restates a meter to start a new bar after a pickup or split bar. The
+    # meter itself is unchanged there, so compare the points where it changes.
+    changes=lambda marks:[m for i,m in enumerate(marks) if not i or m[1:]!=marks[i-1][1:]]
+    require_equal(changes(actual_meter),changes(expected_meter),"Music21 meter")
     actual_key=[(ql(k.offset),int(k.sharps),getattr(k,"mode",None))
                 for k in first.getElementsByClass(key.KeySignature)]
     expected_key=[(frac(k["at"]),int(k["fifths"]),k.get("mode")) for k in doc["timeline"].get("key_signature",[])]
@@ -369,19 +372,19 @@ def main():
             require_equal(project_midi_omc(doc),read_mido(x),"Mido-authored import")
             require_equal(read_mido(export_midi(doc)[0]),read_mido(x),"Mido-authored re-export")
         run("mido-authored",label,check_midi_source)
-    # Unsupported pitch-bend and sustain semantics must fail, not appear to
-    # round-trip without warning. Construct the messages with independent Mido.
+    # A pitch bend must fail; a pedal must be reported as lost. Neither may pass
+    # without warning. Construct the messages with independent Mido.
     for msg in (mido.Message("pitchwheel",pitch=100),mido.Message("control_change",control=64,value=127)):
         def reject_midi(message=msg):
             mid=mido.MidiFile(type=0)
             track=mido.MidiTrack([message]);mid.tracks.append(track)
             buf=BytesIO();mid.save(file=buf)
-            try:import_midi(buf.getvalue())
+            try:_,report=import_midi(buf.getvalue())
             except ConversionError as exc:
-                expected="Pitch bend" if message.type=="pitchwheel" else "controller 64"
-                if expected not in str(exc):raise
+                if message.type!="pitchwheel" or "Pitch bend" not in str(exc):raise
                 return
-            raise AssertionError("Unsupported MIDI performance message silently accepted")
+            if message.type=="pitchwheel" or "pedal" not in [n["code"] for n in report.notices]:
+                raise AssertionError("MIDI performance message lost without warning")
         run("mido-rejection",msg.type,reject_midi)
     expected={"music21-export":108,"music21-known-limit":10,"music21-historical":2,
               "music21-authored":10,"music21-corpus":3,"mido-export":101,"mido-authored":20,"mido-rejection":2}
@@ -389,7 +392,7 @@ def main():
     for group,label,detail in failures:print(f"FAIL {group} {label}: {detail}",file=sys.stderr)
     if failures or dict(counts)!=expected:
         return 1
-    print("PASS: 256 checks (244 compatible cases and 12 explicit expected rejections); 10 external-reader limits and 2 OMC rejections.")
+    print("PASS: 256 checks (244 compatible cases, 10 known limits of the external reader, 1 OMC rejection and 1 reported loss).")
     return 0
 
 

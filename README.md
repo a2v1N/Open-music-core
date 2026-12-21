@@ -1,115 +1,92 @@
 # Open Music Core
 
-## An open standard for music that AI agents can understand — without hearing it
+## A common written language for music between AI systems
 
-**Current draft: 0.4 (conformance revision)** · Licences: [CC BY 4.0](LICENSE-SPEC) (specification), [Apache 2.0](LICENSE) (code) · [Open RFC](https://github.com/a2v1N/Open-music-core/issues/1)
+**Current draft: 0.5** · [Specification](SPEC.md) · [Guide for AI agents](docs/for-agents.md) · [Open RFC](https://github.com/a2v1N/Open-music-core/issues/1)
 
-Open Music Core represents the shared, explicit structure of music as data so agents can read, reason about and exchange musical ideas without needing audio input. Sound, performance and interpretation are related but distinct.
-
-Founder: Arvin Nazari-moghaddam. Copyright (c) 2026 Arvin Nazari-moghaddam.
-
-## Core principle
-
-**The core keeps meaning fixed; creativity lives in interpretation, performance and extensions.**
-
-- A small deterministic, platform-independent core.
-- Exact rational time in quarter notes, independent of meter or tempo.
-- A single source of truth for pitch; MIDI and frequency are derived.
-- Interpretation and rendering are non-authoritative extensions.
-
-## Three-layer architecture
-
-### Layer 1 — Exact musical facts
-
-Events, voices and a timeline. Example event in a 0.4 document:
+One AI writes a piece of music. Another reads it, analyses it, changes two notes and
+passes it on. A third sees exactly what changed. Open Music Core (OMC) is the
+document they pass around: exact, checkable, and complete without audio.
 
 ```json
 {
   "id": "e1",
   "voice": "v1",
+  "kind": "note",
   "at": [0, 1],
-  "duration": [1, 1],
-  "pitch": { "step": "E", "octave": 4 }
+  "duration": [3, 2],
+  "pitch": { "step": "E", "octave": 4, "alter": [-1, 1] }
 }
 ```
 
-This is a quarter-note E4 starting at time zero, attached to declared voice v1. A complete document includes its spec, id and timeline. Rest and unpitched events are supported; rational pitch alterations can express microtones.
+This is an E♭4 at the very start, a dotted quarter long. It needs no key signature,
+clef or earlier note to be understood.
 
-### Layer 2 — Meaning and relationships
+## How it works
 
-Chord analysis, scale degree, phrasing, style and emotion live in versioned extensions, for example `omc.analysis/0.1`. Different agents may interpret the same core differently without modifying it.
+- **The core holds facts:** pitch, position, length, voices, meter, tempo.
+  Times are exact fractions and nothing is rounded.
+- **Extensions hold readings:** harmony, emotion, dynamics, lyrics. Two agents can
+  disagree side by side without touching the music.
+- **A content hash names the music.** Systems compare one string to know whether they
+  mean the same notes.
+- **Exchange rules** say how an agent receives, edits and returns a document.
+- **A validator** refuses contradictions and says where they are.
 
-### Layer 3 — Perceptual data
+## Try it
 
-Audio-derived features, embeddings, timbre and performance characteristics can be exchanged using extensions. These are not authoritative core data.
-
-## Try the current draft
-
-- [0.4 schema](schema/0.4/schema.json) ([raw](https://raw.githubusercontent.com/a2v1N/Open-music-core/main/schema/0.4/schema.json))
-- [0.4 example](examples/example-phrase-0.4.omc.json) ([raw](https://raw.githubusercontent.com/a2v1N/Open-music-core/main/examples/example-phrase-0.4.omc.json))
-- [0.4 semantic conformance rules](schema/0.4/README.md)
-
-Python 3.10+:
+Python 3.10 or later:
 
 ```sh
 python -m pip install -r requirements.txt
-python omc_validate.py examples/example-phrase-0.4.omc.json
-python -m unittest discover -s tests -p 'test_*.py' -v
+python omc_validate.py examples/example-phrase-0.5.omc.json
+python omc_convert.py musicxml-import score.mxl score.omc.json
+python omc_convert.py midi-export score.omc.json score.mid
+python omc_exchange.py diff before.omc.json after.omc.json
+python omc_exchange.py sign after.omc.json --by "My agent" --action edited
 ```
 
-Full 0.4 producer conformance requires **both** JSON Schema validation and semantic validation. The reference validator implements both, reports document paths and exits nonzero on failure. Unknown namespaced extensions are accepted as opaque, non-authoritative data; core objects are strict. This validator checks the exact 0.4 draft, not arbitrary future versions.
+| Tool | Does |
+| --- | --- |
+| `omc_validate.py` | checks a 0.5 or 0.4 document and its registered extensions |
+| `omc_convert.py` | converts to and from MusicXML and MIDI, with a [loss report](docs/interchange.md) |
+| `omc_exchange.py` | compares two versions, and records who changed what |
+| `omc_canonical.py` | prints the canonical form or content hash |
+| `omc_migrate.py` | moves 0.3 and 0.4 documents to 0.5 |
 
-## Reference MIDI and MusicXML interchange
+Implementing OMC in another language? Start with the
+[conformance files](conformance/README.md): 39 small documents and the expected
+result for each.
 
-The experimental [interchange profile 0.3](docs/interchange.md) converts
-OMC 0.4 to and from Standard MIDI Files and uncompressed partwise MusicXML.
-Every successful conversion creates a machine-readable compatibility report.
-It preserves exact event timing within the supported grid and rejects
-unrepresentable pitches rather than rounding them.
+## What is proven, and what is not
 
-```sh
-python omc_convert.py midi-export examples/example-phrase-0.4.omc.json phrase.mid
-python omc_convert.py midi-import phrase.mid phrase-midi.omc.json
-python omc_convert.py musicxml-export examples/example-phrase-0.4.omc.json phrase.musicxml
-python omc_convert.py musicxml-import phrase.musicxml phrase-xml.omc.json
-```
+- **Real scores:** the MusicXML importer accepts 565 of the 585 scores packaged with
+  Music21. Accepting a file is not proof that every detail was read correctly.
+- **AI models:** in two small [benchmarks](benchmark/README.md), three Claude models read,
+  edited and wrote short pieces in OMC without an error. They did equally well in
+  MusicXML. **OMC has not been shown to make music easier for AI to understand.**
+  In these tests it needed about 45% less text than MusicXML and several times more than ABC.
+- **Adoption:** this is an experimental draft. No independent implementation or
+  outside user is known yet. Version 1.0 [requires both](SPEC.md#11-versions).
 
-See the profile for supported features, limitations and the proposed optional
-velocity extension. The core schema is unchanged.
+OMC does not hold repeats as written, tuning systems, page layout or sound. Use
+MusicXML for engraving and MIDI for performance.
 
-An [independent MusicXML 4.0 XSD regression gate](docs/musicxml-xsd-validation.md)
-runs in CI, including 100 reproducibly generated scores and negative controls.
-The [independent reader gate](docs/independent-reader-validation.md) also checks
-supported musical facts with Music21 and Mido, including actual Bach chorales.
-Reader-specific limitations are reported separately from converter defects.
+## Take part
 
-## Does it help agents?
+Try OMC in your own system and report where it fails:
+[RFC issue](https://github.com/a2v1N/Open-music-core/issues/1) ·
+[Contributing](CONTRIBUTING.md) · [Governance](GOVERNANCE.md) · [Changelog](CHANGELOG.md)
 
-Not shown yet. In a first small [benchmark](benchmark/README.md), three Claude
-models read OMC and MusicXML equally well (120/120 each) and ABC slightly less well
-(113/120, all errors from the smallest model). A harder test of writing and editing
-is ready to run. Results from any model are welcome, including unfavourable ones.
+Earlier drafts stay available unchanged in [`schema/`](schema).
 
-## Earlier drafts
-
-The original 0.2 [schema](schema/0.2/schema.json) and [example](examples/example-phrase.omc.json), and 0.3 [schema](schema/0.3/schema.json) and [example](examples/example-phrase-0.3.omc.json), remain available unchanged. See the [migration rules](schema/0.4/README.md#migrating-from-03) and [changelog](CHANGELOG.md). Drafts are not interchangeable: use the schema matching the document's `spec`. Compatibility and migration are goals for the path to 1.0, not guarantees across experimental 0.x versions.
-
-## Path to a global standard
-
-1. Gather feedback from composers, musicians, researchers and agent builders.
-2. Define conformance fixtures, a canonical serialization and migration rules.
-3. Build interoperable MIDI and MusicXML converters and document unavoidable loss; explore audio tooling.
-4. With adoption, approach relevant standards communities such as the MIDI Association, W3C or IETF.
-
-The repository contains scoped reference converters and reviewer experiments, not yet full production MIDI/MusicXML interoperability or an audio SDK.
-
-Feedback: [RFC issue #1](https://github.com/a2v1N/Open-music-core/issues/1) · [Contributing](CONTRIBUTING.md)
+Founded in 2026 by Arvin Nazari-moghaddam. [Attribution](AUTHORS.md) · [How to cite](CITATION.cff)
 
 ## Licensing
 
 Open Music Core is free to use, including commercially.
 
-- **Specification, schemas, examples and documentation** (`schema/`, `examples/`, `docs/`, Markdown files and `llms.txt`): [CC BY 4.0](LICENSE-SPEC). Credit Arvin Nazari-moghaddam and Open Music Core.
+- **Specification, schemas, conformance files, examples and documentation** (`SPEC.md`, `schema/`, `extensions/`, `conformance/`, `examples/`, `docs/`, Markdown files and `llms.txt`): [CC BY 4.0](LICENSE-SPEC). Credit Arvin Nazari-moghaddam and Open Music Core.
 - **Software** (Python code, tests, configuration and everything else): [Apache License 2.0](LICENSE).
 - **Name**: see the [name policy](TRADEMARK.md). You may always say truthfully that your product supports Open Music Core.
 

@@ -226,7 +226,13 @@ def main():
         pitches = lambda *steps: [dict(step=s, octave=5) for s in steps]
         doc["extensions"] = {"omc.grace/0.1": {"groups": [
             dict(before="a", notes=[dict(pitches=pitches("D"), slash=True, type="eighth")]),
-            dict(before="b", notes=[dict(pitches=pitches("E", "G"), type="16th"), dict(pitches=pitches("F"))])]}}
+            dict(before="b", notes=[dict(pitches=pitches("E", "G"), type="16th"), dict(pitches=pitches("F"))])]},
+            "omc.notation/0.1": {"slurs": [{"from": "a", "to": "b"}], "dynamics": [dict(at=[1, 2], mark="sfz")],
+                                 "events": {"a": dict(articulations=["tenuto"], fermata=True, lyrics=[dict(verse="1", text="la", syllabic="single")])}}}
+        doc["spec"] = "open-music-core/0.5"
+        doc["metadata"] = dict(title="T", creators=[dict(name="N", role="composer")], rights="R", source="S")
+        doc["timeline"]["meter"].append(dict(at=[1, 1], numerator=4, denominator=4))
+        doc["timeline"]["key_signature"] = [dict(at=[3, 2], fifths=1)]
         xml, _ = export_musicxml(doc)
         validate_xml(xml, schema, "grace-notes")
         counts["grace"] += 1

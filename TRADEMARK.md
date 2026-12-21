@@ -4,7 +4,7 @@ The licences in this repository cover the specification and the code. They do no
 
 No permission is needed to:
 
-- state truthfully that your product reads, writes or supports Open Music Core, naming the version, for example "supports Open Music Core 0.4";
+- state truthfully that your product reads, writes or supports Open Music Core, naming the version, for example "supports Open Music Core 0.5";
 - refer to the project in articles, research, teaching and reviews;
 - credit the project as the licences require.
 

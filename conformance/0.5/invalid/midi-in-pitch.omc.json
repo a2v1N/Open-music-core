@@ -1,0 +1,54 @@
+{
+  "spec": "open-music-core/0.5",
+  "id": "midi-in-pitch",
+  "timeline": {
+    "meter": [
+      {
+        "at": [0, 1],
+        "numerator": 4,
+        "denominator": 4
+      }
+    ],
+    "tempo": [
+      {
+        "at": [0, 1],
+        "bpm": [90, 1],
+        "beat": [1, 1]
+      }
+    ]
+  },
+  "voices": [
+    {
+      "id": "a"
+    },
+    {
+      "id": "b"
+    }
+  ],
+  "events": [
+    {
+      "id": "e1",
+      "voice": "a",
+      "kind": "note",
+      "at": [0, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "C",
+        "octave": 4,
+        "midi": 60
+      }
+    },
+    {
+      "id": "e2",
+      "voice": "b",
+      "kind": "note",
+      "at": [1, 1],
+      "duration": [3, 1],
+      "pitch": {
+        "step": "E",
+        "octave": 4,
+        "alter": [-1, 1]
+      }
+    }
+  ]
+}

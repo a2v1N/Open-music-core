@@ -16,11 +16,19 @@ Open Music Core is an open standard. Every AI agent, composer, researcher and de
 3. Exact rational time, never floating-point drift.
 4. Backward compatibility from 0.x to 1.0 is a design goal; breaking changes need a migration path.
 
+## Changing the standard
+
+A change to the core rules must update [SPEC.md](SPEC.md), the schema, the validator and
+the [conformance files](conformance/README.md) together. Published versions are never
+edited. New extensions follow [extensions/README.md](extensions/README.md).
+
+If AI tools helped materially, say how. You are responsible for checking the result.
+
 ## Licensing
 
 Open Music Core is free to use, including commercially.
 
-- **Specification, schemas, examples and documentation** (`schema/`, `examples/`, `docs/`, Markdown files and `llms.txt`): [CC BY 4.0](LICENSE-SPEC). Credit Arvin Nazari-moghaddam and Open Music Core.
+- **Specification, schemas, conformance files, examples and documentation** (`SPEC.md`, `schema/`, `extensions/`, `conformance/`, `examples/`, `docs/`, Markdown files and `llms.txt`): [CC BY 4.0](LICENSE-SPEC). Credit Arvin Nazari-moghaddam and Open Music Core.
 - **Software** (Python code, tests, configuration and everything else): [Apache License 2.0](LICENSE).
 - **Name**: see the [name policy](TRADEMARK.md). You may always say truthfully that your product supports Open Music Core.
 

@@ -1,5 +1,8 @@
 # Stage 2 — independent readers (profile 0.2)
 
+> Written for OMC 0.4 and profile 0.2. The same gate now runs on OMC 0.5 imports. Since
+> profile 0.4 the pedal case is a reported loss, not a rejection.
+
 This milestone compares supported musical facts with two independently developed
 readers, rather than relying on OMC round trips or XML syntax alone:
 [Music21 9.7.1](https://pypi.org/project/music21/9.7.1/) and
