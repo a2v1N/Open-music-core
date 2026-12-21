@@ -1,0 +1,123 @@
+{
+  "spec": "open-music-core/0.4",
+  "id": "example-phrase",
+  "timeline": {
+    "meter": [
+      {
+        "at": [
+          0,
+          1
+        ],
+        "numerator": 4,
+        "denominator": 4
+      }
+    ],
+    "tempo": [
+      {
+        "at": [
+          0,
+          1
+        ],
+        "bpm": [
+          90,
+          1
+        ],
+        "beat": [
+          1,
+          1
+        ]
+      }
+    ],
+    "key_signature": [
+      {
+        "at": [
+          0,
+          1
+        ],
+        "fifths": 0,
+        "mode": "minor"
+      }
+    ]
+  },
+  "voices": [
+    {
+      "id": "v1",
+      "role": "lead",
+      "instrument_hint": "violin"
+    }
+  ],
+  "events": [
+    {
+      "id": "e1",
+      "voice": "v1",
+      "at": [
+        0,
+        1
+      ],
+      "duration": [
+        1,
+        1
+      ],
+      "pitch": {
+        "step": "E",
+        "octave": 4
+      }
+    },
+    {
+      "id": "e2",
+      "voice": "v1",
+      "at": [
+        1,
+        1
+      ],
+      "duration": [
+        1,
+        1
+      ],
+      "pitch": {
+        "step": "G",
+        "octave": 4
+      }
+    },
+    {
+      "id": "e3",
+      "voice": "v1",
+      "at": [
+        2,
+        1
+      ],
+      "duration": [
+        2,
+        1
+      ],
+      "pitch": {
+        "step": "A",
+        "octave": 4
+      }
+    }
+  ],
+  "extensions": {
+    "omc.analysis/0.1": {
+      "key": {
+        "tonic": "A",
+        "mode": "natural_minor"
+      },
+      "events": {
+        "e1": {
+          "chord": "Am",
+          "scale_degree": 5
+        },
+        "e2": {
+          "chord": "Am",
+          "scale_degree": 7
+        },
+        "e3": {
+          "chord": "Am",
+          "scale_degree": 1,
+          "phrase_role": "resolution",
+          "emotion": "hopeful_tension"
+        }
+      }
+    }
+  }
+}
