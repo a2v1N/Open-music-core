@@ -36,6 +36,6 @@ the text was unclear; those remarks are recorded with the scores.
 
 ## Results
 
-- [21 December 2026](results/2026-12-21/README.md): six systems. Five wrote a correct score; five matched every frequency of the hardest piece; the text proved unclear in twelve places, which were then corrected. Not all six were independent.
+- [21 December 2026](results/2026-12-21/README.md): six systems. Five wrote a correct score; four matched every frequency of the piece with unfamiliar tunings; the text proved unclear in twelve places, which were then corrected. Not all six were independent.
 
 To score an old reply as it was scored then: `python benchmark/crossmodel/check.py results/DATE/NAME.txt --expected results/DATE/expected-given.json`. Curve and vibrato times are compared under today's text.

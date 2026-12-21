@@ -32,10 +32,10 @@ column shows which reading each took, not how it would do.
 
 ## What the systems agreed on
 
-- **Frequencies.** Five of six gave every frequency of piece 2 within one cent of the
+- **Frequencies.** Four of six gave every frequency of piece 2 within one cent of the
   reference: two scales with their own tunings, one with a stretched period, a tonic
-  given by letter, and letters with an octave of 1204 cents. The sixth, Copilot, left out
-  the stretched octave for letters. Gemini, working without tools, was up to six cents off.
+  given by letter, and letters with an octave of 1204 cents. Copilot left out the stretched
+  octave for letters. Gemini, working without tools, was up to six cents off in three sounds.
 - **Time.** All starts were right in all six. All but Gemini held the chord that ends
   with the fermata; Gemini also shortened one chord without cause.
 - **Writing.** Five wrote a valid, production-ready document that sounds as described.
@@ -58,7 +58,7 @@ A reading shared by systems against the reference is a defect of the text.
 | The shape of an unpitched event | one got it wrong | example added to SPEC 6 |
 | "The longest counts" at a fermata | one found two readings | reworded |
 | Does a scale's period follow the tuning's octave | one asked | stated: it does not |
-| Must a percussion voice have an instrument | three asked | stated: no |
+| Must a percussion voice have an instrument | several asked | stated: no |
 | Are levels rounded | three asked | stated: no |
 
 After these changes the reference program gives curve and vibrato times counted from each
