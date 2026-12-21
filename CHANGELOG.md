@@ -9,7 +9,8 @@
 - Accept parts that label the mode differently under the same key signature.
 - Together: 484 of 585 real scores import, up from 193. See `tests/corpus_import_survey.py`.
 - Add `benchmark/`, a paired test of whether language models read OMC better
-  than ABC or MusicXML. No model results are recorded yet.
+  than ABC or MusicXML. First results: OMC 120/120, MusicXML 120/120, ABC 113/120.
+- Add a harder benchmark of writing and editing whole scores (`benchmark/edit.py`).
 - No changes to any core schema or historical example.
 
 ## Unreleased — licensing

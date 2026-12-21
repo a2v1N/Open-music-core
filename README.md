@@ -85,9 +85,10 @@ Reader-specific limitations are reported separately from converter defects.
 
 ## Does it help agents?
 
-That is still a hypothesis. The [benchmark](benchmark/README.md) compares OMC with
-ABC and MusicXML on the same music and questions. Results from any model are
-welcome, including unfavourable ones.
+Not shown yet. In a first small [benchmark](benchmark/README.md), three Claude
+models read OMC and MusicXML equally well (120/120 each) and ABC slightly less well
+(113/120, all errors from the smallest model). A harder test of writing and editing
+is ready to run. Results from any model are welcome, including unfavourable ones.
 
 ## Earlier drafts
 

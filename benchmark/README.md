@@ -1,10 +1,37 @@
 # Can agents actually read OMC better?
 
 Open Music Core claims to help AI agents understand music without hearing it.
-This benchmark tests that claim against ABC notation and MusicXML. **No model
-results have been recorded yet.** Until they are, the claim is a hypothesis.
+This benchmark tests that claim against ABC notation and MusicXML. **So far the
+results do not show an advantage over MusicXML.**
 
-## Method
+| Test | Script | Status |
+| --- | --- | --- |
+| Reading facts from a score | `bench.py` | one run, below |
+| Writing and editing whole scores | `edit.py` | ready, no results yet |
+
+## Results: reading, 21 December 2026
+
+Forty questions, three Claude models, each format in a fresh context, one attempt:
+
+| Model | OMC | ABC | MusicXML |
+| --- | --- | --- | --- |
+| Claude Opus | 40/40 | 40/40 | 40/40 |
+| Claude Sonnet | 40/40 | 40/40 | 40/40 |
+| Claude Haiku | 40/40 | 33/40 | 40/40 |
+| Characters in the prompt | 31,288 | 4,863 | 54,949 |
+
+- The larger models are at the ceiling, so this test cannot separate the formats for them.
+- Five of the seven ABC errors are one repeated slip, rests counted in sixteenths
+  instead of quarters. The other two ignore a flat in the key signature. OMC and
+  MusicXML both state lengths and alterations explicitly.
+- OMC needed 43% fewer characters than MusicXML and over six times more than ABC.
+
+Limits: one run of five short pieces, one model family, chosen by family name
+without recording exact versions. The models read the prompt from a file and were
+told, not forced, to use no other tool. Answers and seed are in
+[`results/2026-12-21-reading`](results/2026-12-21-reading).
+
+## Reading test: method
 
 - Pieces are generated at random (two voices, six bars, mixed meters, key
   signatures, accidentals and rests), so no model can have seen them.
@@ -13,7 +40,7 @@ results have been recorded yet.** Until they are, the claim is a hypothesis.
 - Answers come from the generator's own note list, not from a converter.
 - Every format gets a one-paragraph explanation of its conventions.
 
-## Run it
+## Reading test: run it
 
 ```sh
 python -m pip install -r requirements.txt
@@ -35,6 +62,23 @@ The report gives accuracy with 95% intervals, accuracy per skill, and a paired
 sign test. Forty questions detect only large differences; use several models or
 `--pieces 20` before drawing conclusions. Questions about one piece are not
 fully independent, so treat p-values as a guide. Publish losses as well as wins.
+
+## Writing and editing test
+
+Reading is easy for strong models, so `edit.py` asks for whole scores back. Each
+round has four tasks on eight-bar pieces: transpose a voice, replace a bar, swap
+two bars, and write a piece from a plain description.
+
+```sh
+python benchmark/edit.py make run2
+python benchmark/edit.py score run2 run2/*__*.txt    # replies named MODEL__FORMAT.txt
+```
+
+Every note is compared with the expected score. A task is **exact**, **rejected**
+(the format's reader refuses it, so the error is noticed) or **silent** (it reads
+fine but the music is wrong). OMC's case rests on more exact and fewer silent
+results. The checks differ by nature: the ABC reader here also checks bar lengths,
+which OMC does not store, and all enharmonic spellings count as correct.
 
 ## Limits
 

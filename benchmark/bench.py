@@ -49,13 +49,13 @@ def key_alter(step, fifths):
     return 0
 
 
-def make_piece(rng, index):
+def make_piece(rng, index, bars=BARS):
     meter, fifths = rng.choice(METERS), rng.choice(KEYS)
     bar = F(4 * meter[0], meter[1])
     voices = {}
     for voice, (low, high) in (("v1", (30, 40)), ("v2", (20, 31))):
         position, notes = rng.randint(low + 3, high - 3), []
-        for b in range(BARS):
+        for b in range(bars):
             at = F(0)
             while at < bar:
                 length = rng.choice([d for d in DURATIONS if d <= bar - at])
@@ -71,7 +71,7 @@ def make_piece(rng, index):
                 at += length
         voices[voice] = notes
     if any(sum(n[3] is not None for n in v) < 8 for v in voices.values()):
-        return make_piece(rng, index)
+        return make_piece(rng, index, bars)
     return dict(id=f"piece-{index}", meter=meter, fifths=fifths, bar=bar, voices=voices)
 
 
@@ -110,7 +110,7 @@ def abc_text(piece):
     lines = ["X:1", f"T:{piece['id']}", f"M:{piece['meter'][0]}/{piece['meter'][1]}", "L:1/16", "Q:1/4=90", f"K:{major}"]
     for voice, notes in piece["voices"].items():
         bars = []
-        for b in range(BARS):
+        for b in range(max(n[0] for n in notes) + 1):
             altered, tokens = set(), []
             for _, _, length, pitch in (n for n in notes if n[0] == b):
                 units = length * 4
