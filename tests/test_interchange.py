@@ -258,6 +258,60 @@ class XMLInterchange(unittest.TestCase):
         self.assertEqual(actual["events"],[])
         self.assertEqual(actual["timeline"],d["timeline"])
 
+    def test_agreed_unmarked_pickup_uses_written_length(self):
+        data=b"""<score-partwise version="4.0"><part-list>
+        <score-part id="P1"><part-name>A</part-name></score-part>
+        <score-part id="P2"><part-name>B</part-name></score-part></part-list>
+        <part id="P1"><measure number="0" implicit="no"><attributes><divisions>1</divisions>
+        <time><beats>3</beats><beat-type>4</beat-type></time></attributes>
+        <note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration></note></measure>
+        <measure number="1"><note><pitch><step>D</step><octave>4</octave></pitch><duration>3</duration></note></measure></part>
+        <part id="P2"><measure number="0" implicit="no"><attributes><divisions>1</divisions>
+        <time><beats>3</beats><beat-type>4</beat-type></time></attributes>
+        <note><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration></note></measure>
+        <measure number="1"><note><pitch><step>F</step><octave>4</octave></pitch><duration>3</duration></note></measure></part>
+        </score-partwise>"""
+        d,r=import_musicxml(data)
+        self.assertEqual([e["at"] for e in d["events"]],[[0,1],[0,1],[1,1],[1,1]])
+        self.assertIn("partial-measure-inferred",[n["code"] for n in r.notices])
+        # When part spans disagree, the conservative nominal-meter alignment
+        # remains in effect, with an inference notice instead of silent padding.
+        unequal=data.replace(b"<step>E</step><octave>4</octave></pitch><duration>1",b"<step>E</step><octave>4</octave></pitch><duration>2")
+        other,r=import_musicxml(unequal)
+        self.assertEqual([e["at"] for e in other["events"]],[[0,1],[0,1],[3,1],[3,1]])
+        self.assertIn("measure-padding-inferred",[n["code"] for n in r.notices])
+
+    def test_sparse_parts_preserve_gaps_without_core_rests(self):
+        d=score([note("first",at=(1,2),voice="v1"),
+                 note("later",at=(17,2),voice="v1"),
+                 note("other",at=(25,2),voice="v2")],
+                [{"id":"v1"},{"id":"v2"}])
+        xml,report=export_musicxml(d)
+        root=ET.fromstring(xml)
+        spacers=[n for n in root.findall(".//note") if n.get("id","").startswith("omc-spacer-")]
+        self.assertTrue(spacers)
+        self.assertTrue(all(n.get("print-object")=="no" and n.find("rest") is not None for n in spacers))
+        self.assertEqual(len({n.get("id") for n in spacers}),len(spacers))
+        actual,import_report=import_musicxml(xml)
+        self.assertEqual(signature(actual),signature(d))
+        self.assertIn("xml-spacer-rests",[n["code"] for n in report.notices])
+        self.assertIn("xml-spacer-rests",[n["code"] for n in import_report.notices])
+
+    def test_unlabelled_hidden_rest_remains_explicit(self):
+        raw=xml_score('<attributes><divisions>4</divisions></attributes>'
+                      '<note print-object="no"><rest/><duration>4</duration><voice>1</voice></note>')
+        d,_=import_musicxml(raw)
+        self.assertEqual(len(d["events"]),1)
+        self.assertEqual(d["events"][0]["kind"],"rest")
+
+    def test_spacer_label_does_not_discard_pitched_or_visible_notes(self):
+        raw=xml_score('<attributes><divisions>4</divisions></attributes>'
+                      '<note id="omc-spacer-P1-M1-V1-N1" print-object="no">'
+                      '<pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice></note>'
+                      '<note id="omc-spacer-P1-M1-V1-N2"><rest/><duration>4</duration><voice>1</voice></note>')
+        d,_=import_musicxml(raw)
+        self.assertEqual([kind(e) for e in d["events"]],["note","rest"])
+
     def test_invalid_or_unsupported_xml_rejected(self):
         cases=[b"<bad",b"<score-timewise/>",b'<!DOCTYPE score-partwise [<!ENTITY x "value">]><score-partwise/>',
                xml_score('<attributes><transpose><chromatic>2</chromatic></transpose></attributes>'),
@@ -308,6 +362,7 @@ class CLIInterchange(unittest.TestCase):
                 r=self.run_cli(name+"-export",source,file)
                 self.assertEqual(r.returncode,0,r.stderr)
                 report=json.loads((t/(file.name+".loss.json")).read_text())
+                self.assertEqual(report["profile"],"omc-0.4-interchange/0.2")
                 self.assertTrue(report["notices"])
                 r=self.run_cli(name+"-import",file,output)
                 self.assertEqual(r.returncode,0,r.stderr)

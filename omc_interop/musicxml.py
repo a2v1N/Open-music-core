@@ -17,6 +17,8 @@ BEAT_LENGTHS = {"whole":Fraction(4), "half":Fraction(2), "quarter":Fraction(1),
                 "64th":Fraction(1,16), "128th":Fraction(1,32)}
 MAX_DIVISIONS = 1_000_000
 MAX_MEASURES = 10000
+MAX_LANE_MEASURES = 100000
+SPACER_ID = re.compile(r"omc-spacer-P[0-9]+-M[0-9]+-V[0-9]+-N[0-9]+")
 
 
 def element(parent, name, text=None, **attrs):
@@ -133,6 +135,7 @@ def export_musicxml(doc):
     meter={frac(m["at"]):m for m in doc["timeline"]["meter"]}
     keys={frac(m["at"]):m for m in doc["timeline"].get("key_signature",[])}
     tempos={frac(m["at"]):m for m in doc["timeline"]["tempo"]}
+    spacer_count=0
     for pi,(voice,events) in enumerate(groups.items(),1):
         pid=f"P{pi}"; score_part=element(part_list,"score-part",id=pid)
         # The part name is a human-facing label; IDs remain format-specific.
@@ -147,8 +150,12 @@ def export_musicxml(doc):
                     element(instrument,"instrument-name",sound)
         part=element(root,"part",id=pid)
         segments=split_segments(events,bounds,report)
+        lane_count=max((seg[1] for seg in segments),default=1)
+        if lane_count*len(bounds)>MAX_LANE_MEASURES:
+            raise ConversionError("MusicXML profile exceeds 100000 voice-lane measures in one part")
         by_measure={}
-        for seg in segments:by_measure.setdefault(seg[0],[]).append(seg)
+        for seg in segments:
+            by_measure.setdefault((seg[0],seg[1]),[]).append(seg)
         for mi,(a,b,implicit) in enumerate(bounds):
             attrs={"number":str(mi+1)}
             if implicit:attrs["implicit"]="yes"
@@ -179,33 +186,50 @@ def export_musicxml(doc):
                         element(met,"beat-unit","quarter");element(met,"per-minute",tempo_text)
                         if at!=a:element(direction,"offset",ticks(at-a,grid),sound="yes")
                         element(direction,"sound",tempo=tempo_text)
-            cursor=a
-            for _,lane,lo,hi,e,stop_tie,start_tie in sorted(by_measure.get(mi,[]),key=lambda s:(s[1],s[2],s[4]["id"])):
-                if lo!=cursor:
-                    gap=element(measure,"forward" if lo>cursor else "backup")
-                    element(gap,"duration",ticks(abs(lo-cursor),grid));cursor=lo
-                n=element(measure,"note")
-                k=kind(e)
-                if k=="note":
-                    pitch=element(n,"pitch");element(pitch,"step",e["pitch"]["step"])
-                    alter=frac(e["pitch"].get("alter",[0,1]))
-                    if alter:element(pitch,"alter",decimal_string(alter))
-                    element(pitch,"octave",int(e["pitch"]["octave"]))
-                elif k=="rest":element(n,"rest")
-                else:element(n,"unpitched")
-                element(n,"duration",ticks(hi-lo,grid))
-                if k!="rest":
-                    for flag,typ in ((stop_tie,"stop"),(start_tie,"start")):
-                        if flag:element(n,"tie",type=typ)
-                if k=="unpitched":element(n,"instrument",id=instruments[e["unpitched"]["sound"]])
+            # Give every lane a complete measure span. Some independent score
+            # readers discard trailing <forward> time and shorten sparse measures.
+            # A hidden, explicitly labelled rest expresses the same silent
+            # duration without inventing a core rest when the profile reimports it.
+            def spacer(duration,lane):
+                nonlocal spacer_count
+                if duration<0:raise ConversionError("Overlapping segments in one MusicXML export lane")
+                if duration==0:return
+                spacer_count+=1
+                n=element(measure,"note",id=f"omc-spacer-{pid}-M{mi+1}-V{lane}-N{spacer_count}",
+                          **{"print-object":"no"})
+                element(n,"rest")
+                element(n,"duration",ticks(duration,grid))
                 element(n,"voice",lane)
-                if k!="rest" and (stop_tie or start_tie):
-                    notations=element(n,"notations")
-                    for flag,typ in ((stop_tie,"stop"),(start_tie,"start")):
-                        if flag:element(notations,"tied",type=typ)
-                cursor=hi
-            if cursor<b:
-                element(element(measure,"forward"),"duration",ticks(b-cursor,grid))
+            for lane in range(1,lane_count+1):
+                if lane>1:
+                    element(element(measure,"backup"),"duration",ticks(b-a,grid))
+                cursor=a
+                for _,_,lo,hi,e,stop_tie,start_tie in sorted(
+                        by_measure.get((mi,lane),[]),key=lambda seg:(seg[2],seg[4]["id"])):
+                    spacer(lo-cursor,lane)
+                    n=element(measure,"note")
+                    k=kind(e)
+                    if k=="note":
+                        pitch=element(n,"pitch");element(pitch,"step",e["pitch"]["step"])
+                        alter=frac(e["pitch"].get("alter",[0,1]))
+                        if alter:element(pitch,"alter",decimal_string(alter))
+                        element(pitch,"octave",int(e["pitch"]["octave"]))
+                    elif k=="rest":element(n,"rest")
+                    else:element(n,"unpitched")
+                    element(n,"duration",ticks(hi-lo,grid))
+                    if k!="rest":
+                        for flag,typ in ((stop_tie,"stop"),(start_tie,"start")):
+                            if flag:element(n,"tie",type=typ)
+                    if k=="unpitched":element(n,"instrument",id=instruments[e["unpitched"]["sound"]])
+                    element(n,"voice",lane)
+                    if k!="rest" and (stop_tie or start_tie):
+                        notations=element(n,"notations")
+                        for flag,typ in ((stop_tie,"stop"),(start_tie,"start")):
+                            if flag:element(notations,"tied",type=typ)
+                    cursor=hi
+                spacer(b-cursor,lane)
+    if spacer_count:
+        report.add("xml-spacer-rests",f"{spacer_count} hidden, labelled spacing rests preserve exact measure and voice-lane lengths.",category="normalisation")
     ET.indent(root,space="  ")
     report.add("notation-profile","No engraving, notation types, dynamics, articulation or audio rendering inferred.",category="inference")
     data=ET.tostring(root,encoding="utf-8",xml_declaration=True)
@@ -264,7 +288,7 @@ def note_payload(node, instruments, report):
 
 def parse_part(part, instruments, report):
     """Parse each measure relative to its start; align parts after all are read."""
-    div=Fraction(1); meter_length=Fraction(4); result=[]; discarded=Counter()
+    div=Fraction(1); meter_length=Fraction(4); result=[]; discarded=Counter(); spacers=0
     for mi,measure in enumerate(part.findall("measure")):
         if mi>=MAX_MEASURES:raise ConversionError("MusicXML profile exceeds 10000 measures")
         cursor=Fraction(0); high=Fraction(0); last=None; events=[]; markers=[]
@@ -322,6 +346,15 @@ def parse_part(part, instruments, report):
                     ties={t.get("type") for t in node.findall("notations/tied") if t.get("type") in ("start","stop")}
                 if not ties<= {"start","stop"}:raise ConversionError("Unsupported MusicXML tie type")
                 if payload["kind"]=="rest" and ties:raise ConversionError("Tied rest is unsupported")
+                if (payload["kind"]=="rest" and not chord and not ties
+                        and node.get("print-object")=="no" and SPACER_ID.fullmatch(node.get("id",""))
+                        and {child.tag for child in node}=={"rest","duration","voice"}
+                        and len(node)==3 and not node.find("rest").attrib and len(node.find("rest"))==0):
+                    # Reserved profile marker only; unlabelled hidden rests remain
+                    # explicit source rest events. Timing still advances above.
+                    spacers+=1
+                    last=None
+                    continue
                 events.append((onset,duration,voice,payload,ties))
                 for child in node:
                     if child.tag not in ("pitch","rest","unpitched","duration","voice","chord","tie","instrument"):discarded[child.tag]+=1
@@ -359,6 +392,8 @@ def parse_part(part, instruments, report):
         result.append(dict(events=events, markers=markers, span=high, nominal=nominal,
                            implicit=measure.get("implicit")=="yes"))
     if not result:raise ConversionError("MusicXML part contains no measures")
+    if spacers:
+        report.add("xml-spacer-rests",f"{spacers} labelled hidden spacing rests mapped to gaps rather than core rest events.",category="normalisation")
     for code,count in sorted(discarded.items()):
         report.add("xml-unmapped",f"{count} {code} element(s)/attributes not represented.")
     return result
@@ -391,7 +426,20 @@ def import_musicxml(data,identifier="imported-musicxml"):
         aligned=[m[i] for _,m in parsed]
         span=max(m["span"] for m in aligned)
         if i<count-1 and not any(m["implicit"] for m in aligned):
-            span=max(span,max(m["nominal"] for m in aligned))
+            nominal=max(m["nominal"] for m in aligned)
+            if 0<span<nominal and all(m["span"]==span and m["nominal"]==nominal for m in aligned):
+                # Some writers (including repeat expansion) omit pickup/partial
+                # flags even when every part encodes the same shorter span.
+                # Prefer the agreed explicit musical extent, and disclose the
+                # ambiguity instead of silently inserting a whole-bar pause.
+                report.add("partial-measure-inferred",
+                           f"Aligned measure {i+1} has a common written span {span} shorter than nominal {nominal}; used the written span.",
+                           category="inference")
+            elif span<nominal:
+                report.add("measure-padding-inferred",
+                           f"Aligned measure {i+1} has empty or differing part spans; used nominal meter length {nominal}.",
+                           category="inference")
+                span=nominal
         if span==0 and i<count-1:raise ConversionError("Empty implicit measure has ambiguous length")
         offsets.append(base);base+=span
     meter,tempo,key={},{},{}

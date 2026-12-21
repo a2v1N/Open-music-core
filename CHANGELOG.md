@@ -1,6 +1,20 @@
 # Changelog
 
-## Unreleased — reference interchange profile 0.1
+## Unreleased — reference interchange profile 0.2
+
+- Independently compare pitches, event spans, visible rests, tempo, meter, key,
+  and supported MIDI velocity with pinned Music21 and Mido readers: 244 compatible
+  cases and 12 explicitly expected rejections.
+- Fix shortened sparse MusicXML measures and unstable voice lanes by exporting
+  reserved, invisible spacing rests; the importer treats only labelled spacers
+  as gaps. Preserve actual explicit rests.
+- Infer positive, consistently shorter aligned measure spans with an explicit
+  notice, even if an external writer omitted the partial-measure flag.
+- Document Music21's rejection of 0.25-semitone alterations without changing
+  those valid MusicXML pitches. Keep OMC core 0.4 unchanged; profile 0.2 sidecars
+  identify the revised mapping rules.
+
+## Reference interchange profile 0.1
 
 - Add bidirectional OMC 0.4 / SMF MIDI and MusicXML conversion with explicit JSON compatibility reports.
 - Preserve exact rational event timing within target grids; reject unsupported cases without silent pitch or time rounding.

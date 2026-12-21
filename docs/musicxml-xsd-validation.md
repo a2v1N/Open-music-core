@@ -58,7 +58,7 @@ This milestone checks MusicXML 4.0 structural conformance for the exercised
 subset. It does not certify every possible input, score engraving, rendered
 audio, full MusicXML import conformance, compatibility with a commercial
 notation editor, or all performance semantics. The reference profile still
-rejects unsupported features and emits explicit loss reports. Independent
-music21/Mido reading, editor import/export and a licensed musical repertoire
-corpus are subsequent interoperability milestones. No version bump or new
+rejects unsupported features and emits explicit loss reports. The subsequent [independent reader milestone](independent-reader-validation.md)
+adds Music21/Mido and selected public-domain repertory checks; broader editor
+import/export and repertoire coverage remain future work. No version bump or new
 core fields are required by this XSD-only gate.

@@ -1,4 +1,8 @@
-# OMC 0.4 reference interchange profile 0.1
+# OMC 0.4 reference interchange profile 0.2
+
+Profile revision 0.2 improves independent-reader compatibility. A 0.1 reader
+may interpret newly labelled spacing rests as explicit score rests; use the
+0.2 reader for 0.2 output. The 0.2 reader still accepts 0.1 forward-based output.
 
 This is an experimental implementation, not a new core version, normative
 extension registry entry, complete MIDI/MusicXML implementation, or claim of
@@ -76,8 +80,21 @@ A linear score-time profile, not a playback engine or engraving converter.
 Parts must have aligned measure counts. Durations are read from divisions, not
 inferred from graphical note type. MusicXML export cuts pitched/unpitched events
 at measure boundaries with ties; import joins contiguous ties. Long explicit
-rests may become separate rest events. Default bar length and explicit partial
-measure flags drive part alignment. Output does not infer graphical notation
+rests may become separate rest events. Each exported part/voice lane has a
+complete measure span. Gaps are encoded as MusicXML rests with
+`print-object="no"` and reserved unique IDs of the form
+`omc-spacer-P<number>-M<number>-V<number>-N<number>`. The profile re-importer
+recognises only these labelled hidden plain rests as gaps; other hidden rests
+remain explicit musical rests. If an editor strips those IDs, hidden rests
+may re-import as explicit rest events. No source event identity is embedded.
+
+Explicit partial-measure flags drive alignment; for non-final, unmarked measures
+with the same positive written span shorter than the nominal meter across all
+parts, use that agreed span and issue `partial-measure-inferred`. When spans
+are empty or disagree and the maximum is shorter than nominal, pad to nominal
+and issue `measure-padding-inferred`. These are documented inferences, not a
+claim that every underspecified score has a unique interpretation.
+Output does not infer graphical notation
 types, tuplets, articulation, lyrics, dynamics or score layout. Note duration
 remains precise even when display notation is not defined.
 
@@ -86,7 +103,8 @@ composite/unmeasured meter, grace/cue notes, repeat/endings/playback jumps and
 nonzero transposition are outside this profile. Convert to a linear concert-pitch
 score first. Alterations must have an exact decimal representation on export
 (at most 18 decimal places); OMC octave -1 is outside the MusicXML range.
-Export and import have a 10000-measure limit. Certain performance directions,
+Export and import have a 10000-measure limit; export also limits each part to
+100000 lane-measure combinations. Certain performance directions,
 ornaments and score metadata are omitted with notices. The importer checks its
 supported subset; it is not a general MusicXML XSD validator.
 
@@ -133,10 +151,12 @@ rests, microtones, percussion, tie chains, independent SMF running-status bytes,
 historical MusicXML reviewer fixtures, CLI sidecars and failures. A converter
 round trip is useful but does not alone establish external conformance. An independent MusicXML 4.0 XSD gate now validates exported scores (see
 [MusicXML validation](musicxml-xsd-validation.md)). It does not establish broad
-DAW/notation-editor interoperability. A real-world repertoire corpus, independent
-reader/DAW checks, instrument mapping, tuning profiles, MIDI performance fidelity,
-canonical serialization and resource limits for untrusted large files remain
-future work.
+DAW/notation-editor interoperability. A second [independent reader gate](independent-reader-validation.md)
+checks Music21 and Mido with synthetic cases, historical files, three packaged
+Bach chorales and scoped expected rejections. A broader real-world repertoire
+corpus, independent editor/DAW checks, instrument mapping, tuning profiles,
+MIDI performance fidelity, canonical serialization and resource limits for
+untrusted large files remain future work.
 
 Format references: [Standard MIDI Files](https://midi.org/standard-midi-files)
 and [MusicXML 4.0](https://www.w3.org/2021/06/musicxml40/).
