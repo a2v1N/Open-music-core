@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — reference interchange profile 0.1
+
+- Add bidirectional OMC 0.4 / SMF MIDI and MusicXML conversion with explicit JSON compatibility reports.
+- Preserve exact rational event timing within target grids; reject unsupported cases without silent pitch or time rounding.
+- Add interoperability tests and document the optional MIDI velocity extension, normalisations, inferences and limitations.
+- No changes to any core schema or historical example.
+
 ## 0.4 — conformance revision (draft)
 
 The published 0.2 and 0.3 schemas and example documents are unchanged. 0.4 resolves the nine reported 0.3 validation gaps and adds a reference validator, executable regression tests, and CI.

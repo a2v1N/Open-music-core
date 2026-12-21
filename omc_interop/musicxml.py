@@ -1,0 +1,430 @@
+"""Uncompressed MusicXML score-partwise interchange profile.
+
+Exact rational score timing and finite-decimal chromatic alterations.
+No score engraving, repeat expansion, or inferred transposition.
+"""
+from collections import Counter
+from fractions import Fraction
+import re
+import xml.etree.ElementTree as ET
+
+from .common import (ConversionError, Report, baseline_losses, exact_grid, frac,
+                     kind, make_document, merge_marker, pair, require_valid,
+                     ticks, times, voice_groups)
+
+BEAT_LENGTHS = {"whole":Fraction(4), "half":Fraction(2), "quarter":Fraction(1),
+                "eighth":Fraction(1,2), "16th":Fraction(1,4), "32nd":Fraction(1,8),
+                "64th":Fraction(1,16), "128th":Fraction(1,32)}
+MAX_DIVISIONS = 1_000_000
+MAX_MEASURES = 10000
+
+
+def element(parent, name, text=None, **attrs):
+    node = ET.SubElement(parent,name,attrs)
+    if text is not None:
+        node.text = str(text)
+    return node
+
+
+def decimal_string(value):
+    """Exact decimal representation, or reject a non-terminating fraction."""
+    q = Fraction(value); n,d=q.numerator,q.denominator
+    places=0
+    while d % 2 == 0:
+        d//=2; places+=1
+    twos=places; fives=0
+    while d % 5 == 0:
+        d//=5; fives+=1
+    if d != 1:
+        raise ConversionError(f"MusicXML decimal cannot exactly encode {q}")
+    places=max(twos,fives)
+    if places > 18:
+        raise ConversionError("MusicXML decimal exceeds the profile's 18-place bound")
+    scaled=abs(n)*(10**places)//q.denominator
+    sign="-" if n<0 else ""
+    if not places:
+        return sign + str(scaled)
+    s=str(scaled).zfill(places+1)
+    return sign + s[:-places]+"."+s[-places:]
+
+
+def number(text, label):
+    if text is None or not re.fullmatch(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)", text.strip()):
+        raise ConversionError(f"Invalid decimal {label}: {text!r}")
+    return Fraction(text.strip())
+
+
+def integer(text,label):
+    n=number(text,label)
+    if n.denominator!=1:
+        raise ConversionError(f"{label} must be an integer")
+    return n.numerator
+
+
+def measure_bounds(doc, report):
+    meter={frac(m["at"]):m for m in doc["timeline"]["meter"]}
+    keys={frac(m["at"]):m for m in doc["timeline"].get("key_signature",[])}
+    cuts=sorted(set(meter)|set(keys))
+    end=max((frac(e["at"])+frac(e["duration"]) for e in doc["events"]),default=Fraction(0))
+    last_marker=max((frac(m["at"]) for markers in doc["timeline"].values() for m in markers),default=Fraction(0))
+    start=Fraction(0); current=meter[start]; out=[]
+    meter_reported=False
+    while start < end or start <= last_marker or not out:
+        if len(out)>=MAX_MEASURES:
+            raise ConversionError("MusicXML profile exceeds 10000 measures")
+        current=meter.get(start,current)
+        bar=Fraction(int(current["numerator"])*4,int(current["denominator"]))
+        if bar<=0:
+            raise ConversionError("Invalid meter length")
+        finish=start+bar
+        later=next((v for v in cuts if start < v < finish),None)
+        if later is not None:
+            finish=later
+            if not meter_reported:
+                report.add("partial-measures", "An interior meter/key marker starts a new implicit partial measure.", "/timeline", "normalisation")
+                meter_reported=True
+        if end>start and end<finish and last_marker<end:
+            finish=end
+        out.append((start,finish,finish-start!=bar))
+        start=finish
+    return out
+
+
+def split_segments(events,bounds,report):
+    """Assign independent lanes where events overlap; split at measure boundaries."""
+    lanes=[]; result=[]
+    for e in events:
+        start=frac(e["at"]); end=start+frac(e["duration"])
+        lane=next((i for i,stop in enumerate(lanes) if stop<=start),len(lanes))
+        if lane==len(lanes):lanes.append(end)
+        else:lanes[lane]=end
+        segments=[]
+        for mi,(a,b,_) in enumerate(bounds):
+            lo=max(a,start); hi=min(b,end)
+            if lo<hi:segments.append((mi,lo,hi))
+        if not segments:
+            raise ConversionError("Event outside generated measures")
+        if kind(e)=="rest" and len(segments)>1:
+            report.add("split-rest", "Rest spans bars; MusicXML expresses it as multiple rests.", "/events/"+e["id"])
+        for i,(mi,lo,hi) in enumerate(segments):
+            result.append((mi,lane+1,lo,hi,e,i>0,i+1<len(segments)))
+    if len(lanes)>1:
+        report.add("voice-split", "Overlapping events assigned independent MusicXML voices within one part.", category="normalisation")
+    return result
+
+
+def export_musicxml(doc):
+    require_valid(doc); report=Report("omc/0.4","musicxml-4.0-partwise")
+    baseline_losses(doc,report,"MusicXML")
+    bounds=measure_bounds(doc,report)
+    grid=exact_grid([*times(doc),*(v for a,b,_ in bounds for v in (a,b))],MAX_DIVISIONS)
+    # Reject pitch decimals that cannot be represented exactly.
+    for e in doc["events"]:
+        if kind(e)=="note":
+            if not 0<=e["pitch"]["octave"]<=9:
+                raise ConversionError("MusicXML octave must be 0..9; OMC octave -1 is outside this profile")
+            decimal_string(frac(e["pitch"].get("alter",[0,1])))
+    root=ET.Element("score-partwise",{"version":"4.0"})
+    element(root,"movement-title",doc["id"])
+    part_list=element(root,"part-list")
+    groups=voice_groups(doc)
+    if not groups:groups={None:[]}
+    voices={v["id"]:v for v in doc.get("voices",[])}
+    meter={frac(m["at"]):m for m in doc["timeline"]["meter"]}
+    keys={frac(m["at"]):m for m in doc["timeline"].get("key_signature",[])}
+    tempos={frac(m["at"]):m for m in doc["timeline"]["tempo"]}
+    for pi,(voice,events) in enumerate(groups.items(),1):
+        pid=f"P{pi}"; score_part=element(part_list,"score-part",id=pid)
+        # The part name is a human-facing label; IDs remain format-specific.
+        element(score_part,"part-name",voices.get(voice,{}).get("instrument_hint",voice or "Unspecified"))
+        instruments={}
+        for e in events:
+            if kind(e)=="unpitched":
+                sound=e["unpitched"]["sound"]
+                if sound not in instruments:
+                    iid=f"{pid}-I{len(instruments)+1}"; instruments[sound]=iid
+                    instrument=element(score_part,"score-instrument",id=iid)
+                    element(instrument,"instrument-name",sound)
+        part=element(root,"part",id=pid)
+        segments=split_segments(events,bounds,report)
+        by_measure={}
+        for seg in segments:by_measure.setdefault(seg[0],[]).append(seg)
+        for mi,(a,b,implicit) in enumerate(bounds):
+            attrs={"number":str(mi+1)}
+            if implicit:attrs["implicit"]="yes"
+            measure=element(part,"measure",**attrs)
+            if mi==0 or a in meter or a in keys:
+                att=element(measure,"attributes")
+                if mi==0:element(att,"divisions",grid)
+                if a in keys:
+                    k=element(att,"key");element(k,"fifths",int(keys[a]["fifths"]))
+                    if "mode" in keys[a]:element(k,"mode",keys[a]["mode"])
+                if a in meter:
+                    t=element(att,"time");element(t,"beats",int(meter[a]["numerator"]));element(t,"beat-type",int(meter[a]["denominator"]))
+            # All global directions are in the first part. Offset is relative to measure start.
+            if pi==1:
+                for at,m in sorted(tempos.items()):
+                    if a<=at<b:
+                        qpm=frac(m["bpm"])*frac(m["beat"])
+                        try: tempo_text=decimal_string(qpm)
+                        except ConversionError:
+                            scaled=round(qpm*10**9)
+                            if scaled<=0:raise ConversionError("Tempo below MusicXML decimal profile resolution")
+                            tempo_text=decimal_string(Fraction(scaled,10**9))
+                            report.add("tempo-quantisation",f"Quarter-note BPM {qpm} rounded to {tempo_text}.","/timeline/tempo")
+                        if frac(m["beat"])!=1:
+                            report.add("tempo-beat-normalised","MusicXML playback tempo expressed in quarter notes/minute.","/timeline/tempo","normalisation")
+                        direction=element(measure,"direction")
+                        met=element(element(direction,"direction-type"),"metronome")
+                        element(met,"beat-unit","quarter");element(met,"per-minute",tempo_text)
+                        if at!=a:element(direction,"offset",ticks(at-a,grid),sound="yes")
+                        element(direction,"sound",tempo=tempo_text)
+            cursor=a
+            for _,lane,lo,hi,e,stop_tie,start_tie in sorted(by_measure.get(mi,[]),key=lambda s:(s[1],s[2],s[4]["id"])):
+                if lo!=cursor:
+                    gap=element(measure,"forward" if lo>cursor else "backup")
+                    element(gap,"duration",ticks(abs(lo-cursor),grid));cursor=lo
+                n=element(measure,"note")
+                k=kind(e)
+                if k=="note":
+                    pitch=element(n,"pitch");element(pitch,"step",e["pitch"]["step"])
+                    alter=frac(e["pitch"].get("alter",[0,1]))
+                    if alter:element(pitch,"alter",decimal_string(alter))
+                    element(pitch,"octave",int(e["pitch"]["octave"]))
+                elif k=="rest":element(n,"rest")
+                else:element(n,"unpitched")
+                element(n,"duration",ticks(hi-lo,grid))
+                if k!="rest":
+                    for flag,typ in ((stop_tie,"stop"),(start_tie,"start")):
+                        if flag:element(n,"tie",type=typ)
+                if k=="unpitched":element(n,"instrument",id=instruments[e["unpitched"]["sound"]])
+                element(n,"voice",lane)
+                if k!="rest" and (stop_tie or start_tie):
+                    notations=element(n,"notations")
+                    for flag,typ in ((stop_tie,"stop"),(start_tie,"start")):
+                        if flag:element(notations,"tied",type=typ)
+                cursor=hi
+            if cursor<b:
+                element(element(measure,"forward"),"duration",ticks(b-cursor,grid))
+    ET.indent(root,space="  ")
+    report.add("notation-profile","No engraving, notation types, dynamics, articulation or audio rendering inferred.",category="inference")
+    data=ET.tostring(root,encoding="utf-8",xml_declaration=True)
+    xml_root(data)  # reject text containing characters prohibited in XML
+    return data,report
+
+
+def xml_root(data):
+    # ElementTree does not retrieve the external MusicXML DTD. Disallow entity declarations.
+    # Search after decoding to cover UTF-16 and Unicode input; this profile accepts UTF-8 only.
+    try: raw=data.decode("utf-8-sig")
+    except UnicodeError as e:raise ConversionError("MusicXML profile requires UTF-8, uncompressed XML") from e
+    if re.search(r"<!\s*ENTITY\b",raw,re.IGNORECASE):
+        raise ConversionError("XML entity declarations are not supported")
+    try:root=ET.fromstring(raw)
+    except ET.ParseError as e:raise ConversionError(f"Invalid MusicXML: {e}") from e
+    if root.tag!="score-partwise":
+        raise ConversionError("Only uncompressed MusicXML score-partwise is supported")
+    return root
+
+
+def metronome_qpm(direction):
+    met=direction.find("direction-type/metronome")
+    if met is None:return None
+    units=met.findall("beat-unit")
+    per=met.findtext("per-minute")
+    if len(units)!=1 or units[0].text not in BEAT_LENGTHS or not per:
+        return None
+    if not re.fullmatch(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)",per.strip()):
+        return None
+    dots=len(met.findall("beat-unit-dot"))
+    return number(per,"per-minute") * BEAT_LENGTHS[units[0].text] * (2-Fraction(1,2**dots))
+
+
+def note_payload(node, instruments, report):
+    matches=[k for k in ("pitch","rest","unpitched") if node.find(k) is not None]
+    if len(matches)!=1:raise ConversionError("MusicXML note must contain exactly one pitch/rest/unpitched")
+    k=matches[0]
+    if k=="rest":return {"kind":"rest"}
+    if k=="pitch":
+        p=node.find("pitch");step=p.findtext("step")
+        octave=integer(p.findtext("octave"),"octave")
+        if not 0<=octave<=9:raise ConversionError("MusicXML octave must be 0..9")
+        pitch=dict(step=step,octave=octave)
+        alter=number(p.findtext("alter","0"),"alter")
+        if alter:pitch["alter"]=pair(alter)
+        return dict(kind="note",pitch=pitch)
+    instrumental=node.find("instrument")
+    iid=instrumental.get("id") if instrumental is not None else None
+    name=instruments.get(iid)
+    if not name:
+        name="unpitched"
+        report.add("unpitched-sound-unspecified","Unpitched note has no resolvable instrument name; retained as generic unpitched sound.",category="inference")
+    return dict(kind="unpitched",unpitched={"sound":name})
+
+
+def parse_part(part, instruments, report):
+    """Parse each measure relative to its start; align parts after all are read."""
+    div=Fraction(1); meter_length=Fraction(4); result=[]; discarded=Counter()
+    for mi,measure in enumerate(part.findall("measure")):
+        if mi>=MAX_MEASURES:raise ConversionError("MusicXML profile exceeds 10000 measures")
+        cursor=Fraction(0); high=Fraction(0); last=None; events=[]; markers=[]
+        nominal=meter_length
+        for node in measure:
+            tag=node.tag
+            if tag=="attributes":
+                v=node.findtext("divisions")
+                if v is not None:
+                    div=number(v,"divisions")
+                    if div<=0:raise ConversionError("MusicXML divisions must be positive")
+                for trans in node.findall("transpose"):
+                    for field in ("diatonic","chromatic","octave-change"):
+                        if number(trans.findtext(field,"0"),field)!=0:raise ConversionError("Transposing MusicXML parts are unsupported; convert to concert pitch first")
+                    if trans.find("double") is not None:raise ConversionError("Transposing MusicXML parts are unsupported")
+                for t in node.findall("time"):
+                    if len(t.findall("beats"))!=1 or len(t.findall("beat-type"))!=1 or t.find("senza-misura") is not None:
+                        raise ConversionError("Composite or unmeasured MusicXML meter is unsupported")
+                    numerator=integer(t.findtext("beats"),"beats");den=integer(t.findtext("beat-type"),"beat-type")
+                    if numerator<=0 or den<=0:raise ConversionError("Invalid MusicXML meter")
+                    meter_length=Fraction(numerator*4,den)
+                    if cursor==0:nominal=meter_length
+                    markers.append(("meter",cursor,dict(numerator=numerator,denominator=den)))
+                for k in node.findall("key"):
+                    if k.findtext("fifths") is None:raise ConversionError("Nontraditional MusicXML key signatures are unsupported")
+                    fields=dict(fifths=integer(k.findtext("fifths"),"fifths"))
+                    mode=k.findtext("mode")
+                    if mode in ("major","minor"):fields["mode"]=mode
+                    elif mode is not None:report.add("key-mode","Non-major/minor mode omitted; written fifths retained.")
+                    markers.append(("key",cursor,fields))
+                for child in node:
+                    if child.tag not in ("divisions","time","key","transpose"):discarded[child.tag]+=1
+            elif tag in ("backup","forward"):
+                duration=number(node.findtext("duration"),tag+" duration")/div
+                if duration<=0:raise ConversionError("Backup/forward duration must be positive")
+                cursor += duration if tag=="forward" else -duration
+                if cursor<0:raise ConversionError("MusicXML backup crosses measure start")
+                high=max(high,cursor);last=None
+            elif tag=="note":
+                if node.find("grace") is not None or node.find("cue") is not None:
+                    raise ConversionError("Grace/cue notes require a separate profile; not silently discarded")
+                duration=number(node.findtext("duration"),"note duration")/div
+                if duration<=0:raise ConversionError("MusicXML note duration must be positive")
+                voice=node.findtext("voice","1")
+                chord=node.find("chord") is not None
+                if chord:
+                    if last is None or last[1]!=voice:raise ConversionError("Chord note has no preceding note in its voice")
+                    onset=last[0]
+                else:
+                    onset=cursor;cursor+=duration;last=(onset,voice)
+                high=max(high,onset+duration,cursor)
+                payload=note_payload(node,instruments,report)
+                ties={t.get("type") for t in node.findall("tie")}
+                if not ties:
+                    ties={t.get("type") for t in node.findall("notations/tied") if t.get("type") in ("start","stop")}
+                if not ties<= {"start","stop"}:raise ConversionError("Unsupported MusicXML tie type")
+                if payload["kind"]=="rest" and ties:raise ConversionError("Tied rest is unsupported")
+                events.append((onset,duration,voice,payload,ties))
+                for child in node:
+                    if child.tag not in ("pitch","rest","unpitched","duration","voice","chord","tie","instrument"):discarded[child.tag]+=1
+                if node.attrib:discarded["note attributes"]+=1
+            elif tag in ("direction","sound"):
+                direction_offset=node.find("offset") if tag=="direction" else None
+                offset=number(direction_offset.text,"offset")/div if direction_offset is not None else Fraction(0)
+                sound=node.find("sound") if tag=="direction" else node
+                if sound is not None and set(sound.attrib) & {"dacapo","dalsegno","tocoda","fine","segno","coda","forward-repeat","time-only"}:
+                    raise ConversionError("Playback jumps or conditional repeats must be expanded before conversion")
+                tempo=sound.get("tempo") if sound is not None else None
+                if tempo is not None:
+                    playback_offset=sound.find("offset")
+                    if playback_offset is not None:
+                        offset=number(playback_offset.text,"sound offset")/div
+                    elif direction_offset is not None and direction_offset.get("sound")!="yes":
+                        offset=Fraction(0)
+
+                met=metronome_qpm(node) if tag=="direction" else None
+                qpm=number(tempo,"sound tempo") if tempo is not None else met
+                if qpm is not None:
+                    if qpm<=0:raise ConversionError("MusicXML tempo must be positive")
+                    if met is not None and met!=qpm:
+                        report.add("tempo-conflict","Printed metronome and playback tempo differ; playback sound tempo used.")
+                    markers.append(("tempo",cursor+offset,dict(bpm=pair(qpm),beat=[1,1])))
+                if tag=="direction" or (sound is not None and set(sound.attrib)-{"tempo"}):discarded["direction/performance metadata"]+=1
+            elif tag=="barline":
+                if node.find("repeat") is not None or node.find("ending") is not None:
+                    raise ConversionError("Repeats and endings must be expanded before conversion")
+                discarded["barline"]+=1
+            else:
+                discarded[tag]+=1
+        if any(at<0 for _,at,_ in markers):raise ConversionError("Marker crosses measure start")
+        high=max([high]+[at for _,at,_ in markers])
+        result.append(dict(events=events, markers=markers, span=high, nominal=nominal,
+                           implicit=measure.get("implicit")=="yes"))
+    if not result:raise ConversionError("MusicXML part contains no measures")
+    for code,count in sorted(discarded.items()):
+        report.add("xml-unmapped",f"{count} {code} element(s)/attributes not represented.")
+    return result
+
+
+def import_musicxml(data,identifier="imported-musicxml"):
+    root=xml_root(data);report=Report("musicxml-4.0-partwise","omc/0.4")
+    parts=root.findall("part")
+    if not parts:raise ConversionError("Missing MusicXML parts")
+    part_names={}
+    instrument_names={}
+    part_ids=set()
+    for sp in root.findall("part-list/score-part"):
+        pid=sp.get("id")
+        if not pid or pid in part_ids:raise ConversionError("Missing/duplicate score-part id")
+        part_ids.add(pid);part_names[pid]=sp.findtext("part-name") or ""
+        for si in sp.findall("score-instrument"):
+            iid=si.get("id")
+            if not iid or iid in instrument_names:raise ConversionError("Missing/duplicate score-instrument id")
+            instrument_names[iid]=si.findtext("instrument-name") or ""
+    parsed=[];seen=set()
+    for part in parts:
+        pid=part.get("id")
+        if not pid or pid in seen or pid not in part_names:raise ConversionError("Missing, duplicate or undeclared part id")
+        seen.add(pid);parsed.append((pid,parse_part(part,instrument_names,report)))
+    if seen!=part_ids:raise ConversionError("Declared score parts and actual parts do not match")
+    if len({len(m) for _,m in parsed})!=1:raise ConversionError("MusicXML parts have different measure counts; alignment ambiguous")
+    count=len(parsed[0][1]);offsets=[];base=Fraction(0)
+    for i in range(count):
+        aligned=[m[i] for _,m in parsed]
+        span=max(m["span"] for m in aligned)
+        if i<count-1 and not any(m["implicit"] for m in aligned):
+            span=max(span,max(m["nominal"] for m in aligned))
+        if span==0 and i<count-1:raise ConversionError("Empty implicit measure has ambiguous length")
+        offsets.append(base);base+=span
+    meter,tempo,key={},{},{}
+    targets={"meter":meter,"tempo":tempo,"key":key}
+    voices={};events=[];pending={}
+    for pi,(pid,measures) in enumerate(parsed,1):
+        for mi,m in enumerate(measures):
+            offset=offsets[mi]
+            for name,at,fields in m["markers"]:merge_marker(targets[name],offset+at,fields,name)
+            for onset,duration,v,payload,ties in m["events"]:
+                vid=f"p{pi}:v{v}"
+                if vid not in voices:
+                    voices[vid]={"id":vid}
+                    if part_names[pid]:voices[vid]["instrument_hint"]=part_names[pid]
+                when=offset+onset
+                sound_key=repr(payload)
+                pending_key=(vid,sound_key)
+                if "stop" in ties:
+                    if pending_key not in pending:raise ConversionError("MusicXML tie stop has no start")
+                    event=pending[pending_key]
+                    if frac(event["at"])+frac(event["duration"])!=when:raise ConversionError("Non-contiguous MusicXML tie")
+                    event["duration"]=pair(frac(event["duration"])+duration)
+                    if "start" not in ties:pending.pop(pending_key)
+                else:
+                    event=dict(id=f"e{len(events)+1}",voice=vid,at=pair(when),duration=pair(duration),**payload)
+                    events.append(event)
+                    if "start" in ties:
+                        if pending_key in pending:raise ConversionError("Overlapping ties in same voice/pitch")
+                        pending[pending_key]=event
+    if pending:raise ConversionError("Unclosed MusicXML tie")
+    if any(v.get("instrument_hint") for v in voices.values()):
+        report.add("part-name-hint","Part names imported as non-authoritative instrument hints, not instrument assignments.",category="inference")
+    report.add("xml-identity","Identifiers generated per part/voice; tie chains joined into single events.",category="normalisation")
+    for tag in ("identification","defaults","credit","work"):
+        if root.find(tag) is not None:report.add("xml-document-metadata",f"MusicXML {tag} metadata not represented.")
+    return make_document(identifier,meter,tempo,key,list(voices.values()),events,report),report

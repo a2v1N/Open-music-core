@@ -57,6 +57,24 @@ python -m unittest discover -s tests -p 'test_*.py' -v
 
 Full 0.4 producer conformance requires **both** JSON Schema validation and semantic validation. The reference validator implements both, reports document paths and exits nonzero on failure. Unknown namespaced extensions are accepted as opaque, non-authoritative data; core objects are strict. This validator checks the exact 0.4 draft, not arbitrary future versions.
 
+## Reference MIDI and MusicXML interchange
+
+The experimental [interchange profile 0.1](docs/interchange.md) converts
+OMC 0.4 to and from Standard MIDI Files and uncompressed partwise MusicXML.
+Every successful conversion creates a machine-readable compatibility report.
+It preserves exact event timing within the supported grid and rejects
+unrepresentable pitches rather than rounding them.
+
+```sh
+python omc_convert.py midi-export examples/example-phrase-0.4.omc.json phrase.mid
+python omc_convert.py midi-import phrase.mid phrase-midi.omc.json
+python omc_convert.py musicxml-export examples/example-phrase-0.4.omc.json phrase.musicxml
+python omc_convert.py musicxml-import phrase.musicxml phrase-xml.omc.json
+```
+
+See the profile for supported features, limitations and the proposed optional
+velocity extension. The core schema is unchanged.
+
 ## Earlier drafts
 
 The original 0.2 [schema](schema/0.2/schema.json) and [example](examples/example-phrase.omc.json), and 0.3 [schema](schema/0.3/schema.json) and [example](examples/example-phrase-0.3.omc.json), remain available unchanged. See the [migration rules](schema/0.4/README.md#migrating-from-03) and [changelog](CHANGELOG.md). Drafts are not interchangeable: use the schema matching the document's `spec`. Compatibility and migration are goals for the path to 1.0, not guarantees across experimental 0.x versions.
@@ -68,6 +86,6 @@ The original 0.2 [schema](schema/0.2/schema.json) and [example](examples/example
 3. Build interoperable MIDI and MusicXML converters and document unavoidable loss; explore audio tooling.
 4. With adoption, approach relevant standards communities such as the MIDI Association, W3C or IETF.
 
-The repository contains reviewer round-trip experiments, not yet a production MIDI/MusicXML converter or audio SDK.
+The repository contains scoped reference converters and reviewer experiments, not yet full production MIDI/MusicXML interoperability or an audio SDK.
 
 Feedback: [RFC issue #1](https://github.com/a2v1N/Open-music-core/issues/1) · [Contributing](CONTRIBUTING.md)
