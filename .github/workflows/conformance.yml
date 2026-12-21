@@ -15,17 +15,35 @@ jobs:
       matrix:
         python-version: ["3.10", "3.12"]
     steps:
-      # Resolve the real source ref, not GitHub's ephemeral PR merge ref.
-      # Verify the resolved commit so a moved branch can never produce a false pass.
-      - uses: actions/checkout@v4
-        with:
-          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
-          ref: ${{ github.event_name == 'pull_request' && format('refs/heads/{0}', github.head_ref) || github.ref }}
-          persist-credentials: false
-      - name: Verify exact source commit
+      # The public repository may use SHA-1 or SHA-256 Git object IDs.
+      # Initialize with the source's object format before fetching its real ref.
+      # A mismatched or moved ref must fail, never validate a different revision.
+      - name: Checkout exact source revision
+        shell: bash
         env:
+          SOURCE_REPO: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          SOURCE_REF: ${{ github.event_name == 'pull_request' && format('refs/heads/{0}', github.head_ref) || github.ref }}
           EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+        run: |
+          set -euo pipefail
+          if [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            object_format=sha1
+          elif [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{64}$ ]]; then
+            object_format=sha256
+          else
+            echo "Invalid source commit identifier" >&2
+            exit 1
+          fi
+          git init --object-format="$object_format" .
+          git remote add origin "${GITHUB_SERVER_URL}/${SOURCE_REPO}.git"
+          git -c protocol.version=2 fetch --no-tags --depth=1 origin "$SOURCE_REF"
+          actual_sha="$(git rev-parse FETCH_HEAD)"
+          if [[ "$actual_sha" != "$EXPECTED_SHA" ]]; then
+            echo "Source ref moved: expected $EXPECTED_SHA, got $actual_sha" >&2
+            exit 1
+          fi
+          git checkout --detach "$actual_sha"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
