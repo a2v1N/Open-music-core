@@ -1,1 +1,296 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://raw.githubusercontent.com/a2v1N/Open-music-core/main/schema/0.3/schema.json","title":"Open Music Core 0.3","description":"Deterministic core: time counts quarter notes independent of meter and tempo. Interpretation in extensions, rendering derived. Readers ignore unknown extensions and unknown fields within the same major version; producers validate strictly.","type":"object","required":["spec","id","timeline","events"],"properties":{"spec":{"const":"open-music-core/0.3"},"id":{"type":"string","minLength":1},"timeline":{"type":"object","required":["meter","tempo"],"properties":{"meter":{"type":"array","minItems":1,"items":{"type":"object","required":["at","numerator","denominator"],"properties":{"at":{"$ref":"#/$defs/time"},"numerator":{"type":"integer","minimum":1},"denominator":{"type":"integer","minimum":1}}}},"tempo":{"type":"array","minItems":1,"items":{"type":"object","required":["at","bpm","beat"],"properties":{"at":{"$ref":"#/$defs/time"},"bpm":{"$ref":"#/$defs/positive"},"beat":{"$ref":"#/$defs/positive","description":"Beat length in quarter notes; [3,2] is a dotted quarter."}}}},"key_signature":{"type":"array","items":{"type":"object","required":["at","fifths"],"properties":{"at":{"$ref":"#/$defs/time"},"fifths":{"type":"integer","minimum":-7,"maximum":7},"mode":{"enum":["major","minor"]}}}}}}},"voices":{"type":"array","items":{"type":"object","required":["id"],"properties":{"id":{"type":"string","minLength":1},"role":{"type":"string"},"instrument_hint":{"type":"string"}}}},"events":{"type":"array","items":{"$ref":"#/$defs/event"}},"extensions":{"type":"object","description":"Keys are namespace/major.minor. Extensions never override core fields.","propertyNames":{"pattern":"^[a-z][a-z0-9-]*(\\.[a-z0-9-]+)*/[0-9]+\\.[0-9]+$"},"additionalProperties":{"type":"object"}}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/a2v1N/Open-music-core/main/schema/0.3/schema.json",
+  "title": "Open Music Core 0.3",
+  "description": "Deterministic core: time counts quarter notes independent of meter and tempo. Interpretation in extensions, rendering derived. Readers ignore unknown extensions and unknown fields within the same major version; producers validate strictly.",
+  "type": "object",
+  "required": [
+    "spec",
+    "id",
+    "timeline",
+    "events"
+  ],
+  "properties": {
+    "spec": {
+      "const": "open-music-core/0.3"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "timeline": {
+      "type": "object",
+      "required": [
+        "meter",
+        "tempo"
+      ],
+      "properties": {
+        "meter": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "at",
+              "numerator",
+              "denominator"
+            ],
+            "properties": {
+              "at": {
+                "$ref": "#/$defs/time"
+              },
+              "numerator": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "denominator": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        "tempo": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "at",
+              "bpm",
+              "beat"
+            ],
+            "properties": {
+              "at": {
+                "$ref": "#/$defs/time"
+              },
+              "bpm": {
+                "$ref": "#/$defs/positive"
+              },
+              "beat": {
+                "$ref": "#/$defs/positive"
+              }
+            }
+          }
+        },
+        "key_signature": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "at",
+              "fifths"
+            ],
+            "properties": {
+              "at": {
+                "$ref": "#/$defs/time"
+              },
+              "fifths": {
+                "type": "integer",
+                "minimum": -7,
+                "maximum": 7
+              },
+              "mode": {
+                "enum": [
+                  "major",
+                  "minor"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "voices": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "type": "string"
+          },
+          "instrument_hint": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/event"
+      }
+    },
+    "extensions": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9-]+)*/[0-9]+\\.[0-9]+$"
+      },
+      "additionalProperties": {
+        "type": "object"
+      }
+    }
+  },
+  "$defs": {
+    "time": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "integer",
+          "minimum": 1
+        }
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "positive": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "integer",
+          "minimum": 1
+        },
+        {
+          "type": "integer",
+          "minimum": 1
+        }
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "rational": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "integer",
+          "minimum": 1
+        }
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "pitch": {
+      "type": "object",
+      "required": [
+        "step",
+        "octave"
+      ],
+      "properties": {
+        "step": {
+          "enum": [
+            "C",
+            "D",
+            "E",
+            "F",
+            "G",
+            "A",
+            "B"
+          ]
+        },
+        "octave": {
+          "type": "integer",
+          "minimum": -1,
+          "maximum": 9
+        },
+        "alter": {
+          "$ref": "#/$defs/rational"
+        }
+      }
+    },
+    "event": {
+      "type": "object",
+      "required": [
+        "id",
+        "at",
+        "duration"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "voice": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "note",
+            "rest",
+            "unpitched"
+          ]
+        },
+        "at": {
+          "$ref": "#/$defs/time"
+        },
+        "duration": {
+          "$ref": "#/$defs/positive"
+        },
+        "pitch": {
+          "$ref": "#/$defs/pitch"
+        },
+        "unpitched": {
+          "type": "object",
+          "required": [
+            "sound"
+          ],
+          "properties": {
+            "sound": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "kind": {
+              "const": "rest"
+            }
+          },
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "pitch"
+                ]
+              },
+              {
+                "required": [
+                  "unpitched"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "pitch"
+          ]
+        },
+        {
+          "required": [
+            "unpitched"
+          ]
+        }
+      ]
+    }
+  }
+}
