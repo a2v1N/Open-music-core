@@ -1292,12 +1292,12 @@
         "octave": 4,
         "hz": [440, 1]
       },
-      "name": "Equal semitones, with the koron slightly above a quarter tone flat",
+      "name": "Equal semitones, with the koron 60 cents below the natural, near measured singing in Shur",
       "offsets": [
         {
           "step": "A",
           "alter": [-1, 2],
-          "cents": [10, 1]
+          "cents": [-10, 1]
         }
       ]
     },
