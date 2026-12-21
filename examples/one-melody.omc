@@ -1,0 +1,37 @@
+omc 0.5
+title "One melody, four instruments"
+by "Claude (Anthropic)" composer
+rights "CC BY 4.0"
+meter 4/4
+tempo 84
+key -2
+tuning A4 = 440
+end 36
+
+// Every instrument reads its own part, and all sound exactly the same pitches.
+voice flute = flute
+voice santur = santur
+voice piano = piano
+voice guitar = acoustic-guitar
+
+define tune:
+  G4:1 A4:1/2 Bb4:1/2 C5:2 | D5:1 C5:1/2 Bb4:1/2 A4:2 |
+
+flute:
+  !mf ( $tune )
+  @32 !mf $close
+
+santur:
+  @8 !mf $tune
+  @32 $close
+
+piano:
+  @16 !mf $tune
+  @32 $close
+
+guitar:
+  @24 !mf $tune
+  @32 $close
+
+define close:
+  Bb4:1 A4:1 G4:2.fermata |

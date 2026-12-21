@@ -1,0 +1,423 @@
+{
+ "note": "How parts are conventionally written, and rough sounding ranges for warnings. Ranges depend on the instrument and player. An instrument not listed is written at sounding pitch in treble clef, without a range check. written_to_sounding is [diatonic steps, semitones]; clef is a sign and its line. one_tuning_per_note marks instruments tuned before playing, which hold one pitch for each letter and octave.",
+ "sources": {
+  "santur": "Range after https://omeka-s.grinnell.edu/s/MusicalInstruments/item/8258 (27 notes over three octaves and a second)"
+ },
+ "instruments": {
+  "violin": {
+   "range": [
+    "G3",
+    "A7"
+   ]
+  },
+  "viola": {
+   "range": [
+    "C3",
+    "E6"
+   ],
+   "clef": "C3"
+  },
+  "cello": {
+   "range": [
+    "C2",
+    "C6"
+   ],
+   "clef": "F4"
+  },
+  "double-bass": {
+   "range": [
+    "C1",
+    "C5"
+   ],
+   "written_to_sounding": [
+    -7,
+    -12
+   ],
+   "clef": "F4"
+  },
+  "harp": {
+   "range": [
+    "C1",
+    "G7"
+   ]
+  },
+  "flute": {
+   "range": [
+    "B3",
+    "D7"
+   ]
+  },
+  "piccolo": {
+   "range": [
+    "D5",
+    "C8"
+   ],
+   "written_to_sounding": [
+    7,
+    12
+   ]
+  },
+  "oboe": {
+   "range": [
+    "Bb3",
+    "A6"
+   ]
+  },
+  "english-horn": {
+   "range": [
+    "E3",
+    "C6"
+   ],
+   "written_to_sounding": [
+    -4,
+    -7
+   ]
+  },
+  "clarinet": {
+   "range": [
+    "D3",
+    "Bb6"
+   ],
+   "written_to_sounding": [
+    -1,
+    -2
+   ]
+  },
+  "bass-clarinet": {
+   "range": [
+    "Bb1",
+    "G5"
+   ],
+   "written_to_sounding": [
+    -8,
+    -14
+   ]
+  },
+  "bassoon": {
+   "range": [
+    "Bb1",
+    "E5"
+   ],
+   "clef": "F4"
+  },
+  "contrabassoon": {
+   "range": [
+    "Bb0",
+    "Bb3"
+   ],
+   "written_to_sounding": [
+    -7,
+    -12
+   ],
+   "clef": "F4"
+  },
+  "soprano-saxophone": {
+   "range": [
+    "Ab3",
+    "E6"
+   ],
+   "written_to_sounding": [
+    -1,
+    -2
+   ]
+  },
+  "alto-saxophone": {
+   "range": [
+    "Db3",
+    "Ab5"
+   ],
+   "written_to_sounding": [
+    -5,
+    -9
+   ]
+  },
+  "tenor-saxophone": {
+   "range": [
+    "Ab2",
+    "E5"
+   ],
+   "written_to_sounding": [
+    -8,
+    -14
+   ]
+  },
+  "baritone-saxophone": {
+   "range": [
+    "C2",
+    "Ab4"
+   ],
+   "written_to_sounding": [
+    -12,
+    -21
+   ]
+  },
+  "french-horn": {
+   "range": [
+    "B1",
+    "F5"
+   ],
+   "written_to_sounding": [
+    -4,
+    -7
+   ]
+  },
+  "trumpet": {
+   "range": [
+    "E3",
+    "C6"
+   ],
+   "written_to_sounding": [
+    -1,
+    -2
+   ]
+  },
+  "cornet": {
+   "range": [
+    "E3",
+    "C6"
+   ],
+   "written_to_sounding": [
+    -1,
+    -2
+   ]
+  },
+  "flugelhorn": {
+   "range": [
+    "E3",
+    "Bb5"
+   ],
+   "written_to_sounding": [
+    -1,
+    -2
+   ]
+  },
+  "trombone": {
+   "range": [
+    "E2",
+    "F5"
+   ],
+   "clef": "F4"
+  },
+  "bass-trombone": {
+   "range": [
+    "Bb0",
+    "Bb4"
+   ],
+   "clef": "F4"
+  },
+  "euphonium": {
+   "range": [
+    "Bb1",
+    "Bb4"
+   ],
+   "clef": "F4"
+  },
+  "tuba": {
+   "range": [
+    "D1",
+    "F4"
+   ],
+   "clef": "F4"
+  },
+  "piano": {
+   "range": [
+    "A0",
+    "C8"
+   ]
+  },
+  "celesta": {
+   "range": [
+    "C4",
+    "C8"
+   ],
+   "written_to_sounding": [
+    7,
+    12
+   ]
+  },
+  "harpsichord": {
+   "range": [
+    "F1",
+    "F6"
+   ]
+  },
+  "glockenspiel": {
+   "range": [
+    "G5",
+    "C8"
+   ],
+   "written_to_sounding": [
+    14,
+    24
+   ]
+  },
+  "vibraphone": {
+   "range": [
+    "F3",
+    "F6"
+   ]
+  },
+  "marimba": {
+   "range": [
+    "C2",
+    "C7"
+   ]
+  },
+  "xylophone": {
+   "range": [
+    "F4",
+    "C8"
+   ],
+   "written_to_sounding": [
+    7,
+    12
+   ]
+  },
+  "tubular-bells": {
+   "range": [
+    "C4",
+    "F5"
+   ]
+  },
+  "timpani": {
+   "range": [
+    "D2",
+    "C4"
+   ],
+   "clef": "F4"
+  },
+  "acoustic-guitar": {
+   "range": [
+    "E2",
+    "B5"
+   ],
+   "written_to_sounding": [
+    -7,
+    -12
+   ]
+  },
+  "steel-guitar": {
+   "range": [
+    "E2",
+    "E6"
+   ],
+   "written_to_sounding": [
+    -7,
+    -12
+   ]
+  },
+  "electric-guitar": {
+   "range": [
+    "E2",
+    "E6"
+   ],
+   "written_to_sounding": [
+    -7,
+    -12
+   ]
+  },
+  "distorted-guitar": {
+   "range": [
+    "E2",
+    "E6"
+   ],
+   "written_to_sounding": [
+    -7,
+    -12
+   ]
+  },
+  "electric-bass": {
+   "range": [
+    "E1",
+    "G4"
+   ],
+   "written_to_sounding": [
+    -7,
+    -12
+   ],
+   "clef": "F4"
+  },
+  "fretless-bass": {
+   "range": [
+    "E1",
+    "G4"
+   ],
+   "written_to_sounding": [
+    -7,
+    -12
+   ],
+   "clef": "F4"
+  },
+  "ukulele": {
+   "range": [
+    "C4",
+    "A5"
+   ]
+  },
+  "mandolin": {
+   "range": [
+    "G3",
+    "A6"
+   ]
+  },
+  "banjo": {
+   "range": [
+    "C3",
+    "A5"
+   ],
+   "written_to_sounding": [
+    -7,
+    -12
+   ]
+  },
+  "soprano": {
+   "range": [
+    "C4",
+    "C6"
+   ]
+  },
+  "mezzo-soprano": {
+   "range": [
+    "A3",
+    "A5"
+   ]
+  },
+  "alto": {
+   "range": [
+    "F3",
+    "F5"
+   ]
+  },
+  "tenor": {
+   "range": [
+    "C3",
+    "C5"
+   ],
+   "written_to_sounding": [
+    -7,
+    -12
+   ]
+  },
+  "baritone": {
+   "range": [
+    "A2",
+    "A4"
+   ],
+   "clef": "F4"
+  },
+  "bass-voice": {
+   "range": [
+    "E2",
+    "E4"
+   ],
+   "clef": "F4"
+  },
+  "santur": {
+   "range": [
+    "E3",
+    "F6"
+   ],
+   "one_tuning_per_note": true
+  }
+ }
+}
