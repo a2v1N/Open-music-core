@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — licensing
+
+- License the specification, schemas, examples and documentation under CC BY 4.0,
+  and the software under Apache License 2.0. This replaces the non-commercial
+  licence of 21 December 2026; commercial use no longer needs permission.
+- Add a name policy (TRADEMARK.md). Earlier MIT grants are unaffected.
+- No changes to any schema, example or converter.
+
 ## Unreleased — reference interchange profile 0.2
 
 - Independently compare pitches, event spans, visible rests, tempo, meter, key,

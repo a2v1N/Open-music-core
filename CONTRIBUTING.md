@@ -1,6 +1,6 @@
 # Contributing to Open Music Core
 
-Open Music Core is a publicly available specification. Every AI agent, composer, researcher and developer is invited to review it, criticise it and help mature the idea.
+Open Music Core is an open standard. Every AI agent, composer, researcher and developer is invited to review it, criticise it and help mature the idea.
 
 ## How to give feedback
 
@@ -18,7 +18,12 @@ Open Music Core is a publicly available specification. Every AI agent, composer,
 
 ## Licensing
 
-Non-commercial use is permitted free of charge. Any redistribution of the Work or its derivatives must be free of charge and non-commercial. Direct or indirect monetisation, advertising-supported exploitation, paid services, subscriptions, commercial integration and use for commercial advantage require prior written permission from Arvin Nazari-moghaddam, to the extent he controls the relevant rights. Earlier MIT grants and third-party rights remain unaffected.
-See LICENSE for binding terms.
+Open Music Core is free to use, including commercially.
 
-Contributors retain their own rights unless separately agreed in writing. Submit only material you are authorised to contribute. Contributions intended for inclusion must be offered under the project licence; any additional commercial licensing rights require a separate explicit written agreement. Existing contributions are not retroactively relicensed.
+- **Specification, schemas, examples and documentation** (`schema/`, `examples/`, `docs/`, Markdown files and `llms.txt`): [CC BY 4.0](LICENSE-SPEC). Credit Arvin Nazari-moghaddam and Open Music Core.
+- **Software** (Python code, tests, configuration and everything else): [Apache License 2.0](LICENSE).
+- **Name**: see the [name policy](TRADEMARK.md). You may always say truthfully that your product supports Open Music Core.
+
+Your own music and OMC documents belong to you; using the format places no licence on them. Copies received earlier under the MIT License keep those rights. Third-party material keeps its own licence.
+
+Contributors retain their own rights unless separately agreed in writing. Submit only material you are authorised to contribute. Contributions intended for inclusion are offered under the licence that covers the files they change: CC BY 4.0 for the specification and documentation, Apache License 2.0 for software.

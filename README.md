@@ -1,14 +1,12 @@
 # Open Music Core
 
-## A publicly available music specification for music that AI agents can understand — without hearing it
+## An open standard for music that AI agents can understand — without hearing it
 
-**Current draft: 0.4 (conformance revision)** · [Non-commercial licence](LICENSE) · [Open RFC](https://github.com/a2v1N/Open-music-core/issues/1)
+**Current draft: 0.4 (conformance revision)** · Licences: [CC BY 4.0](LICENSE-SPEC) (specification), [Apache 2.0](LICENSE) (code) · [Open RFC](https://github.com/a2v1N/Open-music-core/issues/1)
 
 Open Music Core represents the shared, explicit structure of music as data so agents can read, reason about and exchange musical ideas without needing audio input. Sound, performance and interpretation are related but distinct.
 
 Founder: Arvin Nazari-moghaddam. Copyright (c) 2026 Arvin Nazari-moghaddam.
-
-Non-commercial use is permitted free of charge. Any redistribution of the Work or its derivatives must be free of charge and non-commercial. Direct or indirect monetisation, advertising-supported exploitation, paid services, subscriptions, commercial integration and use for commercial advantage require prior written permission from Arvin Nazari-moghaddam, to the extent he controls the relevant rights. Earlier MIT grants and third-party rights remain unaffected. See [LICENSE](LICENSE).
 
 ## Core principle
 
@@ -99,3 +97,13 @@ The original 0.2 [schema](schema/0.2/schema.json) and [example](examples/example
 The repository contains scoped reference converters and reviewer experiments, not yet full production MIDI/MusicXML interoperability or an audio SDK.
 
 Feedback: [RFC issue #1](https://github.com/a2v1N/Open-music-core/issues/1) · [Contributing](CONTRIBUTING.md)
+
+## Licensing
+
+Open Music Core is free to use, including commercially.
+
+- **Specification, schemas, examples and documentation** (`schema/`, `examples/`, `docs/`, Markdown files and `llms.txt`): [CC BY 4.0](LICENSE-SPEC). Credit Arvin Nazari-moghaddam and Open Music Core.
+- **Software** (Python code, tests, configuration and everything else): [Apache License 2.0](LICENSE).
+- **Name**: see the [name policy](TRADEMARK.md). You may always say truthfully that your product supports Open Music Core.
+
+Your own music and OMC documents belong to you; using the format places no licence on them. Copies received earlier under the MIT License keep those rights. Third-party material keeps its own licence.

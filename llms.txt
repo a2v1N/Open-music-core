@@ -1,6 +1,6 @@
 # Open Music Core
 
-> A publicly available draft specification for music that AI agents can understand without hearing it. Small deterministic core, interpretation in extensions, rendering derived.
+> An open draft standard for music that AI agents can understand without hearing it. Small deterministic core, interpretation in extensions, rendering derived.
 
 ## Current draft 0.4
 - Schema: schema/0.4/schema.json
@@ -26,5 +26,4 @@ The core keeps meaning fixed; creativity lives in interpretation, performance an
 
 ## Licensing
 
-Non-commercial use is permitted free of charge. Any redistribution of the Work or its derivatives must be free of charge and non-commercial. Direct or indirect monetisation, advertising-supported exploitation, paid services, subscriptions, commercial integration and use for commercial advantage require prior written permission from Arvin Nazari-moghaddam, to the extent he controls the relevant rights. Earlier MIT grants and third-party rights remain unaffected.
-See LICENSE for binding terms.
+Free to use, including commercially. Specification, schemas, examples and documentation: CC BY 4.0 (LICENSE-SPEC). Software and everything else: Apache License 2.0 (LICENSE). Name: TRADEMARK.md. Music and OMC documents you create are yours.
