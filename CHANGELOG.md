@@ -1,0 +1,23 @@
+# Changelog
+
+## 0.4 — conformance revision (draft)
+
+The published 0.2 and 0.3 schemas and example documents are unchanged. 0.4 resolves the nine reported 0.3 validation gaps and adds a reference validator, executable regression tests, and CI.
+
+| 0.3 gap | 0.4 enforcement |
+| --- | --- |
+| Rest with pitch | Schema rejects contradictory event kind/payload. |
+| Unpitched event with pitch | Schema rejects contradictory event kind/payload. |
+| Untyped event with no payload | Schema requires a valid event variant (explicit kind for rests). |
+| Duplicate event IDs | Semantic validator rejects duplicate IDs. |
+| Undeclared event voice | Semantic validator requires referenced voices to exist. |
+| Unreduced rational time | Semantic validator requires reduced core fractions. |
+| No initial tempo | Semantic validator requires tempo and meter to start at zero. |
+| Duplicate tempo positions | Semantic validator requires strictly increasing timeline positions. |
+| Conflicting derived pitch source | Schema rejects undeclared core fields, including MIDI and frequency inside pitch. |
+
+Additional coverage: duplicate voice IDs, invalid rational signs and denominator, key-signature/meter ordering, microtones, tuplets, overlaps, unknown extensions, strict JSON parsing, and the unchanged historical examples. The schema and semantic rules are complementary; JSON Schema alone is not sufficient for conformance.
+
+Migration: a conforming 0.3 document may only need the spec identifier updated; validate the copy against 0.4. Invalid or ambiguous musical meaning must be resolved deliberately. See [migration rules](schema/0.4/README.md#migrating-from-03).
+
+Not part of this revision: full tuning systems, canonical serialization or hashing, extension registry, production converters, AI-agent benchmarks or a stable 1.0 standard.

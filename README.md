@@ -2,82 +2,72 @@
 
 ## An open standard for music that AI agents can understand — without hearing it
 
-**Draft specification, version 0.2**
+**Current draft: 0.4 (conformance revision)** · [MIT licence](LICENSE) · [Open RFC](https://github.com/a2v1N/Open-music-core/issues/1)
 
-A musical note has a shared meaning for the human ear. People differ in taste, feeling and interpretation, but they all hear the same note as the same note.
-
-Open Music Core turns that shared meaning into code, so any AI agent can understand music precisely without listening to an audio file.
+Open Music Core represents the shared, explicit structure of music as data so agents can read, reason about and exchange musical ideas without needing audio input. Sound, performance and interpretation are related but distinct.
 
 ## Core principle
 
 **The core keeps meaning fixed; creativity lives in interpretation, performance and extensions.**
 
-- The core is small, open and stable. No company or model owns it.
-- Creativity is built on extensible layers, never by changing the core.
-- If an agent does not recognise an extension, it still understands the core completely.
-- It runs on every system and platform.
+- A small deterministic, platform-independent core.
+- Exact rational time in quarter notes, independent of meter or tempo.
+- A single source of truth for pitch; MIDI and frequency are derived.
+- Interpretation and rendering are non-authoritative extensions.
 
 ## Three-layer architecture
 
-### Layer 1 — Exact notes (the core)
-Universal facts with no interpretation:
+### Layer 1 — Exact musical facts
+
+Events, voices and a timeline. Example event in a 0.4 document:
 
 ```json
 {
-  "pitch": "A4",
-  "midi": 69,
-  "frequency_hz": 440,
-  "start_beat": 2.0,
-  "duration_beats": 0.5,
-  "velocity": 92,
-  "instrument": "violin",
-  "articulation": "legato"
+  "id": "e1",
+  "voice": "v1",
+  "at": [0, 1],
+  "duration": [1, 1],
+  "pitch": { "step": "E", "octave": 4 }
 }
 ```
 
-Compatible with MIDI and MusicXML; a two-way converter is part of the reference tooling.
+This is a quarter-note E4 starting at time zero, attached to declared voice v1. A complete document includes its spec, id and timeline. Rest and unpitched events are supported; rational pitch alterations can express microtones.
 
 ### Layer 2 — Meaning and relationships
-How notes relate to each other, the way a human hears a musical phrase:
 
-```json
-{
-  "key": "A minor",
-  "chord": "Am",
-  "scale_degree": 3,
-  "interval_from_previous": "+3 semitones",
-  "phrase_role": "rising_to_climax",
-  "emotion": "hopeful_tension"
-}
+Chord analysis, scale degree, phrasing, style and emotion live in versioned extensions, for example `omc.analysis/0.1`. Different agents may interpret the same core differently without modifying it.
+
+### Layer 3 — Perceptual data
+
+Audio-derived features, embeddings, timbre and performance characteristics can be exchanged using extensions. These are not authoritative core data.
+
+## Try the current draft
+
+- [0.4 schema](schema/0.4/schema.json) ([raw](https://raw.githubusercontent.com/a2v1N/Open-music-core/main/schema/0.4/schema.json))
+- [0.4 example](examples/example-phrase-0.4.omc.json) ([raw](https://raw.githubusercontent.com/a2v1N/Open-music-core/main/examples/example-phrase-0.4.omc.json))
+- [0.4 semantic conformance rules](schema/0.4/README.md)
+
+Python 3.10+:
+
+```sh
+python -m pip install -r requirements.txt
+python omc_validate.py examples/example-phrase-0.4.omc.json
+python -m unittest discover -s tests -p 'test_*.py' -v
 ```
 
-### Layer 3 — Perceptual
-The real feel and colour of the sound, extracted from audio and stored as a numeric embedding plus spectral features: harmonics, attack and decay, vibrato, dynamics and timbre.
+Full 0.4 producer conformance requires **both** JSON Schema validation and semantic validation. The reference validator implements both, reports document paths and exits nonzero on failure. Unknown namespaced extensions are accepted as opaque, non-authoritative data; core objects are strict. This validator checks the exact 0.4 draft, not arbitrary future versions.
 
-## Extensions
+## Earlier drafts
 
-Anyone may add their own extension: style, instrument, emotion, musical culture, performance technique or perceptual model. Extensions never break the core, and their absence never blocks understanding it.
-
-## Versioning
-
-Every file carries the standard's version number, so future development never breaks existing files.
+The original 0.2 [schema](schema/0.2/schema.json) and [example](examples/example-phrase.omc.json), and 0.3 [schema](schema/0.3/schema.json) and [example](examples/example-phrase-0.3.omc.json), remain available unchanged. See the [migration rules](schema/0.4/README.md#migrating-from-03) and [changelog](CHANGELOG.md). Drafts are not interchangeable: use the schema matching the document's `spec`. Compatibility and migration are goals for the path to 1.0, not guarantees across experimental 0.x versions.
 
 ## Path to a global standard
 
-1. Publish the specification openly and gather feedback from composers, researchers and agent builders.
-2. Build open-source reference tooling: converters between MIDI, MusicXML, audio and this format.
-3. Publish a test suite and examples so any agent or application can verify compatibility.
-4. Once adopted, register it with standards bodies such as the MIDI Association, W3C or IETF.
+1. Gather feedback from composers, musicians, researchers and agent builders.
+2. Define conformance fixtures, a canonical serialization and migration rules.
+3. Build interoperable MIDI and MusicXML converters and document unavoidable loss; explore audio tooling.
+4. With adoption, approach relevant standards communities such as the MIDI Association, W3C or IETF.
 
-## Golden rule
+The repository contains reviewer round-trip experiments, not yet a production MIDI/MusicXML converter or audio SDK.
 
-The winning standard is not the most complete one. It is simple, open, ships with ready tools, and stays compatible with MIDI and MusicXML.
-
-
-## Current version: 0.2
-
-- Schema (raw): https://raw.githubusercontent.com/a2v1N/Open-music-core/main/schema/0.2/schema.json
-- Example (raw): https://raw.githubusercontent.com/a2v1N/Open-music-core/main/examples/example-phrase.omc.json
-- RFC feedback: https://github.com/a2v1N/Open-music-core/issues/1
-
-0.2 core rules: exact rational time, stable event and voice ids, explicit tonality mode, one source of truth for pitch (MIDI and frequency are derived), interpretation only in extensions.
+Feedback: [RFC issue #1](https://github.com/a2v1N/Open-music-core/issues/1) · [Contributing](CONTRIBUTING.md)
