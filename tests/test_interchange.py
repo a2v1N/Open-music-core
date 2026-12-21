@@ -312,6 +312,25 @@ class XMLInterchange(unittest.TestCase):
         d,_=import_musicxml(raw)
         self.assertEqual([kind(e) for e in d["events"]],["note","rest"])
 
+    def test_key_mode_labels_do_not_block_an_agreed_signature(self):
+        def part(pid,fifths,mode):
+            label=f"<mode>{mode}</mode>" if mode else ""
+            return (f'<part id="{pid}"><measure number="1"><attributes><divisions>1</divisions><key><fifths>{fifths}</fifths>{label}</key></attributes>'
+                    '<note><pitch><step>D</step><octave>4</octave></pitch><duration>4</duration></note></measure></part>')
+        def parse(*keys):
+            names="".join(f'<score-part id="P{i}"><part-name/></score-part>' for i in range(len(keys)))
+            return import_musicxml(('<score-partwise version="4.0"><part-list>'+names+'</part-list>'
+                                    +"".join(part(f"P{i}",*k) for i,k in enumerate(keys))+'</score-partwise>').encode())
+        for keys in (((-1,"minor"),(-1,"major")),((-1,"major"),(-1,"minor"),(-1,"major"))):
+            d,r=parse(*keys)
+            self.assertEqual(d["timeline"]["key_signature"],[dict(at=[0,1],fifths=-1)])
+            self.assertIn("key-mode-conflict",[n["code"] for n in r.notices])
+        for keys in (((-1,None),(-1,"minor")),((-1,"minor"),(-1,None))):
+            d,r=parse(*keys)
+            self.assertEqual(d["timeline"]["key_signature"],[dict(at=[0,1],fifths=-1,mode="minor")])
+            self.assertNotIn("key-mode-conflict",[n["code"] for n in r.notices])
+        with self.assertRaisesRegex(ConversionError,"Conflicting key"):parse((-1,"minor"),(0,"minor"))
+
     def test_invalid_or_unsupported_xml_rejected(self):
         cases=[b"<bad",b"<score-timewise/>",b'<!DOCTYPE score-partwise [<!ENTITY x "value">]><score-partwise/>',
                xml_score('<attributes><transpose><chromatic>2</chromatic></transpose></attributes>'),

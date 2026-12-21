@@ -94,6 +94,9 @@ parts, use that agreed span and issue `partial-measure-inferred`. When spans
 are empty or disagree and the maximum is shorter than nominal, pad to nominal
 and issue `measure-padding-inferred`. These are documented inferences, not a
 claim that every underspecified score has a unique interpretation.
+When parts share a key signature but label its mode differently, the fifths are
+kept, the mode is omitted and `key-mode-conflict` is reported. Different
+signatures in different parts are still rejected.
 Output does not infer graphical notation
 types, tuplets, articulation, lyrics, dynamics or score layout. Note duration
 remains precise even when display notation is not defined.

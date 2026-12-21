@@ -399,6 +399,26 @@ def parse_part(part, instruments, report):
     return result
 
 
+def merge_key(markers, modes, at, fields):
+    """Merge one part's key marker. Fifths must agree; mode is only a label.
+
+    Editors often label the mode differently per part under one signature.
+    The written accidentals are then unambiguous, so collect the labels and
+    let settle_key_modes decide independently of part order.
+    """
+    merge_marker(markers,at,{"fifths":fields["fifths"]},"key")
+    modes.setdefault(at,set())
+    if "mode" in fields:modes[at].add(fields["mode"])
+
+
+def settle_key_modes(markers, modes, report):
+    for at,labels in sorted(modes.items()):
+        if len(labels)==1:
+            markers[at]=dict(markers[at],mode=next(iter(labels)))
+        elif labels:
+            report.add("key-mode-conflict",f"Parts label the mode differently at quarter-note {at} under one key signature; mode omitted, fifths retained.","/timeline/key_signature")
+
+
 def import_musicxml(data,identifier="imported-musicxml"):
     root=xml_root(data);report=Report("musicxml-4.0-partwise","omc/0.4")
     parts=root.findall("part")
@@ -443,12 +463,15 @@ def import_musicxml(data,identifier="imported-musicxml"):
         if span==0 and i<count-1:raise ConversionError("Empty implicit measure has ambiguous length")
         offsets.append(base);base+=span
     meter,tempo,key={},{},{}
+    key_modes={}
     targets={"meter":meter,"tempo":tempo,"key":key}
     voices={};events=[];pending={}
     for pi,(pid,measures) in enumerate(parsed,1):
         for mi,m in enumerate(measures):
             offset=offsets[mi]
-            for name,at,fields in m["markers"]:merge_marker(targets[name],offset+at,fields,name)
+            for name,at,fields in m["markers"]:
+                if name=="key":merge_key(key,key_modes,offset+at,fields)
+                else:merge_marker(targets[name],offset+at,fields,name)
             for onset,duration,v,payload,ties in m["events"]:
                 vid=f"p{pi}:v{v}"
                 if vid not in voices:
@@ -470,6 +493,7 @@ def import_musicxml(data,identifier="imported-musicxml"):
                         if pending_key in pending:raise ConversionError("Overlapping ties in same voice/pitch")
                         pending[pending_key]=event
     if pending:raise ConversionError("Unclosed MusicXML tie")
+    settle_key_modes(key,key_modes,report)
     if any(v.get("instrument_hint") for v in voices.values()):
         report.add("part-name-hint","Part names imported as non-authoritative instrument hints, not instrument assignments.",category="inference")
     report.add("xml-identity","Identifiers generated per part/voice; tie chains joined into single events.",category="normalisation")
