@@ -75,6 +75,9 @@ python omc_convert.py musicxml-import phrase.musicxml phrase-xml.omc.json
 See the profile for supported features, limitations and the proposed optional
 velocity extension. The core schema is unchanged.
 
+An [independent MusicXML 4.0 XSD regression gate](docs/musicxml-xsd-validation.md)
+runs in CI, including 100 reproducibly generated scores and negative controls.
+
 ## Earlier drafts
 
 The original 0.2 [schema](schema/0.2/schema.json) and [example](examples/example-phrase.omc.json), and 0.3 [schema](schema/0.3/schema.json) and [example](examples/example-phrase-0.3.omc.json), remain available unchanged. See the [migration rules](schema/0.4/README.md#migrating-from-03) and [changelog](CHANGELOG.md). Drafts are not interchangeable: use the schema matching the document's `spec`. Compatibility and migration are goals for the path to 1.0, not guarantees across experimental 0.x versions.
