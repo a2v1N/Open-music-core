@@ -39,4 +39,4 @@ The reference CLI uses the Draft 2020-12 schema first and runs exact rational an
 3. If a fraction is unreduced, reduce it without changing its value. Resolve ID and voice references using the original musical context. Correct contradictory event kinds/payloads and remove conflicting derivative fields from the core; relocate non-authoritative metadata to a namespaced extension if needed. Resolve timeline conflicts explicitly instead of guessing the intended meter or tempo. Revalidate.
 4. Do not infer missing musical data, discard extension information or silently resolve conflicting claims.
 
-Still open: canonical serialization/hashing, full tuning and extension registry contracts, automatic migration tooling, and MIDI/MusicXML interoperability profiles with explicit loss reporting.
+Still open: canonical serialization/hashing, full tuning and extension registry contracts, automatic migration tooling, and complete MIDI/MusicXML interoperability. A scoped [reference interchange profile](../../docs/interchange.md) now provides bidirectional conversion with explicit loss reporting; it is not part of the core schema.

@@ -8,6 +8,8 @@
 - Semantic rules: schema/0.4/README.md
 - Reference validator: python omc_validate.py examples/example-phrase-0.4.omc.json
 - Tests: python -m unittest discover -s tests -p 'test_*.py' -v
+- Reference interchange: docs/interchange.md
+- Converter: python omc_convert.py --help
 - Feedback: https://github.com/a2v1N/Open-music-core/issues/1
 - Contribution rules: CONTRIBUTING.md
 

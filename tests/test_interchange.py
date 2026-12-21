@@ -1,0 +1,330 @@
+"""Executable interoperability and failure-policy tests for both profiles."""
+import copy
+from decimal import Decimal
+from fractions import Fraction
+import json
+from pathlib import Path
+import struct
+import subprocess
+import sys
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+
+from omc_validate import ROOT, load_document, validate_document
+from omc_interop import ConversionError
+from omc_interop.common import frac, kind
+from omc_interop.midi import export_midi, import_midi, pitch_number, MIDI_EXTENSION
+from omc_interop.musicxml import export_musicxml, import_musicxml
+
+
+def score(events,voices=None):
+    return dict(spec="open-music-core/0.4",id="fixture",
+                timeline=dict(meter=[dict(at=[0,1],numerator=4,denominator=4)],
+                              tempo=[dict(at=[0,1],bpm=[120,1],beat=[1,1])]),
+                voices=voices or [{"id":"v1"}],events=events)
+
+
+def note(identifier="a",at=(0,1),duration=(1,1),step="C",octave=4,alter=None,voice="v1"):
+    pitch=dict(step=step,octave=octave)
+    if alter is not None:pitch["alter"]=list(alter)
+    return dict(id=identifier,voice=voice,at=list(at),duration=list(duration),kind="note",pitch=pitch)
+
+
+def rest(identifier="r",at=(0,1),duration=(1,1),voice="v1"):
+    return dict(id=identifier,voice=voice,at=list(at),duration=list(duration),kind="rest")
+
+
+def drum(identifier="d",at=(0,1),duration=(1,1),sound="midi-percussion:38",voice="v1"):
+    return dict(id=identifier,voice=voice,at=list(at),duration=list(duration),kind="unpitched",unpitched=dict(sound=sound))
+
+
+def signature(doc,midi=False):
+    def pitch(e):
+        if "pitch" in e:
+            p=e["pitch"]
+            return pitch_number(p) if midi else (p["step"],p["octave"],frac(p.get("alter",[0,1])))
+        if "unpitched" in e:return e["unpitched"]["sound"]
+        return ""
+    return sorted((frac(e["at"]),frac(e["duration"]),kind(e),pitch(e)) for e in doc["events"])
+
+
+def midi_file(track_bytes,division=480,fmt=0):
+    # Independent fixture constructor; does not use converter's track/VLQ writer.
+    return b"MThd"+struct.pack(">IHHH",6,fmt,1,division)+b"MTrk"+struct.pack(">I",len(track_bytes))+track_bytes
+
+
+def xml_score(measure_content,attrs=''):
+    return ('<?xml version="1.0" encoding="UTF-8"?>'
+            '<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Solo</part-name>'
+            '</score-part></part-list><part id="P1"><measure number="1" '+attrs+'>'+measure_content+
+            '</measure></part></score-partwise>').encode()
+
+
+def note_xml(body, duration="4", extra=""):
+    return "<note>"+body+"<duration>"+duration+"</duration>"+extra+"</note>"
+
+
+class MIDIInterchange(unittest.TestCase):
+    def test_original_example_roundtrip_and_tempo_loss(self):
+        doc=load_document(ROOT/"examples/example-phrase-0.4.omc.json")
+        data,r=export_midi(doc);other,i=import_midi(data)
+        self.assertEqual(signature(doc,True),signature(other,True))
+        self.assertEqual(validate_document(other),[])
+        self.assertEqual(other["timeline"]["key_signature"],doc["timeline"]["key_signature"])
+        self.assertEqual(frac(other["timeline"]["tempo"][0]["bpm"]),Fraction(60_000_000,666667))
+        self.assertIn("tempo-quantisation",[n["code"] for n in r.notices])
+        self.assertIn("extension-not-exported",[n["code"] for n in r.notices])
+
+    def test_septuplets_exact(self):
+        doc=score([note(str(i),at=(i,7),duration=(1,7)) for i in range(7)])
+        doc["events"][0]["at"]=[0,1]
+        data,_=export_midi(doc);result,_=import_midi(data)
+        self.assertEqual(struct.unpack(">H",data[12:14])[0]%7,0)
+        self.assertEqual(signature(result,True),signature(doc,True))
+
+    def test_polyphonic_voices_and_percussion(self):
+        doc=score([note("m",duration=(2,1)),note("h",step="E",voice="v2"),drum("d",at=(1,1),voice="v3")],
+                  [{"id":"v1"},{"id":"v2"},{"id":"v3"}])
+        data,_=export_midi(doc);result,_=import_midi(data)
+        self.assertEqual(signature(result,True),signature(doc,True))
+        self.assertEqual(len(result["voices"]),3)
+
+    def test_tempo_and_meter_changes(self):
+        doc=score([note(duration=(6,1))])
+        doc["timeline"]["tempo"].append(dict(at=[3,2],bpm=[100,1],beat=[3,2]))
+        doc["timeline"]["meter"].append(dict(at=[4,1],numerator=6,denominator=8))
+        data,_=export_midi(doc);result,_=import_midi(data)
+        self.assertEqual(result["timeline"]["meter"],doc["timeline"]["meter"])
+        self.assertEqual(result["timeline"]["tempo"][1],dict(at=[3,2],bpm=[150,1],beat=[1,1]))
+
+    def test_explicit_rest_report(self):
+        doc=score([rest(duration=(2,1)),note(at=(2,1))])
+        data,r=export_midi(doc);result,_=import_midi(data)
+        self.assertEqual(len(result["events"]),1)
+        self.assertEqual(result["events"][0]["at"],[2,1])
+        self.assertIn("rest-not-explicit",[n["code"] for n in r.notices])
+
+    def test_unsupported_microtone_fails(self):
+        with self.assertRaisesRegex(ConversionError,"no pitch rounding"):
+            export_midi(score([note(alter=(-1,2))]))
+
+    def test_enharmonic_loss_and_integer_pitch(self):
+        doc=score([note(step="D",alter=(-1,1))])
+        data,r=export_midi(doc);d,_=import_midi(data)
+        self.assertEqual(d["events"][0]["pitch"],dict(step="C",octave=4,alter=[1,1]))
+        self.assertIn("enharmonic-spelling",[n["code"] for n in r.notices])
+
+    def test_velocity_preserved(self):
+        doc=score([note()])
+        doc["extensions"]={MIDI_EXTENSION:{"events":{"a":{"velocity":97}}}}
+        data,r=export_midi(doc);d,_=import_midi(data)
+        self.assertEqual(d["extensions"][MIDI_EXTENSION]["events"]["e1"]["velocity"],97)
+        self.assertNotIn("default-velocity",[n["code"] for n in r.notices])
+
+    def test_independent_smf_running_status(self):
+        # 480 PPQ; one C4 note 240 ticks, next E4 after 120 ticks.
+        data=midi_file(bytes.fromhex("00ff510307a120 00903c46 81703c00 784040 81704000 00ff2f00"))
+        d,r=import_midi(data)
+        self.assertEqual(signature(d,True),[(Fraction(0),Fraction(1,2),"note",60),(Fraction(3,4),Fraction(1,2),"note",64)])
+        self.assertIn("default-meter",[n["code"] for n in r.notices])
+
+    def test_exact_boundary_same_note(self):
+        doc=score([note("a"),note("b",at=(1,1))])
+        self.assertEqual(signature(import_midi(export_midi(doc)[0])[0],True),signature(doc,True))
+
+    def test_same_pitch_overlap_rejected(self):
+        with self.assertRaisesRegex(ConversionError,"Overlapping"):
+            export_midi(score([note("a",duration=(2,1)),note("b",at=(1,1))]))
+
+    def test_pitch_bend_rejected(self):
+        data=midi_file(bytes.fromhex("00e00040 00ff2f00"))
+        with self.assertRaisesRegex(ConversionError,"Pitch bend"):import_midi(data)
+
+    def test_sustain_rejected(self):
+        data=midi_file(bytes.fromhex("00b0407f 00ff2f00"))
+        with self.assertRaisesRegex(ConversionError,"controller 64"):import_midi(data)
+
+    def test_invalid_midi_rejected(self):
+        cases=[b"bad",midi_file(bytes.fromhex("00903c40 00ff2f00")),midi_file(bytes.fromhex("00803c40 00ff2f00")),
+               midi_file(bytes.fromhex("00ff2f00"),division=0xe728),midi_file(bytes.fromhex("00ff2f00"),fmt=2),
+               midi_file(bytes.fromhex("8080808000ff2f00"))]
+        for data in cases:
+            with self.subTest(data=data):
+                with self.assertRaises(ConversionError):import_midi(data)
+
+    def test_exact_grid_unrepresentable(self):
+        with self.assertRaisesRegex(ConversionError,"Exact time grid"):
+            export_midi(score([note(duration=(1,32771))]))
+
+    def test_unknown_percussion_rejected(self):
+        with self.assertRaisesRegex(ConversionError,"no instrument guessed"):
+            export_midi(score([drum(sound="unknown instrument")]))
+
+    def test_invalid_meter_rejected(self):
+        d=score([note()]);d["timeline"]["meter"][0]["denominator"]=3
+        with self.assertRaisesRegex(ConversionError,"power-of-two"):export_midi(d)
+
+
+class XMLInterchange(unittest.TestCase):
+    def test_original_example_roundtrip(self):
+        d=load_document(ROOT/"examples/example-phrase-0.4.omc.json")
+        xml,r=export_musicxml(d);actual,i=import_musicxml(xml)
+        self.assertEqual(signature(actual),signature(d))
+        self.assertEqual(actual["timeline"],d["timeline"])
+        self.assertEqual(validate_document(actual),[])
+
+    def test_independent_reviewer_files(self):
+        root=ROOT/"tests/claude-review/out"
+        d,_=import_musicxml((root/"example-phrase.musicxml").read_bytes())
+        self.assertEqual(len(d["events"]),3)
+        k,_=import_musicxml((root/"koron.musicxml").read_bytes())
+        self.assertEqual(k["events"][0]["pitch"]["alter"],[-1,2])
+
+    def test_microtones_enharmonic_and_septuplet(self):
+        d=score([note("a",duration=(1,7),step="E",alter=(-1,2)),
+                 note("b",at=(1,7),duration=(2,7),step="D",alter=(-1,1))])
+        xml,_=export_musicxml(d)
+        self.assertIn(b"<alter>-0.5</alter>",xml)
+        actual,_=import_musicxml(xml)
+        self.assertEqual(signature(actual),signature(d))
+
+    def test_nonterminating_alter_rejected(self):
+        with self.assertRaisesRegex(ConversionError,"decimal cannot exactly encode"):
+            export_musicxml(score([note(alter=(1,3))]))
+
+    def test_octave_minus_one_rejected(self):
+        with self.assertRaisesRegex(ConversionError,"octave must be 0..9"):
+            export_musicxml(score([note(octave=-1)]))
+
+    def test_tie_over_two_bars_and_polyphony(self):
+        d=score([note("tie",at=(3,1),duration=(6,1),step="D"),note("overlap",at=(4,1),duration=(2,1),step="G")])
+        xml,r=export_musicxml(d)
+        self.assertIn(b'type="start"',xml);self.assertIn(b'type="stop"',xml)
+        self.assertEqual(signature(import_musicxml(xml)[0]),signature(d))
+        self.assertIn("voice-split",[n["code"] for n in r.notices])
+
+    def test_unpitched_explicit_rest_and_two_voices(self):
+        d=score([rest(duration=(2,1)),note(at=(2,1)),drum("d",at=(1,1),sound="snare",voice="v2")],
+                [{"id":"v1"},{"id":"v2"}])
+        xml,_=export_musicxml(d);result,_=import_musicxml(xml)
+        self.assertEqual(signature(result),signature(d))
+
+    def test_rest_cross_bar_is_reported(self):
+        d=score([rest(at=(3,1),duration=(3,1))])
+        xml,r=export_musicxml(d);actual,_=import_musicxml(xml)
+        self.assertEqual(sum(frac(e["duration"]) for e in actual["events"]),Fraction(3))
+        self.assertIn("split-rest",[n["code"] for n in r.notices])
+
+    def test_timeline_interior_tempo_and_key_cut(self):
+        d=score([note(duration=(7,1))])
+        d["timeline"]["tempo"].append(dict(at=[3,2],bpm=[80,1],beat=[3,2]))
+        d["timeline"]["key_signature"]=[dict(at=[2,1],fifths=-2,mode="minor")]
+        d["timeline"]["meter"].append(dict(at=[4,1],numerator=3,denominator=4))
+        xml,r=export_musicxml(d);actual,_=import_musicxml(xml)
+        self.assertEqual(signature(actual),signature(d))
+        self.assertEqual(actual["timeline"]["meter"],d["timeline"]["meter"])
+        self.assertEqual(actual["timeline"]["key_signature"],d["timeline"]["key_signature"])
+        self.assertEqual(actual["timeline"]["tempo"][1],dict(at=[3,2],bpm=[120,1],beat=[1,1]))
+        self.assertIn(b'sound="yes"',xml)
+
+    def test_independent_chord_backup_forward_and_tempo(self):
+        attr='<attributes><divisions>4</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>'
+        a=note_xml('<pitch><step>C</step><octave>4</octave></pitch>',extra='<voice>1</voice>')
+        b='<note><chord/><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice></note>'
+        c=note_xml('<rest/>',extra='<voice>2</voice>')
+        direction='<direction><direction-type><words>Fast</words></direction-type><offset sound="yes">2</offset><sound tempo="60"/></direction>'
+        data=xml_score(attr+direction+a+b+'<backup><duration>4</duration></backup>'+c+'<forward><duration>12</duration></forward>')
+        d,_=import_musicxml(data)
+        self.assertEqual(len(d["events"]),3)
+        self.assertTrue(all(e["at"]==[0,1] for e in d["events"]))
+        self.assertEqual(len(d["voices"]),2)
+        self.assertEqual(d["timeline"]["tempo"][1]["at"],[1,2])
+
+    def test_playback_offset_rule(self):
+        d,_=import_musicxml(xml_score('<attributes><divisions>4</divisions></attributes>'
+                '<direction><direction-type><words>Tempo</words></direction-type><offset>2</offset><sound tempo="60"/></direction>'
+                +note_xml('<pitch><step>C</step><octave>4</octave></pitch>')))
+        self.assertEqual(d["timeline"]["tempo"],[dict(at=[0,1],bpm=[60,1],beat=[1,1])])
+
+    def test_tempo_metronome_fallback_dotted(self):
+        d,_=import_musicxml(xml_score('<attributes><divisions>4</divisions></attributes>'
+               '<direction><direction-type><metronome><beat-unit>quarter</beat-unit><beat-unit-dot/><per-minute>80</per-minute></metronome></direction-type></direction>'
+               +note_xml('<pitch><step>C</step><octave>4</octave></pitch>')))
+        self.assertEqual(d["timeline"]["tempo"][0]["bpm"],[120,1])
+
+    def test_empty_source_score(self):
+        d=score([]);xml,_=export_musicxml(d);actual,_=import_musicxml(xml)
+        self.assertEqual(actual["events"],[])
+        self.assertEqual(actual["timeline"],d["timeline"])
+
+    def test_invalid_or_unsupported_xml_rejected(self):
+        cases=[b"<bad",b"<score-timewise/>",b'<!DOCTYPE score-partwise [<!ENTITY x "value">]><score-partwise/>',
+               xml_score('<attributes><transpose><chromatic>2</chromatic></transpose></attributes>'),
+               xml_score('<note><grace/><pitch><step>C</step><octave>4</octave></pitch></note>'),
+               xml_score('<backup><duration>1</duration></backup>'),
+               xml_score('<barline><repeat direction="backward"/></barline>'),
+               xml_score(note_xml('<pitch><step>C</step><octave>4</octave></pitch>',extra='<tie type="stop"/>')),
+               xml_score('<attributes><divisions>0</divisions></attributes>')]
+        for data in cases:
+            with self.subTest(data=data):
+                with self.assertRaises(ConversionError):import_musicxml(data)
+
+
+class ExactNumberInterchange(unittest.TestCase):
+    def test_integral_decimal_input(self):
+        d=score([note(octave=Decimal("4.0"))])
+        d["timeline"]["meter"][0].update(numerator=Decimal("4.0"),denominator=Decimal("4.0"))
+        d["timeline"]["key_signature"]=[dict(at=[0,1],fifths=Decimal("-2.0"),mode="minor")]
+        self.assertEqual(validate_document(d),[])
+        m,_=import_midi(export_midi(d)[0])
+        x,_=import_musicxml(export_musicxml(d)[0])
+        self.assertEqual(signature(m,True),signature(d,True))
+        self.assertEqual(signature(x),signature(d))
+        self.assertEqual(x["timeline"],d["timeline"])
+        self.assertEqual(m["timeline"],d["timeline"])
+
+    def test_sound_playback_jump_rejected(self):
+        with self.assertRaisesRegex(ConversionError,"Playback jumps"):
+            import_musicxml(xml_score('<sound dacapo="yes"/>'))
+
+    def test_sound_offset_overrides_direction_offset(self):
+        d,_=import_musicxml(xml_score('<attributes><divisions>4</divisions></attributes>'
+          '<direction><direction-type><words>Tempo</words></direction-type>'
+          '<offset sound="yes">1</offset><sound tempo="60"><offset>3</offset></sound></direction>'
+          +note_xml('<pitch><step>C</step><octave>4</octave></pitch>')))
+        self.assertEqual(d["timeline"]["tempo"][1]["at"],[3,4])
+
+
+class CLIInterchange(unittest.TestCase):
+    def run_cli(self,*args):
+        return subprocess.run([sys.executable,str(ROOT/"omc_convert.py"),*map(str,args)],capture_output=True,text=True)
+
+    def test_all_four_directions_and_report(self):
+        with tempfile.TemporaryDirectory() as temp:
+            t=Path(temp);source=ROOT/"examples/example-phrase-0.4.omc.json"
+            for name,ext in [("midi","mid"),("musicxml","musicxml")]:
+                file=t/("score."+ext);output=t/(name+".omc.json")
+                r=self.run_cli(name+"-export",source,file)
+                self.assertEqual(r.returncode,0,r.stderr)
+                report=json.loads((t/(file.name+".loss.json")).read_text())
+                self.assertTrue(report["notices"])
+                r=self.run_cli(name+"-import",file,output)
+                self.assertEqual(r.returncode,0,r.stderr)
+                self.assertEqual(validate_document(load_document(output)),[])
+                self.assertTrue((t/(output.name+".loss.json")).is_file())
+
+    def test_refuse_overwrite_and_failed_convert(self):
+        with tempfile.TemporaryDirectory() as temp:
+            t=Path(temp);source=t/"bad.json";source.write_text("not json")
+            output=t/"test.mid"
+            r=self.run_cli("midi-export",source,output)
+            self.assertEqual(r.returncode,1);self.assertFalse(output.exists())
+            output.write_bytes(b"original")
+            r=self.run_cli("midi-export",source,output)
+            self.assertEqual(r.returncode,1);self.assertIn("overwrite",r.stderr)
+            self.assertEqual(output.read_bytes(),b"original")
+
+
+if __name__=="__main__":
+    unittest.main()
