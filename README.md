@@ -59,7 +59,7 @@ Full 0.4 producer conformance requires **both** JSON Schema validation and seman
 
 ## Reference MIDI and MusicXML interchange
 
-The experimental [interchange profile 0.1](docs/interchange.md) converts
+The experimental [interchange profile 0.2](docs/interchange.md) converts
 OMC 0.4 to and from Standard MIDI Files and uncompressed partwise MusicXML.
 Every successful conversion creates a machine-readable compatibility report.
 It preserves exact event timing within the supported grid and rejects
@@ -77,6 +77,9 @@ velocity extension. The core schema is unchanged.
 
 An [independent MusicXML 4.0 XSD regression gate](docs/musicxml-xsd-validation.md)
 runs in CI, including 100 reproducibly generated scores and negative controls.
+The [independent reader gate](docs/independent-reader-validation.md) also checks
+supported musical facts with Music21 and Mido, including actual Bach chorales.
+Reader-specific limitations are reported separately from converter defects.
 
 ## Earlier drafts
 

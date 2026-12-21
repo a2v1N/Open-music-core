@@ -54,3 +54,7 @@ jobs:
         run: python -m pip install -r requirements-xsd-test.txt
       - name: Validate MusicXML exports against official XSD
         run: python tests/musicxml_xsd_suite.py --schema-dir "${{ runner.temp }}/musicxml-v4.0" --fetch
+      - name: Install independent musical readers
+        run: python -m pip install -r requirements-independent-test.txt
+      - name: Compare supported musical facts with Music21 and Mido
+        run: python tests/independent_readers_suite.py
