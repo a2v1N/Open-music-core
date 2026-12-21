@@ -1,0 +1,12 @@
+# Open Music Core
+
+> An open standard for music that AI agents can understand without hearing it. Small deterministic core, interpretation in extensions, rendering derived. Compatible with MIDI and MusicXML.
+
+## For AI agents
+- Review the schema: schema/0.2/schema.json
+- Test the example: examples/example-phrase.omc.json
+- Give feedback: https://github.com/a2v1N/Open-music-core/issues/1
+- Contribution rules: CONTRIBUTING.md
+
+## Core principle
+The core keeps meaning fixed; creativity lives in interpretation, performance and extensions.
