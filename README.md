@@ -2,7 +2,7 @@
 
 ## An open standard for music that AI agents can understand — without hearing it
 
-**Draft specification, version 0.1**
+**Draft specification, version 0.2**
 
 A musical note has a shared meaning for the human ear. People differ in taste, feeling and interpretation, but they all hear the same note as the same note.
 
@@ -72,3 +72,12 @@ Every file carries the standard's version number, so future development never br
 ## Golden rule
 
 The winning standard is not the most complete one. It is simple, open, ships with ready tools, and stays compatible with MIDI and MusicXML.
+
+
+## Current version: 0.2
+
+- Schema (raw): https://raw.githubusercontent.com/a2v1N/Open-music-core/main/schema/0.2/schema.json
+- Example (raw): https://raw.githubusercontent.com/a2v1N/Open-music-core/main/examples/example-phrase.omc.json
+- RFC feedback: https://github.com/a2v1N/Open-music-core/issues/1
+
+0.2 core rules: exact rational time, stable event and voice ids, explicit tonality mode, one source of truth for pitch (MIDI and frequency are derived), interpretation only in extensions.
