@@ -1,10 +1,12 @@
 # Open Music Core
 
-## An open standard for music that AI agents can understand — without hearing it
+## A publicly available music specification for music that AI agents can understand — without hearing it
 
-**Current draft: 0.4 (conformance revision)** · [MIT licence](LICENSE) · [Open RFC](https://github.com/a2v1N/Open-music-core/issues/1)
+**Current draft: 0.4 (conformance revision)** · [Non-commercial licence](LICENSE) · [Open RFC](https://github.com/a2v1N/Open-music-core/issues/1)
 
 Open Music Core represents the shared, explicit structure of music as data so agents can read, reason about and exchange musical ideas without needing audio input. Sound, performance and interpretation are related but distinct.
+
+Copyright (c) 2026 Arvin Nazari-moghaddam. Non-commercial use is free; commercial use requires prior written permission. Earlier MIT grants remain valid.
 
 ## Core principle
 
