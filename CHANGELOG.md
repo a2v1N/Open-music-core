@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased — reference interchange profile 0.3 and agent benchmark
+
+- MusicXML import writes out repeats and numbered endings, and rejects unclear
+  ones. Written da capo/dal segno text is now rejected instead of ignored.
+- Keep grace notes in the optional `omc.grace/0.1` extension, in both directions.
+  Cue notes keep their time but are not sounded.
+- Accept parts that label the mode differently under the same key signature.
+- Together: 484 of 585 real scores import, up from 193. See `tests/corpus_import_survey.py`.
+- Add `benchmark/`, a paired test of whether language models read OMC better
+  than ABC or MusicXML. No model results are recorded yet.
+- No changes to any core schema or historical example.
+
 ## Unreleased — licensing
 
 - License the specification, schemas, examples and documentation under CC BY 4.0,

@@ -37,7 +37,7 @@ transitive dependencies are resolved for each Python version.
 These are 256 passing **expectations**, not 256 compatible files. The ten Music21
 rejections are actual external-reader incompatibilities deliberately retained in
 the report; the two MIDI rejections are intentional OMC profile boundaries.
-The separate official XSD suite still accepts 111 valid XML documents and
+The separate official XSD suite still accepts 112 valid XML documents and
 rejects three negative controls. The base suite grows from 58 to 62 tests.
 
 The Music21 checks compare sounding note onset/duration, written step/octave and
@@ -91,7 +91,7 @@ explicit events. No new core fields or extension requirements were introduced.
 ## Remaining work
 
 Independent score-editor/DAW import and re-export, wider licensed repertoire,
-complex repeat/transposition and grace-note profiles, tuned and performance MIDI,
+playback-jump and transposition profiles, tuned and performance MIDI,
 arbitrary microtonal readers, engraving, audio playback, and provenance of
 source arrangement/transforms remain open. This milestone does not certify
 all music or tools and does not change OMC to satisfy one reader's limitations.

@@ -22,7 +22,7 @@ class Report:
         counts = {}
         for item in self.notices:
             counts[item["category"]] = counts.get(item["category"], 0) + 1
-        return dict(profile="omc-0.4-interchange/0.2", source=self.source, target=self.target,
+        return dict(profile="omc-0.4-interchange/0.3", source=self.source, target=self.target,
                     counts=counts, notices=self.notices)
 
 

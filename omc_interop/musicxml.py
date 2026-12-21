@@ -1,7 +1,8 @@
 """Uncompressed MusicXML score-partwise interchange profile.
 
 Exact rational score timing and finite-decimal chromatic alterations.
-No score engraving, repeat expansion, or inferred transposition.
+Repeats become linear time and grace notes an extension. No score engraving
+or inferred transposition.
 """
 from collections import Counter
 from fractions import Fraction
@@ -11,6 +12,7 @@ import xml.etree.ElementTree as ET
 from .common import (ConversionError, Report, baseline_losses, exact_grid, frac,
                      kind, make_document, merge_marker, pair, require_valid,
                      ticks, times, voice_groups)
+from .repeats import agreed_marks, play_order
 
 BEAT_LENGTHS = {"whole":Fraction(4), "half":Fraction(2), "quarter":Fraction(1),
                 "eighth":Fraction(1,2), "16th":Fraction(1,4), "32nd":Fraction(1,8),
@@ -18,6 +20,9 @@ BEAT_LENGTHS = {"whole":Fraction(4), "half":Fraction(2), "quarter":Fraction(1),
 MAX_DIVISIONS = 1_000_000
 MAX_MEASURES = 10000
 MAX_LANE_MEASURES = 100000
+JUMP_TEXT = re.compile(r"\bD\.?\s?[CS]\b|\b[Dd]a\s+[Cc]apo\b|\b[Dd]al\s+[Ss]egno\b|\bDA\s+CAPO\b|\bDAL\s+SEGNO\b")
+GRACE_EXTENSION = "omc.grace/0.1"
+GRACE_TYPES = {"breve", "long", "maxima", "256th", "512th", "1024th", *BEAT_LENGTHS}
 SPACER_ID = re.compile(r"omc-spacer-P[0-9]+-M[0-9]+-V[0-9]+-N[0-9]+")
 
 
@@ -115,9 +120,51 @@ def split_segments(events,bounds,report):
     return result
 
 
+def grace_groups(doc, report):
+    """Validated grace groups keyed by the event they precede."""
+    extension=doc.get("extensions",{}).get(GRACE_EXTENSION)
+    if extension is None:return {}
+    if set(extension)!={"groups"} or not isinstance(extension["groups"],list):
+        raise ConversionError(f"{GRACE_EXTENSION} must contain exactly a groups list")
+    events={e["id"]:e for e in doc["events"]}; result={}
+    for i,group in enumerate(extension["groups"]):
+        path=f"/extensions/{GRACE_EXTENSION}/groups/{i}"
+        if not isinstance(group,dict) or set(group)-{"before","voice","at","notes"} or not isinstance(group.get("notes"),list) or not group["notes"]:
+            raise ConversionError(f"{path}: expected notes and optional before, voice, at")
+        for item in group["notes"]:
+            if (not isinstance(item,dict) or set(item)-{"pitches","slash","type"} or not isinstance(item.get("pitches"),list) or not item["pitches"]
+                    or not isinstance(item.get("slash",False),bool) or item.get("type","eighth") not in GRACE_TYPES):
+                raise ConversionError(f"{path}: invalid grace note")
+            # The core schema and semantic rules define what a pitch is.
+            probe=dict(spec=doc["spec"],id="grace",timeline=doc["timeline"],
+                       events=[dict(id=str(n),at=[0,1],duration=[1,1],pitch=p) for n,p in enumerate(item["pitches"])])
+            require_valid(probe)
+            for p in item["pitches"]:
+                if not 0<=p["octave"]<=9:raise ConversionError("MusicXML octave must be 0..9; OMC octave -1 is outside this profile")
+                decimal_string(frac(p.get("alter",[0,1])))
+        before=group.get("before")
+        if before is None:
+            report.add("grace-not-exported","Grace group has no following event to attach to.",path)
+        elif before not in events or kind(events[before])=="rest" or before in result:
+            raise ConversionError(f"{path}: before must name one sounding event, once")
+        else:
+            result[before]=group["notes"]
+            if "at" in group and group["at"]!=events[before]["at"]:
+                report.add("grace-position","Grace group was written before a barline or rest; exported directly before its event.",path)
+    return result
+
+
+def write_pitch(node, pitch_value):
+    pitch=element(node,"pitch");element(pitch,"step",pitch_value["step"])
+    alter=frac(pitch_value.get("alter",[0,1]))
+    if alter:element(pitch,"alter",decimal_string(alter))
+    element(pitch,"octave",int(pitch_value["octave"]))
+
+
 def export_musicxml(doc):
     require_valid(doc); report=Report("omc/0.4","musicxml-4.0-partwise")
-    baseline_losses(doc,report,"MusicXML")
+    baseline_losses(doc,report,"MusicXML",(GRACE_EXTENSION,))
+    graces=grace_groups(doc,report)
     bounds=measure_bounds(doc,report)
     grid=exact_grid([*times(doc),*(v for a,b,_ in bounds for v in (a,b))],MAX_DIVISIONS)
     # Reject pitch decimals that cannot be represented exactly.
@@ -207,13 +254,17 @@ def export_musicxml(doc):
                 for _,_,lo,hi,e,stop_tie,start_tie in sorted(
                         by_measure.get((mi,lane),[]),key=lambda seg:(seg[2],seg[4]["id"])):
                     spacer(lo-cursor,lane)
+                    for item in graces.get(e["id"],[]) if not stop_tie else []:
+                        for i,p in enumerate(item["pitches"]):
+                            g=element(measure,"note")
+                            element(g,"grace",**({"slash":"yes"} if item.get("slash") else {}))
+                            if i:element(g,"chord")
+                            write_pitch(g,p)
+                            element(g,"voice",lane)
+                            if "type" in item:element(g,"type",item["type"])
                     n=element(measure,"note")
                     k=kind(e)
-                    if k=="note":
-                        pitch=element(n,"pitch");element(pitch,"step",e["pitch"]["step"])
-                        alter=frac(e["pitch"].get("alter",[0,1]))
-                        if alter:element(pitch,"alter",decimal_string(alter))
-                        element(pitch,"octave",int(e["pitch"]["octave"]))
+                    if k=="note":write_pitch(n,e["pitch"])
                     elif k=="rest":element(n,"rest")
                     else:element(n,"unpitched")
                     element(n,"duration",ticks(hi-lo,grid))
@@ -291,7 +342,7 @@ def parse_part(part, instruments, report):
     div=Fraction(1); meter_length=Fraction(4); result=[]; discarded=Counter(); spacers=0
     for mi,measure in enumerate(part.findall("measure")):
         if mi>=MAX_MEASURES:raise ConversionError("MusicXML profile exceeds 10000 measures")
-        cursor=Fraction(0); high=Fraction(0); last=None; events=[]; markers=[]
+        cursor=Fraction(0); high=Fraction(0); last=None; events=[]; markers=[]; graces=[]
         nominal=meter_length
         for node in measure:
             tag=node.tag
@@ -328,8 +379,26 @@ def parse_part(part, instruments, report):
                 if cursor<0:raise ConversionError("MusicXML backup crosses measure start")
                 high=max(high,cursor);last=None
             elif tag=="note":
-                if node.find("grace") is not None or node.find("cue") is not None:
-                    raise ConversionError("Grace/cue notes require a separate profile; not silently discarded")
+                grace=node.find("grace")
+                if node.find("cue") is not None:
+                    # Cue notes show another player's music; they are not this part's sound.
+                    discarded["cue note"]+=1
+                    if grace is None:
+                        if node.find("chord") is None:
+                            cursor+=number(node.findtext("duration"),"cue duration")/div
+                            high=max(high,cursor)
+                        last=None
+                    continue
+                if grace is not None:
+                    payload=note_payload(node,instruments,report)
+                    if payload["kind"]!="note":raise ConversionError("Only pitched grace notes are supported")
+                    graces.append(dict(at=cursor,order=len(events),voice=node.findtext("voice","1"),pitch=payload["pitch"],
+                                       chord=node.find("chord") is not None,slash=grace.get("slash")=="yes",
+                                       type=node.findtext("type"),tied=any(t.get("type")=="start" for t in node.findall("tie"))))
+                    for name in set(grace.attrib)-{"slash"}:discarded["grace "+name]+=1
+                    for child in node:
+                        if child.tag not in ("grace","pitch","voice","chord","tie","type"):discarded[child.tag]+=1
+                    continue
                 duration=number(node.findtext("duration"),"note duration")/div
                 if duration<=0:raise ConversionError("MusicXML note duration must be positive")
                 voice=node.findtext("voice","1")
@@ -360,6 +429,9 @@ def parse_part(part, instruments, report):
                     if child.tag not in ("pitch","rest","unpitched","duration","voice","chord","tie","instrument"):discarded[child.tag]+=1
                 if node.attrib:discarded["note attributes"]+=1
             elif tag in ("direction","sound"):
+                for words in node.iter("words"):
+                    if JUMP_TEXT.search(words.text or ""):
+                        raise ConversionError(f"Written playback jump {words.text.strip()!r} must be expanded before conversion")
                 direction_offset=node.find("offset") if tag=="direction" else None
                 offset=number(direction_offset.text,"offset")/div if direction_offset is not None else Fraction(0)
                 sound=node.find("sound") if tag=="direction" else node
@@ -382,14 +454,13 @@ def parse_part(part, instruments, report):
                     markers.append(("tempo",cursor+offset,dict(bpm=pair(qpm),beat=[1,1])))
                 if tag=="direction" or (sound is not None and set(sound.attrib)-{"tempo"}):discarded["direction/performance metadata"]+=1
             elif tag=="barline":
-                if node.find("repeat") is not None or node.find("ending") is not None:
-                    raise ConversionError("Repeats and endings must be expanded before conversion")
-                discarded["barline"]+=1
+                # Repeats and endings are handled across parts by play_order.
+                if any(child.tag not in ("repeat","ending") for child in node):discarded["barline"]+=1
             else:
                 discarded[tag]+=1
         if any(at<0 for _,at,_ in markers):raise ConversionError("Marker crosses measure start")
         high=max([high]+[at for _,at,_ in markers])
-        result.append(dict(events=events, markers=markers, span=high, nominal=nominal,
+        result.append(dict(events=events, markers=markers, graces=graces, span=high, nominal=nominal,
                            implicit=measure.get("implicit")=="yes"))
     if not result:raise ConversionError("MusicXML part contains no measures")
     if spacers:
@@ -419,6 +490,31 @@ def settle_key_modes(markers, modes, report):
             report.add("key-mode-conflict",f"Parts label the mode differently at quarter-note {at} under one key signature; mode omitted, fifths retained.","/timeline/key_signature")
 
 
+def part_voices(measures):
+    return {e[2] for m in measures for e in m["events"]}
+
+
+def restore_markers(parsed, order, offsets, merge):
+    """After a jump, meter, tempo and key return to their written state there."""
+    defaults={"meter":dict(numerator=4,denominator=4),"tempo":dict(bpm=[120,1],beat=[1,1]),"key":None}
+    written=[]; state=dict(defaults)
+    for i in range(len(parsed[0][1])):
+        found=[marker for _,measures in parsed for marker in measures[i]["markers"]]
+        written.append((dict(state),{name for name,at,_ in found if at==0}))
+        for name,_,fields in sorted(found,key=lambda marker:marker[1]):state[name]=fields
+    current=dict(defaults)
+    for play,i in enumerate(order):
+        before,own=written[i]
+        if play and i!=order[play-1]+1:
+            for name,fields in before.items():
+                if name in own or fields==current[name]:continue
+                if fields is None:raise ConversionError("Repeat returns to a passage with no written key signature")
+                merge(name,offsets[play],fields)
+        found=[marker for _,measures in parsed for marker in measures[i]["markers"]]
+        current=dict(before)
+        for name,_,fields in sorted(found,key=lambda marker:marker[1]):current[name]=fields
+
+
 def import_musicxml(data,identifier="imported-musicxml"):
     root=xml_root(data);report=Report("musicxml-4.0-partwise","omc/0.4")
     parts=root.findall("part")
@@ -441,7 +537,7 @@ def import_musicxml(data,identifier="imported-musicxml"):
         seen.add(pid);parsed.append((pid,parse_part(part,instrument_names,report)))
     if seen!=part_ids:raise ConversionError("Declared score parts and actual parts do not match")
     if len({len(m) for _,m in parsed})!=1:raise ConversionError("MusicXML parts have different measure counts; alignment ambiguous")
-    count=len(parsed[0][1]);offsets=[];base=Fraction(0)
+    count=len(parsed[0][1]);spans=[]
     for i in range(count):
         aligned=[m[i] for _,m in parsed]
         span=max(m["span"] for m in aligned)
@@ -461,18 +557,52 @@ def import_musicxml(data,identifier="imported-musicxml"):
                            category="inference")
                 span=nominal
         if span==0 and i<count-1:raise ConversionError("Empty implicit measure has ambiguous length")
-        offsets.append(base);base+=span
+        spans.append(span)
+    marks=agreed_marks([part.findall("measure") for part in parts])
+    order=play_order(marks,MAX_MEASURES) if marks else list(range(count))
+    if marks and spans[-1]==0:raise ConversionError("Empty measure inside a repeated score has ambiguous length")
+    if order!=list(range(count)):
+        report.add("repeats-expanded",f"{count} written measures became {len(order)} in linear time; the written repeat signs and endings are not retained.",category="normalisation")
+    offsets=[];base=Fraction(0)
+    for i in order:
+        offsets.append(base);base+=spans[i]
+    if len(order)*len(parts)>MAX_LANE_MEASURES:
+        raise ConversionError("MusicXML profile exceeds 100000 expanded part-measures")
     meter,tempo,key={},{},{}
     key_modes={}
     targets={"meter":meter,"tempo":tempo,"key":key}
-    voices={};events=[];pending={}
+    def merge(name,at,fields):
+        if name=="key":merge_key(key,key_modes,at,fields)
+        else:merge_marker(targets[name],at,fields,name)
+    restore_markers(parsed,order,offsets,merge)
+    voices={};events=[];pending={};groups=[]
     for pi,(pid,measures) in enumerate(parsed,1):
-        for mi,m in enumerate(measures):
-            offset=offsets[mi]
-            for name,at,fields in m["markers"]:
-                if name=="key":merge_key(key,key_modes,offset+at,fields)
-                else:merge_marker(targets[name],offset+at,fields,name)
-            for onset,duration,v,payload,ties in m["events"]:
+        waiting={}; grace_ties={}
+        for play,mi in enumerate(order):
+            m=measures[mi];offset=offsets[play]
+            if play and mi!=order[play-1]+1:
+                # A tie cannot cross a jump in playing order.
+                for name in [k for k in pending if k[0] in {f"p{pi}:v{v}" for v in part_voices(measures)}]:
+                    pending.pop(name);report.add("tie-ended-at-jump",f"Tie in part {pid} ends at the repeat or ending boundary before written measure {mi+1}.",category="inference")
+                grace_ties.clear();jumped=True
+            else:jumped=False
+            for name,at,fields in m["markers"]:merge(name,offset+at,fields)
+            queue=list(m["graces"])
+            def take_graces(limit):
+                while queue and queue[0]["order"]<=limit:
+                    g=queue.pop(0);vid=f"p{pi}:v{g['voice']}"
+                    notes=waiting.setdefault(vid,dict(at=offset+g["at"],notes=[]))["notes"]
+                    if g["chord"]:
+                        if not notes:raise ConversionError("Grace chord note has no preceding grace note")
+                        notes[-1]["pitches"].append(g["pitch"])
+                    else:
+                        item=dict(pitches=[g["pitch"]])
+                        if g["slash"]:item["slash"]=True
+                        if g["type"] in GRACE_TYPES:item["type"]=g["type"]
+                        notes.append(item)
+                    if g["tied"]:grace_ties.setdefault(vid,set()).add(repr(dict(kind="note",pitch=g["pitch"])))
+            for order_in_measure,(onset,duration,v,payload,ties) in enumerate(m["events"]):
+                take_graces(order_in_measure)
                 vid=f"p{pi}:v{v}"
                 if vid not in voices:
                     voices[vid]={"id":vid}
@@ -480,6 +610,13 @@ def import_musicxml(data,identifier="imported-musicxml"):
                 when=offset+onset
                 sound_key=repr(payload)
                 pending_key=(vid,sound_key)
+                if "stop" in ties and pending_key not in pending:
+                    if sound_key in grace_ties.get(vid,()):
+                        grace_ties[vid].discard(sound_key);ties=ties-{"stop"}
+                        report.add("grace-tie","A tie from a grace note is not retained; the main note keeps its written length.")
+                    elif jumped and onset==0:
+                        ties=ties-{"stop"}
+                        report.add("tie-restarted-after-jump",f"Tie into written measure {mi+1} has no source after the jump; the note is sounded again.",category="inference")
                 if "stop" in ties:
                     if pending_key not in pending:raise ConversionError("MusicXML tie stop has no start")
                     event=pending[pending_key]
@@ -489,14 +626,25 @@ def import_musicxml(data,identifier="imported-musicxml"):
                 else:
                     event=dict(id=f"e{len(events)+1}",voice=vid,at=pair(when),duration=pair(duration),**payload)
                     events.append(event)
+                    if payload["kind"]!="rest" and vid in waiting:
+                        group=waiting.pop(vid)
+                        groups.append(dict(before=event["id"],voice=vid,at=pair(group["at"]),notes=group["notes"]))
                     if "start" in ties:
                         if pending_key in pending:raise ConversionError("Overlapping ties in same voice/pitch")
                         pending[pending_key]=event
+            take_graces(len(m["events"]))
+        for vid,group in waiting.items():
+            if vid not in voices:voices[vid]={"id":vid}
+            groups.append(dict(voice=vid,at=pair(group["at"]),notes=group["notes"]))
     if pending:raise ConversionError("Unclosed MusicXML tie")
     settle_key_modes(key,key_modes,report)
+    extensions={}
+    if groups:
+        extensions[GRACE_EXTENSION]={"groups":groups}
+        report.add("grace-extension",f"{len(groups)} grace-note group(s) kept in {GRACE_EXTENSION}; they take no core time.",category="normalisation")
     if any(v.get("instrument_hint") for v in voices.values()):
         report.add("part-name-hint","Part names imported as non-authoritative instrument hints, not instrument assignments.",category="inference")
     report.add("xml-identity","Identifiers generated per part/voice; tie chains joined into single events.",category="normalisation")
     for tag in ("identification","defaults","credit","work"):
         if root.find(tag) is not None:report.add("xml-document-metadata",f"MusicXML {tag} metadata not represented.")
-    return make_document(identifier,meter,tempo,key,list(voices.values()),events,report),report
+    return make_document(identifier,meter,tempo,key,list(voices.values()),events,report,extensions),report

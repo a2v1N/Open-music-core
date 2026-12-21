@@ -221,6 +221,17 @@ def main():
                 counts[group] += 1
             except Exception as e:
                 failures.append((label, str(e)))
+    try:
+        doc = score([note("a"), note("b", at=(1, 1))])
+        pitches = lambda *steps: [dict(step=s, octave=5) for s in steps]
+        doc["extensions"] = {"omc.grace/0.1": {"groups": [
+            dict(before="a", notes=[dict(pitches=pitches("D"), slash=True, type="eighth")]),
+            dict(before="b", notes=[dict(pitches=pitches("E", "G"), type="16th"), dict(pitches=pitches("F"))])]}}
+        xml, _ = export_musicxml(doc)
+        validate_xml(xml, schema, "grace-notes")
+        counts["grace"] += 1
+    except Exception as e:
+        failures.append(("grace-notes", str(e)))
     for name in ("example-phrase.musicxml", "koron.musicxml"):
         path = ROOT / "tests" / "claude-review" / "out" / name
         try:
@@ -253,15 +264,15 @@ def main():
             failures.append(("CLI", str(e)))
     print(f"XSD + scoped round-trip: {counts['regression']}/8 existing exporter cases; "
           f"{counts['generated']}/100 generated cases.")
-    print(f"XSD only: {counts['historical']}/2 historical fixtures; {counts['cli']}/1 CLI output.")
+    print(f"XSD only: {counts['historical']}/2 historical fixtures; {counts['cli']}/1 CLI output; {counts['grace']}/1 grace notes.")
     print(f"XSD negative controls correctly rejected: {counts['negative-controls']}/3.")
     for label, detail in failures:
         print(f"FAIL {label}: {detail}", file=sys.stderr)
-    expected = {"regression": 8, "generated": 100, "historical": 2, "cli": 1, "negative-controls": 3}
+    expected = {"regression": 8, "generated": 100, "historical": 2, "cli": 1, "grace": 1, "negative-controls": 3}
     if failures or dict(counts) != expected:
         print(f"Independent MusicXML gate FAILED ({len(failures)} failures).", file=sys.stderr)
         return 1
-    print("PASS: 111 valid MusicXML documents accepted and 3 invalid controls rejected.")
+    print("PASS: 112 valid MusicXML documents accepted and 3 invalid controls rejected.")
     return 0
 
 

@@ -334,14 +334,135 @@ class XMLInterchange(unittest.TestCase):
     def test_invalid_or_unsupported_xml_rejected(self):
         cases=[b"<bad",b"<score-timewise/>",b'<!DOCTYPE score-partwise [<!ENTITY x "value">]><score-partwise/>',
                xml_score('<attributes><transpose><chromatic>2</chromatic></transpose></attributes>'),
-               xml_score('<note><grace/><pitch><step>C</step><octave>4</octave></pitch></note>'),
+               xml_score('<note><grace/><unpitched/></note>'),
                xml_score('<backup><duration>1</duration></backup>'),
                xml_score('<barline><repeat direction="backward"/></barline>'),
+               xml_score('<direction><direction-type><words>D.C. al Fine</words></direction-type></direction>'+note_xml('<rest/>')),
+               xml_score('<direction><direction-type><words>Menuetto da capo</words></direction-type></direction>'+note_xml('<rest/>')),
                xml_score(note_xml('<pitch><step>C</step><octave>4</octave></pitch>',extra='<tie type="stop"/>')),
                xml_score('<attributes><divisions>0</divisions></attributes>')]
         for data in cases:
             with self.subTest(data=data):
                 with self.assertRaises(ConversionError):import_musicxml(data)
+
+
+class RepeatsAndGraceNotes(unittest.TestCase):
+    """Written repeats become linear time; grace notes stay outside core time."""
+    FORWARD='<barline location="left"><repeat direction="forward"/></barline>'
+    BACKWARD='<barline location="right"><repeat direction="backward"/></barline>'
+
+    @staticmethod
+    def ending(numbers,content,backward=False):
+        repeat='<repeat direction="backward"/>' if backward else ''
+        return (f'<barline location="left"><ending number="{numbers}" type="start"/></barline>'+content+
+                f'<barline location="right"><ending number="{numbers}" type="stop"/>{repeat}</barline>')
+
+    @staticmethod
+    def bar(step,extra=''):
+        return f'<note><pitch><step>{step}</step><octave>4</octave></pitch><duration>4</duration>{extra}</note>'
+
+    @staticmethod
+    def parse(*parts):
+        names="".join(f'<score-part id="P{i}"><part-name/></score-part>' for i in range(len(parts)))
+        body="".join(f'<part id="P{i}">'+"".join(
+            f'<measure number="{n+1}">'+('<attributes><divisions>1</divisions></attributes>' if not n else '')+m+'</measure>'
+            for n,m in enumerate(p))+'</part>' for i,p in enumerate(parts))
+        return import_musicxml(('<score-partwise version="4.0"><part-list>'+names+'</part-list>'+body+'</score-partwise>').encode())
+
+    def played(self,*measures):
+        d,_=self.parse(measures)
+        self.assertEqual([e["at"] for e in d["events"]],[[4*i,1] for i in range(len(d["events"]))])
+        return "".join(e["pitch"]["step"] for e in d["events"])
+
+    def test_play_order(self):
+        b=self.bar;f=self.FORWARD;r=self.BACKWARD;e=self.ending
+        cases=[("ABABC",(b("A"),b("B")+r,b("C"))),
+               ("ABCBCD",(b("A"),f+b("B"),b("C")+r,b("D"))),
+               # Without a forward sign, a repeat returns to the end of the last one.
+               ("AABCBC",(b("A")+r,b("B"),b("C")+r)),
+               ("ABACD",(f+b("A"),e("1",b("B"),True),e("2",b("C")),b("D"))),
+               ("ABABAC",(f+b("A"),e("1, 2",b("B"),True),e("3",b("C")))),
+               # A second ending is not always bracketed.
+               ("ABAC",(f+b("A"),e("1",b("B"),True),b("C")))]
+        for want,measures in cases:
+            with self.subTest(want=want):self.assertEqual(self.played(*measures),want)
+        # A later repeat starts after the endings, not at the old forward sign.
+        self.assertEqual(self.played(f+b("A"),e("1",b("B"),True),e("2",b("C")),b("D"),b("E")+r),"ABACDEDE")
+        times='<barline location="right"><repeat direction="backward" times="3"/></barline>'
+        self.assertEqual(self.played(b("A")+times,b("B")),"AAAB")
+
+    def test_unclear_repeats_rejected(self):
+        b=self.bar;f=self.FORWARD;r=self.BACKWARD;e=self.ending
+        cases=[(f+b("A"),e("1",b("B"),True),e("3",b("C"))),
+               (f+b("A"),e("1",b("B"),True),e("1",b("C"))),
+               (f+b("A"),e("1",b("B")),e("2",b("C"))),
+               (f+b("A"),e("",b("B"),True)),
+               (b("A")+'<barline location="middle"><repeat direction="backward"/></barline>'+b("B"),),
+               (b("A")+'<barline location="right"><repeat direction="backward" times="999"/></barline>',),
+               ('<barline location="left"><ending number="1" type="start"/></barline>'+b("A"),)]
+        for measures in cases:
+            with self.subTest(measures=measures):
+                with self.assertRaises(ConversionError):self.parse(measures)
+        with self.assertRaisesRegex(ConversionError,"disagree"):
+            self.parse((b("A")+r,b("B")+r),(b("A")+r,b("B")))
+
+    def test_signs_in_one_part_apply_to_all(self):
+        d,r=self.parse((self.bar("A")+self.BACKWARD,self.bar("B")),(self.bar("C"),self.bar("D")))
+        self.assertEqual("".join(e["pitch"]["step"] for e in d["events"] if e["voice"]=="p2:v1"),"CCD")
+        self.assertIn("repeats-expanded",[n["code"] for n in r.notices])
+
+    def test_repeat_restores_tempo_and_meter(self):
+        tempo='<sound tempo="60"/>'
+        three='<attributes><time><beats>3</beats><beat-type>4</beat-type></time></attributes>'
+        short='<note><pitch><step>B</step><octave>4</octave></pitch><duration>3</duration></note>'
+        d,_=self.parse((self.bar("A"),three+tempo+short+self.BACKWARD))
+        self.assertEqual([(m["at"],m["numerator"]) for m in d["timeline"]["meter"]],[([0,1],4),([4,1],3),([7,1],4),([11,1],3)])
+        self.assertEqual([(m["at"],m["bpm"][0]) for m in d["timeline"]["tempo"]],[([0,1],120),([4,1],60),([7,1],120),([11,1],60)])
+
+    def test_tie_across_jump(self):
+        start='<tie type="start"/>';stop='<tie type="stop"/>'
+        d,r=self.parse((self.bar("A"),self.bar("B",start)+self.BACKWARD,self.bar("B",stop)))
+        self.assertEqual([(e["pitch"]["step"],e["at"],e["duration"]) for e in d["events"]],
+                         [("A",[0,1],[4,1]),("B",[4,1],[4,1]),("A",[8,1],[4,1]),("B",[12,1],[8,1])])
+        self.assertIn("tie-ended-at-jump",[n["code"] for n in r.notices])
+
+    def grace(self,step,chord=False,slash=False,tie=False):
+        return ('<note><grace'+(' slash="yes"' if slash else '')+'/>'+('<chord/>' if chord else '')+
+                f'<pitch><step>{step}</step><octave>5</octave></pitch>'+('<tie type="start"/>' if tie else '')+'<type>eighth</type></note>')
+
+    def test_grace_notes_round_trip_without_core_time(self):
+        d,r=self.parse((self.grace("D",slash=True)+self.grace("E")+self.grace("G",chord=True)+self.bar("C"),self.bar("D")))
+        self.assertEqual([e["at"] for e in d["events"]],[[0,1],[4,1]])
+        p=lambda s:dict(step=s,octave=5)
+        groups=[dict(before="e1",voice="p1:v1",at=[0,1],notes=[
+            dict(pitches=[p("D")],slash=True,type="eighth"),dict(pitches=[p("E"),p("G")],type="eighth")])]
+        self.assertEqual(d["extensions"]["omc.grace/0.1"]["groups"],groups)
+        self.assertIn("grace-extension",[n["code"] for n in r.notices])
+        again,_=import_musicxml(export_musicxml(d)[0])
+        self.assertEqual(signature(again),signature(d))
+        self.assertEqual(again["extensions"]["omc.grace/0.1"]["groups"],groups)
+        _,midi=export_midi(d)
+        self.assertIn("extension-not-exported",[n["code"] for n in midi.notices])
+
+    def test_grace_edge_cases(self):
+        same='<note><pitch><step>D</step><octave>5</octave></pitch><duration>4</duration><tie type="stop"/></note>'
+        d,r=self.parse((self.grace("D",tie=True)+same,))
+        self.assertEqual(d["events"][0]["duration"],[4,1])
+        self.assertIn("grace-tie",[n["code"] for n in r.notices])
+        d,_=self.parse((self.bar("C")+self.grace("D"),))
+        self.assertNotIn("before",d["extensions"]["omc.grace/0.1"]["groups"][0])
+        self.assertIn("grace-not-exported",[n["code"] for n in export_musicxml(d)[1].notices])
+        d,_=self.parse((self.grace("D")+self.bar("C"),))
+        for bad in ({"before":"missing"},{"notes":[]},{"notes":[{"pitches":[{"step":"H","octave":4}]}]}):
+            broken=copy.deepcopy(d);broken["extensions"]["omc.grace/0.1"]["groups"][0].update(bad)
+            with self.subTest(bad=bad):
+                with self.assertRaises(ConversionError):export_musicxml(broken)
+
+    def test_cue_notes_keep_time_but_do_not_sound(self):
+        cue='<note><cue/><pitch><step>G</step><octave>5</octave></pitch><duration>4</duration></note>'
+        d,r=self.parse((cue,self.bar("C")))
+        self.assertEqual([(e["pitch"]["step"],e["at"]) for e in d["events"]],[("C",[4,1])])
+        self.assertTrue(any("cue note" in n["detail"] for n in r.notices))
 
 
 class ExactNumberInterchange(unittest.TestCase):
@@ -381,7 +502,7 @@ class CLIInterchange(unittest.TestCase):
                 r=self.run_cli(name+"-export",source,file)
                 self.assertEqual(r.returncode,0,r.stderr)
                 report=json.loads((t/(file.name+".loss.json")).read_text())
-                self.assertEqual(report["profile"],"omc-0.4-interchange/0.2")
+                self.assertEqual(report["profile"],"omc-0.4-interchange/0.3")
                 self.assertTrue(report["notices"])
                 r=self.run_cli(name+"-import",file,output)
                 self.assertEqual(r.returncode,0,r.stderr)

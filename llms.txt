@@ -10,6 +10,7 @@
 - Tests: python -m unittest discover -s tests -p 'test_*.py' -v
 - Reference interchange: docs/interchange.md
 - Converter: python omc_convert.py --help
+- Benchmark against ABC and MusicXML: benchmark/README.md
 - Feedback: https://github.com/a2v1N/Open-music-core/issues/1
 - Contribution rules: CONTRIBUTING.md
 

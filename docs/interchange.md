@@ -1,4 +1,8 @@
-# OMC 0.4 reference interchange profile 0.2
+# OMC 0.4 reference interchange profile 0.3
+
+Profile revision 0.3 expands MusicXML repeats and numbered endings, keeps grace
+notes in an optional extension, and accepts differing mode labels under one key
+signature. MIDI mapping is unchanged.
 
 Profile revision 0.2 improves independent-reader compatibility. A 0.1 reader
 may interpret newly labelled spacing rests as explicit score rests; use the
@@ -101,8 +105,29 @@ Output does not infer graphical notation
 types, tuplets, articulation, lyrics, dynamics or score layout. Note duration
 remains precise even when display notation is not defined.
 
+### Repeats and endings
+
+Core time is linear, so import writes repeated passages out and reports
+`repeats-expanded`; the signs themselves are not kept. A backward repeat returns
+to the nearest forward repeat, or to the end of the previous repeated section,
+or to the start. `times` and numbered endings (`1`, `1, 2`, `1-3`) are followed;
+an unbracketed final ending is accepted. Meter, tempo and key return to their
+written state after a jump. A tie cannot cross a jump: it ends there, and a note
+tied into the new passage sounds again, both with notices.
+
+Repeats inside a measure, endings that miss or duplicate a pass, more than 32
+passes and parts with different repeat signs are rejected. Da capo and dal segno
+are rejected whether given as playback attributes or as recognisable text.
+
+### Grace and cue notes
+
+A grace note has no measured duration, so it cannot be a core event without
+inventing one. Import keeps grace notes in `omc.grace/0.1` (below) and MusicXML
+export writes them back. Cue notes are not sounded by the part that shows them:
+their time is kept, the notes are dropped with a notice.
+
 Compressed MusicXML, score-timewise, non-UTF-8 input, nontraditional keys,
-composite/unmeasured meter, grace/cue notes, repeat/endings/playback jumps and
+composite/unmeasured meter, playback jumps (da capo, dal segno, coda) and
 nonzero transposition are outside this profile. Convert to a linear concert-pitch
 score first. Alterations must have an exact decimal representation on export
 (at most 18 decimal places); OMC octave -1 is outside the MusicXML range.
@@ -147,6 +172,35 @@ this extension using regenerated IDs. This is a provisional mapping, not a
 registered extension. Unrecognised extension data is not embedded in the
 exchange format. The OMC core still fully determines event structure.
 
+## Proposed optional extension: omc.grace/0.1
+
+```json
+{
+  "extensions": {
+    "omc.grace/0.1": {
+      "groups": [
+        {
+          "before": "e12",
+          "voice": "p1:v1",
+          "at": [8, 1],
+          "notes": [
+            { "pitches": [{ "step": "D", "octave": 5 }], "slash": true, "type": "eighth" }
+          ]
+        }
+      ]
+    }
+  }
+}
+```
+
+Each group precedes the sounding event named by `before`. `notes` are in playing
+order; several `pitches` form a chord. `slash` and the written `type` are
+optional. `before` is absent when no event follows. `at` is the written position,
+for information: it differs from the event's onset when the grace notes were
+written before a barline or rest. How long grace notes last is a performance
+decision and is deliberately not stored. Like the MIDI extension this is
+provisional, and the core remains complete without it.
+
 ## Validation and further work
 
 The regression suite exercises both directions, exact rational tuplets, chords,
@@ -156,8 +210,13 @@ round trip is useful but does not alone establish external conformance. An indep
 [MusicXML validation](musicxml-xsd-validation.md)). It does not establish broad
 DAW/notation-editor interoperability. A second [independent reader gate](independent-reader-validation.md)
 checks Music21 and Mido with synthetic cases, historical files, three packaged
-Bach chorales and scoped expected rejections. A broader real-world repertoire
-corpus, independent editor/DAW checks, instrument mapping, tuning profiles,
+Bach chorales and scoped expected rejections.
+[A survey script](../tests/corpus_import_survey.py) imports the 585 partwise scores
+packaged with Music21 9.7.1: profile 0.3 accepts 484 (83%), profile 0.2 accepted
+193 (33%). Most are Bach chorales, 406 of 410; of the other 175 scores 78 (45%)
+are accepted. Acceptance is not proof of correct reading. Differing signatures
+between parts, transposing parts and irregular ties are the main remaining
+reasons for rejection. A broader repertoire, independent editor/DAW checks, instrument mapping, tuning profiles,
 MIDI performance fidelity, canonical serialization and resource limits for
 untrusted large files remain future work.
 
