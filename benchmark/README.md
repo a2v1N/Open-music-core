@@ -108,3 +108,7 @@ which OMC does not store, and all enharmonic spellings count as correct.
   from notation programs are usually longer.
 - Reading facts is not musical judgement. Analysis and composition need their
   own tests.
+
+## Across models
+
+The benchmarks above used models of one company. [crossmodel](crossmodel/README.md) is a test any model can take from one page: perform three scores and write one, from the text of the standard alone. No results are recorded yet.
