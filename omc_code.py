@@ -31,7 +31,7 @@ ARTICULATIONS = ("accent", "strong-accent", "staccato", "staccatissimo", "tenuto
 TECHNIQUES = ("arco", "pizzicato", "col-legno", "sul-ponticello", "sul-tasto", "natural-harmonic", "tremolo", "flutter-tongue", "trill",
               "mute", "open", "palm-mute", "vibrato", "no-vibrato", "whisper", "falsetto", "riz")
 MODES = ("major", "minor", "ionian", "dorian", "phrygian", "lydian", "mixolydian", "aeolian", "locrian")
-TOKEN = re.compile(r'"(?:[^"\\]|\\.)*"|\[[^\]]*\][^\s"]*|[^\s"]+')
+TOKEN = re.compile(r'"(?:[^"\\]|\\.)*"|\[[^\]]*\][^\s"]*|\*\([^)"]*\)[^\s"]*|[^\s"]+')
 EVENT = re.compile(rf"(~)?(\[[^\]]*\]|{PITCH}|{DEGREE}|r|_|\*[A-Za-z0-9-]+|\*\([^)]*\))(?::({NUMBER}))?((?:\.[a-z-]+)*)")
 MAX_TOKENS = 200_000
 
@@ -124,7 +124,8 @@ class Compiler:
         self.techniques, self.glides, self.graces, self.counts = {}, [], [], {}
         self.expanded, self.end = 0, None
         self.scales, self.scale_tuning, self.voice_scale, self.sounds, self.octave = {}, {}, {}, {}, None
-        self.curves, self.vibrato = {}, {}
+        self.curves, self.vibrato, self.levels = {}, {}, {}
+        self.swing, self.spans, self.passages = [], [], []
 
     def run(self, header, blocks):
         at, version = F(0), False
@@ -170,6 +171,44 @@ class Compiler:
             if more:
                 fail(line, "write: meter 7/8 3+2+2 for VOICE ..., or: meter free")
             self.meter.append(marker)
+        elif word == "swing" and rest:
+            options = self.options(rest[1:], line, ("unit", "until", "for"))
+            if not {"unit", "until"} <= set(options):
+                fail(line, "write: at 8 swing 2 unit 1/2 until 24")
+            span = {"from": pair(at), "to": pair(fraction(self.one(options, "until", line), line)), "unit": pair(fraction(self.one(options, "unit", line), line)),
+                    "ratio": pair(fraction(rest[0], line))}
+            if "for" in options:
+                span["voices"] = options["for"]
+            self.swing.append(span)
+        elif word in ("section", "phrase") and rest:
+            options = self.options(rest[1:], line, ("until", "returns", "varied", "for"))
+            if "until" not in options:
+                fail(line, f'write: at 0 {word} A "name" until 16')
+            span = {"id": rest[0], "kind": word, "from": pair(at), "to": pair(fraction(self.one(options, "until", line), line))}
+            if options[""]:
+                span["name"] = self.one(options, "", line)
+            if "returns" in options:
+                span["returns"] = self.one(options, "returns", line)
+            if "varied" in options:
+                if options["varied"]:
+                    fail(line, "varied takes no value")
+                span["varied"] = True
+            if "for" in options:
+                span["voices"] = options["for"]
+            self.spans.append(span)
+        elif word == "open" and rest:
+            options = self.options(rest[1:], line, ("until", "for", "scale", "low", "high", "sounds"))
+            if not {"until", "for"} <= set(options) or not options["for"] or len(options[""]) != 1:
+                fail(line, 'write: at 12 open solo for sitar until 20 "what to play"')
+            passage = {"id": rest[0], "from": pair(at), "to": pair(fraction(self.one(options, "until", line), line)), "voices": options["for"], "instruction": options[""][0]}
+            if "scale" in options:
+                passage["scale"] = self.one(options, "scale", line)
+            for key, name in (("low", "lowest"), ("high", "highest")):
+                if key in options:
+                    passage[name] = read_pitch(self.one(options, key, line), line)
+            if "sounds" in options:
+                passage["sounds"] = options["sounds"]
+            self.passages.append(passage)
         elif word == "scale":
             self.scale(rest, line)
         elif word == "sound":
@@ -211,6 +250,30 @@ class Compiler:
         else:
             fail(line, f"cannot read {' '.join(words)!r}")
         return at
+
+    @staticmethod
+    def options(words, line, keys):
+        """{"": [texts in quotes], key: [words after it]} for words such as: "text" until 8 for a b"""
+        found, current = {"": []}, None
+        for word in words:
+            if word.startswith('"'):
+                found[""].append(unquote(word, line))
+                current = None
+            elif word in keys:
+                if word in found:
+                    fail(line, f"{word!r} is given twice")
+                current = found[word] = []
+            elif current is None:
+                fail(line, f"cannot read {word!r} here")
+            else:
+                current.append(word)
+        return found
+
+    @staticmethod
+    def one(options, key, line):
+        if len(options[key]) != 1:
+            fail(line, f"{key or 'a text in quotes'!r} takes exactly one value")
+        return options[key][0]
 
     def pitch(self, voice, text, line):
         m = re.fullmatch(DEGREE, text)
@@ -356,9 +419,9 @@ class Compiler:
                 if last is None:
                     fail(line, "a syllable must follow its note")
                 self.marks.setdefault(last, {}).setdefault("lyrics", []).append(dict(text=unquote(text, line)))
-            elif re.fullmatch(r"(vib|bend)\(.*\)", text):
-                if last is None or "pitch" not in self.events[-1]:
-                    fail(line, f"{text.split('(')[0]} must follow a pitched note")
+            elif re.fullmatch(r"(vib|bend|level)\(.*\)", text):
+                if last is None or ("pitch" not in self.events[-1] and not text.startswith("level")):
+                    fail(line, f"{text.split('(')[0]} must follow a {'note' if text.startswith('level') else 'pitched note'}")
                 own = [e for e in self.events if e["voice"] == voice and _rational(e["at"]) == at - length]
                 parts = text[text.index("(") + 1:-1].split(",")
                 if text.startswith("vib"):
@@ -370,14 +433,14 @@ class Compiler:
                     for e in own:
                         self.vibrato[e["id"]] = wave
                 else:
-                    points = []
+                    points, value = [], "cents" if text.startswith("bend") else "add"
                     for x in parts:
                         m = re.fullmatch(rf"({NUMBER}):({SIGNED})", x)
                         if not m:
-                            fail(line, "write: bend(0:0,1/2:-50,1:0) as time:cents points, with no spaces")
-                        points.append(dict(at=pair(F(m[1])), cents=pair(F(m[2]))))
+                            fail(line, f"write: {text.split('(')[0]}(0:0,1/2:-50,1:0) as time:amount points, with no spaces")
+                        points.append({"at": pair(F(m[1])), value: pair(F(m[2]))})
                     for e in own:
-                        self.curves[e["id"]] = points
+                        (self.curves if value == "cents" else self.levels)[e["id"]] = points
             elif text.startswith("!"):
                 if text[1:] not in LEVELS and text[1:] not in ATTACKS:
                     fail(line, f"{text[1:]!r} is not a dynamic mark")
@@ -501,9 +564,15 @@ class Compiler:
             ext["omc.tuning/0.2"] = tuned
         if self.sounds:
             ext["omc.strokes/0.1"] = dict(sounds=self.sounds)
-        bends = {k: v for k, v in (("curves", self.curves), ("vibrato", self.vibrato)) if v}
+        bends = {k: v for k, v in (("curves", self.curves), ("vibrato", self.vibrato), ("levels", self.levels)) if v}
         if bends:
-            ext["omc.inflection/0.1"] = bends
+            ext["omc.inflection/0.2" if self.levels else "omc.inflection/0.1"] = bends
+        if self.swing:
+            ext["omc.feel/0.1"] = dict(swing=self.swing)
+        if self.spans:
+            ext["omc.form/0.1"] = dict(spans=self.spans)
+        if self.passages:
+            ext["omc.open/0.1"] = dict(passages=self.passages)
         notation = {k: v for k, v in (("events", self.marks), ("slurs", self.slurs), ("dynamics", self.dynamics)) if v}
         if notation:
             ext["omc.notation/0.1"] = notation
@@ -539,7 +608,7 @@ def show(document):
         return pitch["step"] + (SIGN[alter] if alter in SIGN else f"{{{alter}}}") + (str(int(pitch["octave"])) if octave else "")
 
     written = {"omc.instruments/0.1", "omc.tuning/0.1", "omc.tuning/0.2", "omc.notation/0.1", "omc.expression/0.1", "omc.grace/0.1", "omc.provenance/0.1",
-               "omc.strokes/0.1", "omc.inflection/0.1"}
+               "omc.strokes/0.1", "omc.inflection/0.1", "omc.inflection/0.2", "omc.feel/0.1", "omc.form/0.1", "omc.open/0.1"}
     uses = {}
     for e in document["events"]:
         if "pitch" in e:
@@ -591,7 +660,20 @@ def show(document):
         if not re.fullmatch(r"[A-Za-z0-9-]+", sound):
             raise ValueError(f"sound {sound!r} cannot be written as code")
         out.append(f"sound {sound} = {text(entry['instrument'])} {text(entry['description'])}" + "".join(f" {k} {entry[k]}" for k in STROKE if k in entry) + (" of " + " ".join(entry["of"]) if "of" in entry else ""))
-    bends = ext.get("omc.inflection/0.1", {})
+    bends = ext.get("omc.inflection/0.2") or ext.get("omc.inflection/0.1", {})
+    plain = lambda s: bool(re.fullmatch(r"[^\s\"/]+", s)) and s not in ("until", "for", "returns", "varied", "scale", "low", "high", "sounds", "unit")
+    for s in ext.get("omc.feel/0.1", {}).get("swing", []):
+        out.append(f"at {q(s['from'])} swing {q(s['ratio'])} unit {q(s['unit'])} until {q(s['to'])}{scope(s)}")
+    for s in ext.get("omc.form/0.1", {}).get("spans", []):
+        if not plain(s["id"]) or ("returns" in s and not plain(s["returns"])):
+            raise ValueError(f"span id {s['id']!r} cannot be written as code")
+        out.append(f"at {q(s['from'])} {s['kind']} {s['id']}" + (" " + text(s["name"]) if "name" in s else "") + f" until {q(s['to'])}" +
+                   (f" returns {s['returns']}" if "returns" in s else "") + (" varied" if "varied" in s else "") + scope(s))
+    for s in ext.get("omc.open/0.1", {}).get("passages", []):
+        if not plain(s["id"]) or not all(plain(x) for x in s.get("sounds", [])) or ("scale" in s and not plain(s["scale"])):
+            raise ValueError(f"passage {s['id']!r} cannot be written as code")
+        out.append(f"at {q(s['from'])} open {s['id']}{scope(s)} until {q(s['to'])} {text(s['instruction'])}" + (f" scale {s['scale']}" if "scale" in s else "") +
+                   "".join(f" {k} {name(s[n])}" for k, n in (("low", "lowest"), ("high", "highest")) if n in s) + (" sounds " + " ".join(s["sounds"]) if "sounds" in s else ""))
     if "reference" in tuning:
         out.append(f"tuning {tuning['reference']['step']}{int(tuning['reference']['octave'])} = {q(tuning['reference']['hz'])}")
     out += [f"tune {name(o, False)} = {q(o['cents'])}{scope(o)}" for o in tuning.get("offsets", [])]
@@ -710,7 +792,13 @@ def show(document):
                     body = "r"
                 else:
                     sound = head["unpitched"]["sound"]
-                    body = "*" + sound if sound in registry()["sounds"] or sound in strokes() or sound in ext.get("omc.strokes/0.1", {}).get("sounds", {}) else "*(" + re.sub(r"[()\s]+", "-", sound.removeprefix("other: ")) + ")"
+                    body = "*" + sound if sound in registry()["sounds"] or sound in strokes() or sound in ext.get("omc.strokes/0.1", {}).get("sounds", {}) else None
+                    if body is None:
+                        words = sound.removeprefix("other: ")
+                        exact = sound.startswith("other: ") and words == words.strip() and words and not re.search(r'[()"\n\r\t]|  ', words)
+                        body = "*(" + (words if exact else re.sub(r"[()\s\"]+", "-", words)) + ")"
+                        if not exact:
+                            lost.append(f"the exact name of the sound {sound!r}")
                 row.append(f"{body}:{key[1]}" + "".join("." + s for s in key[2]))
                 row.extend(text(l["text"]) for l in marks.get(head["id"], {}).get("lyrics", []))
                 if head["id"] in bends.get("vibrato", {}):
@@ -718,7 +806,9 @@ def show(document):
                     row.append("vib(" + ",".join(q(wave[k]) for k in ("rate", "depth", "from") if k in wave) + ")")
                 if head["id"] in bends.get("curves", {}):
                     row.append("bend(" + ",".join(f"{q(x['at'])}:{q(x['cents'])}" for x in bends["curves"][head["id"]]) + ")")
-                if len({json.dumps([bends.get(k, {}).get(e["id"]) for k in ("vibrato", "curves")], sort_keys=True) for e in group}) > 1:
+                if head["id"] in bends.get("levels", {}):
+                    row.append("level(" + ",".join(f"{q(x['at'])}:{q(x['add'])}" for x in bends["levels"][head["id"]]) + ")")
+                if len({json.dumps([bends.get(k, {}).get(e["id"]) for k in ("vibrato", "curves", "levels")], sort_keys=True) for e in group}) > 1:
                     lost.append("different bends on the notes of one chord")
                 lost.extend(["verse numbers and hyphens of lyrics"] if any(set(l) - {"text"} for l in marks.get(head["id"], {}).get("lyrics", [])) else [])
                 if "_close" in head:

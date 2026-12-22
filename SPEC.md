@@ -288,7 +288,8 @@ hold misleading instructions aimed at AI systems; rule 9.7 applies.
 ## 13. Not covered yet
 
 Repeats as written, different tempos in different voices at once, pitches that are
-not notes at all (noise, speech, sliding tones with no resting pitch), sections left
-to the performer to improvise, layout, a registered media type, and signatures that
-prove authorship. Proposals are welcome in the
+not notes at all (noise, speech, sliding tones with no resting pitch), layout, a
+registered media type, and signatures that prove authorship. Form, passages left to
+the performer, swing and movement inside a note are extensions, with their meaning in
+sound in the [production profile](PRODUCTION.md). Proposals are welcome in the
 [RFC issue](https://github.com/a2v1N/Open-music-core/issues/1).

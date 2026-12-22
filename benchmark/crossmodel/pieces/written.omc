@@ -1,17 +1,20 @@
 omc 0.6
 id written
-title "Test piece"
-meter free
-at 4 meter 5/8 3+2
-tempo 60
+title "Second test piece"
+meter 4/4
+tempo 120
+end 16
 tuning A4 = 440
-scale five from 300 = a:0 b:240 c:480 d:720 e:960
+at 0 swing 3/2 unit 1/2 until 8 for sax
+at 0 section a "Theme" until 8
+at 8 section b "Answer" until 16 returns a varied
+at 8 open reply for sax until 16 "Answer the theme in your own way." low C4 high C5
 
-voice flute = flute scale five
+voice sax = alto-saxophone
 voice drum = percussion
 
-flute:
-  !mf 'a:2 'c:2 'e:3/2 'a+1:1 'd:5/2 vib(5,20)
+sax:
+  !mf C4:1/2 E4:1/2 G4:1 A4:2 level(0:0,1:16,2:-8) | G4:1/2 E4:1/2 C4:3.accent |
 
 drum:
-  _:4 !f *tabla-dha:3/2 *tabla-na:1 | *tabla-dha:3/2 *tabla-na:1 |
+  !p repeat 4 { *ride-cymbal:1 *ride-cymbal:1 *snare-drum:1 *ride-cymbal:1 | }

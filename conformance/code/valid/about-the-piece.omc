@@ -1,0 +1,8 @@
+omc 0.6
+id a-given-id
+title "A title, with \"quotes\""
+rights "CC0"
+source "A manuscript"
+by "First Person" composer
+by "Second Person"
+tempo 72

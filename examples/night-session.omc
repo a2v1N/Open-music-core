@@ -1,0 +1,39 @@
+omc 0.6
+id night-session
+title "Night session"
+by "Open Music Core" composer
+rights "CC BY 4.0"
+
+// A swung theme, a solo that the player invents, and the theme again.
+meter 4/4
+tempo 132
+end 48
+tuning A4 = 440
+
+at 0 section head "Theme" until 16
+at 16 section solo "Solo" until 32
+at 32 section out "Theme again" until 48 returns head varied
+at 0 phrase call until 8
+at 8 phrase answer until 16
+
+at 0 swing 2 unit 1/2 until 48 for sax bass
+
+at 16 open chorus for sax until 32 "A solo on the theme, mostly in eighth notes, building towards the end." low Bb3 high F5
+
+voice sax = tenor-saxophone
+voice bass = double-bass
+voice drums = percussion
+
+define theme: D5:1/2 F5:1/2 A4:1 r:1/2 C5:1/2 D5:1 | Bb4:3/2 A4:1/2 G4:2 level(0:0,1:12,2:-10) | D5:1/2 F5:1/2 A4:1 r:1/2 C5:1/2 E5:1 | D5:4 vib(5,18,2) level(0:0,2:10,4:-30) |
+define walk: D2:1 F2:1 A2:1 C3:1 | Bb2:1 A2:1 G2:1 E2:1 | D2:1 F2:1 A2:1 C#3:1 | D3:1 A2:1 F2:1 D2:1 |
+define ride: repeat 4 { *ride-cymbal:1 *ride-cymbal:1/2 *ride-cymbal:1/2 *ride-cymbal:1 *ride-cymbal:1/2 *ride-cymbal:1/2 | }
+
+sax:
+  !mf $theme
+  @32 !f $theme
+
+bass:
+  !mf repeat 3 { $walk }
+
+drums:
+  !mp repeat 3 { $ride }

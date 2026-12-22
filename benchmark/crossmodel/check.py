@@ -17,7 +17,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from omc_perform import missing, plan  # noqa: E402
+from omc_perform import missing, plan, realisation_errors  # noqa: E402
 from omc_validate import extension_errors, validate_document  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
@@ -78,6 +78,16 @@ def compare(want, got):
                 near(f"curve point {i + 1} cents", a[1], b[1], CENTS)
     elif got.get("curve"):
         wrong.append("curve: given, but this note has none")
+    if "level_curve" in want:
+        curve = got.get("level_curve")
+        if not (isinstance(curve, list) and len(curve) == len(want["level_curve"]) and all(isinstance(p, list) and len(p) == 2 for p in curve)):
+            wrong.append(f"level_curve: expected {want['level_curve']}, got {curve!r}")
+        else:
+            for i, (a, b) in enumerate(zip(want["level_curve"], curve)):
+                near(f"level_curve point {i + 1} time", a[0], b[0], SECONDS)
+                near(f"level_curve point {i + 1} level", a[1], b[1], LEVEL)
+    elif got.get("level_curve"):
+        wrong.append("level_curve: given, but this note has none")
     if "vibrato" in want:
         wave = got.get("vibrato")
         if not isinstance(wave, dict):
@@ -112,6 +122,68 @@ def check_plan(want, got):
     return right, len(want), remarks
 
 
+def check_open(want, got):
+    """(number right, number expected, remarks) for the entries of open passages."""
+    if not want:
+        return 0, 0, []
+    if not isinstance(got, list):
+        return 0, len(want), ["no list of open passages given"]
+    remarks, right = [], 0
+    for entry in want:
+        mine = next((g for g in got if isinstance(g, dict) and g.get("passage") == entry["passage"] and g.get("voice") == entry["voice"]), None)
+        if mine is None:
+            remarks.append(f"{entry['passage']}: missing")
+            continue
+        wrong = []
+        for name in ("start", "end"):
+            if not number(mine.get(name)) or abs(mine[name] - entry[name]) > SECONDS:
+                wrong.append(f"{name}: expected {entry[name]}, got {mine.get(name)!r}")
+        for name in ("lowest_hz", "highest_hz"):
+            if name in entry and (not number(mine.get(name)) or cents(entry[name], mine[name]) > CENTS):
+                wrong.append(f"{name}: expected {entry[name]}, got {mine.get(name)!r}")
+            if name not in entry and name in mine:
+                wrong.append(f"{name}: given, but the passage has no such limit")
+        if entry.get("scale") != mine.get("scale"):
+            wrong.append(f"scale: expected {entry.get('scale')!r}, got {mine.get('scale')!r}")
+        if sorted(entry.get("sounds", [])) != sorted(mine.get("sounds") or []):
+            wrong.append(f"sounds: expected {entry.get('sounds')}, got {mine.get('sounds')!r}")
+        right += not wrong
+        remarks += [f"{entry['passage']}: {w}" for w in wrong]
+    return right, len(want), remarks
+
+
+def check_played(score, played):
+    """Checks of the improvisation: each is (what, passed, remark)."""
+    if not isinstance(played, dict):
+        return [("a played document was given", False, "none found")]
+    try:
+        problems = realisation_errors(score, played)
+    except Exception as error:
+        problems = [str(error)]
+    checks = [("keeps to the limits of the passage and changes nothing else", not problems, "; ".join(problems[:4]))]
+    if problems:
+        return checks
+    written = {e["id"] for e in score["events"]}
+    invented = [e for e in played["events"] if e["id"] not in written and e.get("kind", "note") != "rest"]
+    still = {p["id"] for p in played.get("extensions", {}).get("omc.open/0.1", {}).get("passages", [])}
+    checks.append(("the passage solo is filled and removed", "solo" not in still, ""))
+    checks.append(("the other passage is left open", "theka" in still, ""))
+    checks.append((f"at least four notes invented ({len(invented)})", len(invented) >= 4, ""))
+    try:
+        gaps = missing(played)
+    except Exception as error:
+        gaps = [str(error)]
+    checks.append(("is still production-ready", not gaps, "; ".join(gaps[:3])))
+    return checks
+
+
+def same(a, b):
+    """Equal as JSON, whatever the order of members and of the items of a list."""
+    norm = lambda v: sorted((norm(x) for x in v), key=lambda x: json.dumps(x, sort_keys=True)) if isinstance(v, list) and v and isinstance(v[0], dict) else \
+        {k: norm(x) for k, x in v.items()} if isinstance(v, dict) else v
+    return json.dumps(norm(a), sort_keys=True, default=str) == json.dumps(norm(b), sort_keys=True, default=str)
+
+
 def check_document(expected, document):
     """Checks of the written score: each is (what, passed, remark)."""
     checks = []
@@ -131,11 +203,14 @@ def check_document(expected, document):
     gaps = missing(document)
     checks.append(("is production-ready", not gaps, "; ".join(gaps[:3])))
     want = expected["document"]
-    checks.append(("scale declared with its degrees in order", document.get("scales", {}).get("five", {}).get("degrees") == want["scales"]["five"]["degrees"], ""))
     strip = lambda meters: [{k: (list(map(int, v)) if isinstance(v, list) else v) for k, v in m.items()} for m in meters]
-    checks.append(("free time, then 5/8 grouped 3+2", strip(document["timeline"]["meter"]) == strip(want["timeline"]["meter"]), json.dumps(document["timeline"]["meter"])))
+    checks.append(("meter as described", strip(document["timeline"]["meter"]) == strip(want["timeline"]["meter"]), json.dumps(document["timeline"]["meter"])))
+    for name, key, what in (("omc.feel/0.1", "swing", "swing as described"), ("omc.form/0.1", "spans", "form as described"), ("omc.open/0.1", "passages", "open passage as described")):
+        mine = document.get("extensions", {}).get(name, {}).get(key)
+        checks.append((what, same(mine, want["extensions"][name][key]), json.dumps(mine, ensure_ascii=False)[:300]))
     try:
-        sounds = plan(document)["notes"]
+        performance = plan(document)
+        sounds = performance["notes"]
     except Exception as error:
         checks.append(("can be performed", False, str(error)))
         return checks
@@ -165,10 +240,15 @@ def score(answer, expected=None):
     for name in ("piece-1", "piece-2", "piece-3"):
         right, total, remarks = check_plan(expected[name]["plan"], plans.get(name))
         result["plans"][name] = dict(right=right, of=total, remarks=remarks)
+    given = answer.get("open") if isinstance(answer.get("open"), dict) else {}
+    right, total, remarks = check_open(expected["piece-3"]["open"], given.get("piece-3"))
+    result["open"] = dict(right=right, of=total, remarks=remarks)
     result["document"] = [dict(check=what, passed=bool(ok), remark=remark) for what, ok, remark in check_document(expected["written"], answer.get("document"))]
+    result["played"] = [dict(check=what, passed=bool(ok), remark=remark) for what, ok, remark in check_played(expected["piece-3"]["document"], answer.get("played"))]
     result["sounds_right"] = sum(p["right"] for p in result["plans"].values())
     result["sounds"] = sum(p["of"] for p in result["plans"].values())
-    result["document_passed"] = bool(result["document"]) and all(c["passed"] for c in result["document"]) and len(result["document"]) >= 6
+    result["document_passed"] = all(c["passed"] for c in result["document"]) and len(result["document"]) >= 8
+    result["played_passed"] = all(c["passed"] for c in result["played"]) and len(result["played"]) >= 5
     return result
 
 
@@ -188,14 +268,19 @@ def main(argv=None):
         print(f"{name}: {part['right']} of {part['of']} sounds agree")
         for remark in part["remarks"]:
             print(f"   {remark}")
-    print("written score: " + ("PASSED" if result["document_passed"] else "FAILED"))
-    for item in result["document"]:
-        print(f"   {'ok ' if item['passed'] else 'NO '} {item['check']}" + (f": {item['remark']}" if item["remark"] and not item["passed"] else ""))
+    print(f"open passages of piece-3: {result['open']['right']} of {result['open']['of']} agree")
+    for remark in result["open"]["remarks"]:
+        print(f"   {remark}")
+    for title, key in (("written score", "document"), ("improvisation", "played")):
+        print(f"{title}: " + ("PASSED" if result[key + "_passed"] else "FAILED"))
+        for item in result[key]:
+            print(f"   {'ok ' if item['passed'] else 'NO '} {item['check']}" + (f": {item['remark']}" if item["remark"] and not item["passed"] else ""))
     for remark in result["unclear"] if isinstance(result["unclear"], list) else [result["unclear"]]:
         print(f"unclear to the model: {remark}")
     if args.json:
         args.json.write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    return 0 if result["sounds_right"] == result["sounds"] and result["document_passed"] else 1
+    whole = result["sounds_right"] == result["sounds"] and result["open"]["right"] == result["open"]["of"]
+    return 0 if whole and result["document_passed"] and result["played_passed"] else 1
 
 
 if __name__ == "__main__":

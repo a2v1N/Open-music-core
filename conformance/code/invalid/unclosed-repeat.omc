@@ -1,0 +1,5 @@
+omc 0.6
+tempo 60
+voice v = violin
+v:
+  repeat 2 { C4:1

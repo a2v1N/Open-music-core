@@ -1,4 +1,4 @@
-# Production profile 0.2
+# Production profile 0.3
 
 **Status:** draft for review. Works with [Open Music Core 0.6](SPEC.md) and 0.5.
 
@@ -27,7 +27,11 @@ It is a conforming OMC document without extension errors, in which:
 5. `omc.tuning/0.2` states a reference pitch, if any pitch or tonic is given by letter;
 6. every scale whose degrees are used is tuned in `omc.tuning/0.2`.
 
-`omc.tuning/0.1` is still read where a document has no `omc.tuning/0.2`.
+An open passage (section 2.5) counts as sound of its voices: they need an instrument,
+a dynamic mark at or before it, and the tuning of its scale.
+
+`omc.tuning/0.1` is still read where a document has no `omc.tuning/0.2`, and
+`omc.inflection/0.1` where it has no `omc.inflection/0.2`.
 
 `python omc_perform.py check FILE` lists what is missing. A system asked to produce
 music for others SHOULD return a production-ready score.
@@ -40,18 +44,29 @@ interpretation; then it is an interpretation, and should be called one.
 
 ### 2.1 Time
 
+Three steps turn a written position into a moment, in this order: swing, tempo, fermatas.
+
+- **Swing** moves positions before tempo is applied. Within a swing from `from` to `to`,
+  time is cut into pairs of `unit`, the first pair starting at `from`. With `r` the
+  `ratio`, the first unit of each pair is played for `2r / (r + 1)` units and the second
+  for `2 / (r + 1)`, so a pair keeps its length. A position `x` into its pair, counted
+  in units, is played at `x × 2r / (r + 1)` if `x ≤ 1`, and at
+  `2r / (r + 1) + (x − 1) × 2 / (r + 1)` otherwise. Positions outside a swing, and the
+  starts of pairs, do not move. Starts and ends of the sounds of the voices concerned
+  move, and the ends of their pedals. Tempo markers, ramps, dynamic marks and swells stay
+  at their written positions. In the rest of this section, a position means the played one.
 - At a steady tempo, a quarter note lasts `60 / (bpm × beat)` seconds.
 - In a **tempo ramp**, `bpm × beat` moves in a straight line, measured in quarter
   notes, from the tempo in force at `from` to the one given at `to`. For `q` quarter
   notes into a ramp of length `L` from `a` to `b`, the time is
   `60 × L / (b − a) × ln(1 + (b − a) × q / (a × L))`. The final tempo then stays until
   the next tempo marker.
-- A **fermata** makes the event last twice its written time. Everything ending at the
+- A **fermata** makes the event last twice its length. Everything ending at the
   same moment is held with it, and everything later waits. Where several events with a
   fermata end together, the longest of those counts.
 - **Grace notes** start on the beat. Each of `n` steps lasts an eighth of a quarter
-  note, or the main note's length divided by `2n` if that is shorter. The main note
-  follows and ends where it would have ended.
+  note, or the main note's played length divided by `2n` if that is shorter. The main
+  note follows and ends where it would have ended.
 - **Articulation** sets how much of the length sounds: staccatissimo ¼, staccato and
   spiccato ½, detached-legato ¾, all else in full. With several, the shortest wins.
   It changes the end of the sound and nothing else.
@@ -85,12 +100,14 @@ not change it. A scale without a tuning has no frequencies. A performing system 
 moment, the sum of the two below. Time `τ` is in seconds.
 
 - A **curve** is a list of points. Each stands at its `at`, counted in quarter notes
-  from the start of the note and turned into seconds by section 2.1. If grace notes
-  come first, the count begins where the main note begins. Between two
-  points the cents move in a straight line over seconds. Before the first point they
-  have its value, and after the last, its value.
+  from where the note begins to sound: after swing, and after any grace notes. The
+  point's played position is that beginning plus `at`; swing does not bend it. It is
+  turned into seconds by tempo. A fermata on the note leaves its points where they are.
+  Between two points the cents move in a straight line over seconds. Before the first
+  point they have its value, and after the last, its value.
 - A **vibrato** adds `depth × sin(2π × rate × (τ − τ₀))` from `τ₀`, the moment of its
-  `from`, and nothing before. It starts by rising. Without `from` it begins with the note.
+  `from`, and nothing before. It starts by rising. `from` is placed as a point of a
+  curve is; without it the vibrato begins with the note.
 
 A **glide** names two notes. The note named `from` is the one that glides: during its
 whole sounding length its frequency moves evenly in hertz from its own pitch to the
@@ -119,8 +136,15 @@ mark the level is `mf`.
 - Accents and the additions of `sf` and its kind belong to **the start of the note
   only**. The level at its end is worked out as if they were not there.
 - A velocity in `omc.midi/0.1` replaces all of this for its event.
-- A note moves from its level at the start to the level in force at its **written**
-  end, also when articulation makes the sound stop earlier.
+- A note has two levels: the one at its start, and the one in force at its **written**
+  end, also when articulation makes the sound stop earlier. Between the `start` and the
+  `end` of the sound the level moves in a straight line over seconds from the first to
+  the second.
+- A **curve of level** adds to that line. Its points stand in time as the points of a
+  curve of pitch do; between them the added amount moves in a straight line over seconds,
+  and it holds before the first and after the last. The level at any moment is the line
+  plus the curve, kept between 0 and 127.
+- Levels follow written positions. Swing does not move a dynamic mark or a swell.
 - Levels are not rounded to whole numbers.
 
 ### 2.4 Instruments and technique
@@ -128,6 +152,32 @@ mark the level is `mf`.
 A system SHOULD use the named instrument. If it cannot, it uses the closest it has and
 MUST say which. `players` suggests how many play together. Techniques are instructions
 in words shared by all; one that cannot be done is reported.
+
+### 2.5 Open passages
+
+An open passage asks the performer to invent the sounds of some voices between `from`
+and `to`. Everything else in the score stays exactly as written. What is invented MUST
+keep these limits, and the `instruction` cannot widen them:
+
+- every invented sound belongs to one of the passage's `voices`, starts at or after
+  `from` and ends at or before `to`;
+- with `sounds`, every invented sound is unpitched and uses one of those names; without
+  it, every invented sound is a pitched note. Rests may be written in either case;
+- with `scale`, every pitch is a degree of that scale, in any register;
+- no pitch sounds below `lowest` or above `highest`, compared by frequency;
+- levels come from the dynamics written in the score. The performer adds no dynamic
+  mark, swell, tempo or pedal, and changes none; loudness is shaped inside the invented
+  notes with curves of level;
+- the invented events may carry articulation, technique, lyrics, grace notes, slurs,
+  glides, curves and vibrato of their own. No slur or glide joins an invented note to
+  a written one.
+
+Within these limits the performer is free, and two performances will differ. A system
+that fills a passage MUST say so. It SHOULD return what it played as a document: the
+score, with the invented events added under new ids, their own marks added, and that
+passage removed from `omc.open/0.1`. Written events keep their ids (SPEC, section 9).
+`python omc_perform.py realised SCORE PLAYED` checks such a document against the limits.
+A system that cannot improvise leaves the passage silent and reports it.
 
 ## 3. The performance plan
 
@@ -145,9 +195,15 @@ sound. `python omc_perform.py plan FILE` prints it.
 | `curve` | points of `[seconds, cents]`; **seconds count from this sound's `start`** |
 | `vibrato` | `from` in seconds, **counted from this sound's `start`**, `rate` in cycles a second, `depth` in cents |
 | `level` | two numbers: the level at the start and at the end |
+| `level_curve` | points of `[seconds, added level]`, seconds counted from this sound's `start` |
 | `techniques` | as written in the score, if any |
 
-The order of the list carries no meaning; compare plans by `event`. **Two systems speak
+A score with open passages has a second list, `open`, with one entry for each voice of
+each passage: `passage`, `voice`, `start` and `end` in seconds, `instruction`, and where
+given `scale`, `sounds`, `lowest_hz` and `highest_hz`. Two systems agree on such a
+score if they agree on everything written and on these entries.
+
+The order of the lists carries no meaning; compare plans by `event`. **Two systems speak
 the same language if they reach the same plan from the same score.** Times should agree
 within a millisecond, frequencies within one cent and levels within one. The shape of a
 plan is also given as a [schema](conformance/production/plan.schema.json).
@@ -170,8 +226,8 @@ and drum strokes by name.
 
 ## 5. Not covered yet
 
-Improvised and aleatoric music, sound design and recorded samples, tunings that differ
-from one instrument to the next within an ensemble, swing and other timing feel, changes
-of level or timbre inside a note, how a named stroke sounds, and placement in space. Much
-electronic, jazz and traditional practice depends on these, so the profile cannot yet
-claim to hold all music. Proposals from people who know these traditions are needed most.
+Sound that is not made of notes, recorded samples, tunings that differ from one
+instrument to the next within an ensemble, timing feel other than swing, change of timbre
+inside a note, how a named stroke sounds, how words are sung, and placement in space.
+Much electronic and vocal practice depends on these, so the profile cannot yet claim to
+hold all music. Proposals from people who know these traditions are needed most.

@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/a2v1N/Open-music-core/main/extensions/omc.form/0.1/schema.json",
+  "title": "omc.form/0.1",
+  "description": "The form of a piece as its maker states it: sections and phrases, and which of them return.",
+  "type": "object",
+  "required": [
+    "spans"
+  ],
+  "properties": {
+    "spans": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "from",
+          "to"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "section",
+              "phrase"
+            ]
+          },
+          "from": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "to": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "returns": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The id of an earlier span of the same kind whose material this one brings back."
+          },
+          "varied": {
+            "const": true,
+            "description": "The return is changed, not exact."
+          },
+          "voices": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

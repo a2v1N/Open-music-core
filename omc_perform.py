@@ -3,6 +3,7 @@
   python omc_perform.py check FILE        is everything a performer needs written?
   python omc_perform.py plan FILE         start, end, frequency and level of each sound
   python omc_perform.py wav FILE OUT.wav  a simple synthesised sketch for checking by ear
+  python omc_perform.py realised SCORE PLAYED   did an improvisation keep to its limits?
 
 The rules are in PRODUCTION.md. Two programs that follow them get the same plan from
 the same score. The sketch uses plain synthetic tones, not real instruments.
@@ -34,6 +35,36 @@ def registry():
 
 def strokes():
     return load_document(ROOT / "extensions/omc.strokes/0.1/vocabulary.json")["sounds"]
+
+
+def inflection(document):
+    return extension(document, "omc.inflection/0.2") or extension(document, "omc.inflection/0.1")
+
+
+def passages(document):
+    return extension(document, "omc.open/0.1").get("passages", [])
+
+
+class Swing:
+    """Where a written position is played, for one voice, before tempo is applied."""
+
+    def __init__(self, document):
+        self.spans, self.general = {}, []
+        for span in extension(document, "omc.feel/0.1").get("swing", []):
+            entry = (_rational(span["from"]), _rational(span["to"]), _rational(span["unit"]), _rational(span["ratio"]))
+            if "voices" not in span:
+                self.general.append(entry)  # all voices, and events without a voice
+            for voice in span.get("voices", []):
+                self.spans.setdefault(voice, []).append(entry)
+
+    def __call__(self, voice, position):
+        for start, stop, unit, ratio in [*self.spans.get(voice, ()), *self.general]:
+            if start < position < stop:
+                inside = (position - start) % (2 * unit)
+                long = unit * 2 * ratio / (ratio + 1)
+                played = inside * long / unit if inside <= unit else long + (inside - unit) * (2 * unit - long) / unit
+                return position - inside + played
+        return position
 
 
 def tuning(document):
@@ -73,10 +104,21 @@ def missing(document):
             gaps.append(f"event {event['id']}: sound {event['unpitched']['sound']!r} is not in the lists; define it in omc.strokes/0.1 or use 'other: description'")
         if "scale" in event.get("pitch", {}) and event["pitch"]["scale"] not in tuned:
             gaps.append(f"scale {event['pitch']['scale']}: no tuning in omc.tuning/0.2")
+    for passage in passages(document):
+        if "scale" in passage and passage["scale"] not in tuned:
+            gaps.append(f"scale {passage['scale']}: no tuning in omc.tuning/0.2")
+        for voice in passage["voices"]:
+            at = _rational(passage["from"])
+            first[voice] = min(at, first.get(voice, at))
+            if "sounds" not in passage and voice not in instruments:
+                gaps.append(f"voice {voice}: no instrument in omc.instruments/0.1")
+        for sound in passage.get("sounds", []):
+            if sound not in named and not sound.startswith("other: "):
+                gaps.append(f"passage {passage['id']}: sound {sound!r} is not in the lists")
     for voice, at in first.items():
         if not any(_rational(m["at"]) <= at and voice in m.get("voices", [voice]) and settles(m["mark"]) for m in marks):
             gaps.append(f"voice {voice}: no dynamic mark at or before its first sound")
-    letters = [e for e in document["events"] if "step" in e.get("pitch", {})]
+    letters = [e for e in document["events"] if "step" in e.get("pitch", {})] + [p for p in passages(document) if "sounds" not in p and ("scale" not in p or "lowest" in p or "highest" in p)]
     if "reference" not in tuning(document) and (letters or any("step" in s["tonic"] for s in tuned.values())):
         gaps.append("no reference pitch in omc.tuning/0.2")
     return list(dict.fromkeys(gaps))
@@ -89,7 +131,7 @@ def settles(mark):
 class Clock:
     """Seconds at a position in quarter notes, with ramps and fermatas."""
 
-    def __init__(self, document):
+    def __init__(self, document, swing=lambda voice, position: position):
         points = {_rational(m["at"]): float(_rational(m["bpm"]) * _rational(m["beat"])) for m in document["timeline"]["tempo"]}
         ramps = {_rational(r["from"]): (_rational(r["to"]), float(_rational(r["bpm"]) * _rational(r["beat"])))
                  for r in extension(document, "omc.expression/0.1").get("tempo_ramps", [])}
@@ -113,8 +155,8 @@ class Clock:
         marks = extension(document, "omc.notation/0.1").get("events", {})
         for event in document["events"]:
             if marks.get(event["id"], {}).get("fermata"):
-                a = _rational(event["at"])
-                b = a + _rational(event["duration"])
+                a = swing(event.get("voice"), _rational(event["at"]))
+                b = swing(event.get("voice"), _rational(event["at"]) + _rational(event["duration"]))
                 self.pauses[b] = max(self.pauses.get(b, 0.0), self.plain(b) - self.plain(a))
 
     @staticmethod
@@ -209,7 +251,8 @@ def plan(document):
     errors = validate_document(document) or extension_errors(document)
     if errors:
         raise ValueError("; ".join(errors[:5]))
-    clock, hz = Clock(document), frequency(document)
+    swing = Swing(document)
+    clock, hz = Clock(document, swing), frequency(document)
     instruments = extension(document, "omc.instruments/0.1").get("voices", {})
     marks = extension(document, "omc.notation/0.1").get("events", {})
     shaping = extension(document, "omc.expression/0.1")
@@ -217,7 +260,7 @@ def plan(document):
     graces = {g["before"]: g["notes"] for g in extension(document, "omc.grace/0.1").get("groups", []) if "before" in g}
     events = {e["id"]: e for e in document["events"]}
     glides = {g["from"]: g["to"] for g in shaping.get("glides", [])}
-    bends = extension(document, "omc.inflection/0.1")
+    bends = inflection(document)
     pedal = [(_rational(p["from"]), _rational(p["to"]), p["voices"]) for p in shaping.get("pedal", [])]
     loudness, notes = {}, []
     for event in document["events"]:
@@ -225,14 +268,16 @@ def plan(document):
             continue
         voice = event.get("voice")
         level = loudness.setdefault(voice, Loudness(document, voice))
-        start = _rational(event["at"])
-        length = _rational(event["duration"])
-        stop = start + length
+        written = _rational(event["at"])
+        ending = written + _rational(event["duration"])
         own = marks.get(event["id"], {})
         signs = own.get("articulations", [])
         push = 20 if "strong-accent" in signs else 10 if "accent" in signs else 0
-        first = min(127.0, level.attack(start) + push)
-        last = min(127.0, level.at(stop, ending=True))
+        # Levels follow the written positions; swing moves the sounds only.
+        first = min(127.0, level.attack(written) + push)
+        last = min(127.0, level.at(ending, ending=True))
+        start, stop = swing(voice, written), swing(voice, ending)
+        length = stop - start
         if event["id"] in velocity:
             first = last = float(velocity[event["id"]]["velocity"])
         common = dict(event=event["id"], voice=voice)
@@ -251,23 +296,27 @@ def plan(document):
         end = clock.seconds(stop)  # a fermata holds everything that ends with it
         end = begin + (end - begin) * min([SHORTEN.get(s, 1.0) for s in signs], default=1.0)
         for down, up, voices in pedal:
-            if voice in voices and down < stop <= up:
-                end = max(end, clock.seconds(up, False))
+            if voice in voices and down < ending <= up:
+                end = max(end, clock.seconds(swing(voice, up), False))
         note = dict(common, start=begin, end=end)
+        # Moments inside the note, in seconds after it begins to sound. Swing does not bend them.
+        inside = lambda at: round(clock.seconds(start + _rational(at), _rational(at) == 0) - begin, 6)
         if kind(event) == "note":
             note["hz"] = hz(event["pitch"], voice)
             if event["id"] in glides:
                 target = events[glides[event["id"]]]
                 note["glide_to_hz"] = hz(target["pitch"], target.get("voice"))
             if event["id"] in bends.get("curves", {}):
-                note["curve"] = [[round(clock.seconds(start + _rational(p["at"]), False) - begin, 6), round(float(_rational(p["cents"])), 4)] for p in bends["curves"][event["id"]]]
+                note["curve"] = [[inside(p["at"]), round(float(_rational(p["cents"])), 4)] for p in bends["curves"][event["id"]]]
             if event["id"] in bends.get("vibrato", {}):
                 wave = bends["vibrato"][event["id"]]
-                note["vibrato"] = {"from": round(clock.seconds(start + _rational(wave.get("from", [0, 1])), False) - begin, 6),
+                note["vibrato"] = {"from": inside(wave.get("from", [0, 1])),
                                    "rate": round(float(_rational(wave["rate"])), 6), "depth": round(float(_rational(wave["depth"])), 4)}
         else:
             note["sound"] = event["unpitched"]["sound"]
         note["level"] = [first, last]
+        if event["id"] in bends.get("levels", {}):
+            note["level_curve"] = [[inside(p["at"]), round(float(_rational(p["add"])), 4)] for p in bends["levels"][event["id"]]]
         if event["id"] in shaping.get("techniques", {}):
             note["techniques"] = shaping["techniques"][event["id"]]
         notes.append(note)
@@ -275,7 +324,105 @@ def plan(document):
     notes.sort(key=lambda n: (round(n["start"], 9), order.get(n["voice"], len(order)), n["event"], not n.get("grace", False)))
     for note in notes:
         note.update({k: round(note[k], 6) for k in ("start", "end", "hz", "glide_to_hz") if k in note}, level=[round(x, 3) for x in note["level"]])
-    return dict(notes=notes, assumed=missing(document))
+    result = dict(notes=notes, assumed=missing(document))
+    free = []
+    for passage in passages(document):
+        for voice in passage["voices"]:
+            entry = dict(passage=passage["id"], voice=voice, start=round(clock.seconds(swing(voice, _rational(passage["from"]))), 6),
+                         end=round(clock.seconds(swing(voice, _rational(passage["to"])), False), 6), instruction=passage["instruction"])
+            entry.update({k: passage[k] for k in ("scale", "sounds") if k in passage})
+            entry.update({k + "_hz": round(hz(passage[k], voice), 6) for k in ("lowest", "highest") if k in passage})
+            free.append(entry)
+    if free:
+        result["open"] = sorted(free, key=lambda e: (e["start"], order.get(e["voice"], len(order)), e["passage"]))
+    return result
+
+
+def _other_changes(score, played, invented):
+    """Extensions may gain marks on invented events, and nothing else."""
+    def prune(value):
+        if isinstance(value, dict):
+            value = {k: prune(v) for k, v in value.items()}
+            return {k: v for k, v in value.items() if v not in ({}, [])}
+        return [prune(v) for v in value] if isinstance(value, list) else value
+
+    problems = []
+    names = (set(score.get("extensions", {})) | set(played.get("extensions", {}))) - {"omc.open/0.1", "omc.provenance/0.1"}
+    for name in sorted(names):
+        body = json.loads(json.dumps(played.get("extensions", {}).get(name, {}), default=str))
+        for key in ("events", "techniques", "curves", "vibrato", "levels"):
+            if isinstance(body.get(key), dict):
+                body[key] = {k: v for k, v in body[key].items() if k not in invented}
+        for key in ("glides", "slurs"):
+            pairs = body.get(key, [])
+            if any((item["from"] in invented) != (item["to"] in invented) for item in pairs):
+                problems.append(f"{name}: a {key[:-1]} joins an invented note to a written one")
+            if key in body:
+                body[key] = [item for item in pairs if item["from"] not in invented]
+        if "groups" in body:
+            body["groups"] = [g for g in body["groups"] if g.get("before") not in invented]
+        was = json.loads(json.dumps(score.get("extensions", {}).get(name, {}), default=str))
+        if json.dumps(prune(body), sort_keys=True) != json.dumps(prune(was), sort_keys=True):
+            problems.append(f"{name}: changed beyond marks on the invented events")
+    return problems
+
+
+def realisation_errors(score, played):
+    """Does `played` fill the open passages of `score` within their limits, and change nothing else?
+
+    An empty list means yes. See PRODUCTION.md, section 2.5.
+    """
+    for name, document in (("score", score), ("played", played)):
+        errors = validate_document(document) or extension_errors(document)
+        if errors:
+            return [f"{name}: {e}" for e in errors[:5]]
+    problems = []
+    for member in ("spec", "timeline", "voices", "scales"):
+        if json.dumps(score.get(member), sort_keys=True, default=str) != json.dumps(played.get(member), sort_keys=True, default=str):
+            problems.append(f"{member} was changed")
+    before = {e["id"]: e for e in score["events"]}
+    after = {e["id"]: e for e in played["events"]}
+    for identifier, event in before.items():
+        if json.dumps(after.get(identifier), sort_keys=True, default=str) != json.dumps(event, sort_keys=True, default=str):
+            problems.append(f"event {identifier}: a written event was changed or removed")
+    asked = {p["id"]: p for p in passages(score)}
+    for passage in passages(played):
+        if json.dumps(asked.get(passage["id"]), sort_keys=True, default=str) != json.dumps(passage, sort_keys=True, default=str):
+            problems.append(f"passage {passage['id']}: a passage that is still open must stand as it was written")
+    filled = [p for i, p in asked.items() if i not in {q["id"] for q in passages(played)}]
+    problems += _other_changes(score, played, set(after) - set(before))
+    hz = frequency(played)
+    for identifier, event in after.items():
+        if identifier in before:
+            continue
+        start = _rational(event["at"])
+        stop = start + _rational(event["duration"])
+        home = next((p for p in filled if event.get("voice") in p["voices"] and _rational(p["from"]) <= start and stop <= _rational(p["to"])), None)
+        if home is None:
+            problems.append(f"event {identifier}: lies outside every passage that was filled for its voice")
+            continue
+        where = f"event {identifier} in passage {home['id']}"
+        if kind(event) == "rest":
+            continue
+        if "sounds" in home:
+            if kind(event) != "unpitched" or event["unpitched"]["sound"] not in home["sounds"]:
+                problems.append(f"{where}: only these sounds are allowed: {', '.join(home['sounds'])}")
+            continue
+        if kind(event) != "note":
+            problems.append(f"{where}: only pitched notes are allowed")
+            continue
+        if "scale" in home and event["pitch"].get("scale") != home["scale"]:
+            problems.append(f"{where}: its pitch must be a degree of the scale {home['scale']}")
+            continue
+        try:
+            sounding = hz(event["pitch"], event.get("voice"))
+            for side, sign in (("lowest", -1), ("highest", 1)):
+                # A hundredth of a cent is allowed for arithmetic.
+                if side in home and sign * 1200 * math.log2(sounding / hz(home[side], event.get("voice"))) > 0.01:
+                    problems.append(f"{where}: sounds {'above the highest' if sign > 0 else 'below the lowest'} pitch allowed")
+        except ValueError as error:
+            problems.append(f"{where}: {error}")
+    return problems
 
 
 # ---- a plain synthesiser
@@ -286,17 +433,19 @@ SPECTRUM = {"strings": (1, .6, .45, .3, .22, .15, .1), "winds": (1, .25, .3, .08
 RATE, TABLE = 32000, 2048
 
 
+def along(points, t):
+    """Value at time t on a line through points of [seconds, value], held before and after."""
+    if t <= points[0][0]:
+        return points[0][1]
+    if t >= points[-1][0]:
+        return points[-1][1]
+    (t0, c0), (t1, c1) = next((a, b) for a, b in zip(points, points[1:]) if a[0] <= t < b[0])
+    return c0 + (c1 - c0) * (t - t0) / (t1 - t0)
+
+
 def bend(curve, wave, t):
     """Frequency ratio t seconds into a sound, from its curve of [seconds, cents] and its vibrato."""
-    cents = 0.0
-    if curve:
-        if t <= curve[0][0]:
-            cents = curve[0][1]
-        elif t >= curve[-1][0]:
-            cents = curve[-1][1]
-        else:
-            (t0, c0), (t1, c1) = next((a, b) for a, b in zip(curve, curve[1:]) if a[0] <= t < b[0])
-            cents = c0 + (c1 - c0) * (t - t0) / (t1 - t0)
+    cents = along(curve, t) if curve else 0.0
     if wave and t >= wave["from"]:
         cents += wave["depth"] * math.sin(2 * math.pi * wave["rate"] * (t - wave["from"]))
     return 2 ** (cents / 1200)
@@ -340,9 +489,13 @@ def synthesise(performance, path):
         drop = math.exp(-2.2 / RATE) if decaying else 1.0
         slope = 0.0 if decaying else (b - a) / held
         amp, live = a, 1.0
-        curve, wobble = note.get("curve"), note.get("vibrato")
+        curve, wobble, shape = note.get("curve"), note.get("vibrato"), note.get("level_curve")
         for i in range(min(held + tail, len(mix) - start)):
             gain = amp * live
+            if shape:
+                # The curve is in level units; the sketch turns levels into amplitude by a power law.
+                now = note["level"][0] + (note["level"][1] - note["level"][0]) * min(1.0, i / held)
+                gain *= (max(0.0, min(127.0, now + along(shape, i / RATE))) / max(now, 1e-6)) ** 1.7
             if i < rise:
                 gain *= i / rise
             if i >= held:
@@ -368,11 +521,19 @@ def synthesise(performance, path):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=("check", "plan", "wav"))
+    parser.add_argument("command", choices=("check", "plan", "wav", "realised"))
     parser.add_argument("file", type=Path)
     parser.add_argument("output", type=Path, nargs="?")
     args = parser.parse_args(argv)
     try:
+        if args.command == "realised":
+            if not args.output:
+                raise ValueError("realised needs the score and then the document that was played")
+            problems = realisation_errors(load_document(args.file), load_document(args.output))
+            for problem in problems:
+                print(f"  {problem}")
+            print(f"{args.output}: " + ("does NOT keep to the score" if problems else "KEEPS TO THE SCORE"))
+            return int(bool(problems))
         performance = plan(load_document(args.file))
         if args.command == "check":
             for gap in performance["assumed"]:

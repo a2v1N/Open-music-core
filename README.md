@@ -39,6 +39,9 @@ clef or earlier note to be understood.
   end, frequency and level for every sound, so that systems can compare results.
 - **A content hash names the music.** Systems compare one string to know whether they
   mean the same notes.
+- **Room for the performer, with limits.** A passage can be left open for a soloist,
+  with the scale, the range and the bars it must keep, and a played version can be
+  checked against them. Form, swing and the shape of a single note can be written.
 - **Exchange rules** say how an agent receives, edits and returns a document.
 - **A validator** refuses contradictions and says where they are.
 
@@ -61,7 +64,7 @@ python omc_exchange.py sign after.omc.json --by "My agent" --action edited
 | --- | --- |
 | `omc_validate.py` | checks a 0.6, 0.5 or 0.4 document and its registered extensions |
 | `omc_convert.py` | converts to and from MusicXML and MIDI, with a [loss report](docs/interchange.md) |
-| `omc_perform.py` | checks that a score is complete, prints its exact performance plan, or makes a sketch in sound |
+| `omc_perform.py` | checks that a score is complete, prints its exact performance plan, makes a sketch in sound, or checks an improvisation against its limits |
 | `omc_exchange.py` | compares two versions, and records who changed what |
 | `omc_canonical.py` | prints the canonical form or content hash |
 | `omc_migrate.py` | moves 0.3, 0.4 and 0.5 documents to 0.6 |
@@ -70,7 +73,8 @@ python omc_exchange.py sign after.omc.json --by "My agent" --action edited
 
 Implementing OMC in another language? Start with the
 [conformance files](conformance/README.md): 59 small documents and the expected
-result for each, and eight scores with the exact performance each must give.
+result for each, eleven scores with the exact performance each must give, and 30
+texts for the [text form](docs/code.md).
 
 ## What is proven, and what is not
 
@@ -89,8 +93,9 @@ result for each, and eight scores with the exact performance each must give.
   outside user is known yet. Version 1.0 [requires both](SPEC.md#11-versions).
 
 - **All music?** That is the aim, not the present state. Music made of notes is covered:
-  in any tuning and scale, with or without meter, with slides and vibrato, and with
-  drum strokes by name. Improvisation, sound design, swing and much of electronic
+  in any tuning and scale, with or without meter, with slides, vibrato and swells
+  inside a note, with swing, with drum strokes by name, and with passages left to the
+  performer. Sound that is not made of notes, sung words and much of electronic
   practice [are not yet](PRODUCTION.md#5-not-covered-yet). The scales, strokes and
   tunings shipped as examples have not been reviewed by players of those traditions.
 

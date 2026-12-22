@@ -81,9 +81,13 @@ separate event is therefore a sound base. Letters, twelve equal steps and bars a
 | Not all music has bars, and voices may disagree | free time; a meter for some voices; grouped beats | SPEC 4 |
 | Drums speak in strokes | each stroke has a name and a description of how it is made | omc.strokes |
 | Timbre resists numbers | named instruments and techniques; timbre is left to the performer | PRODUCTION 2.4 |
+| Much music is made in the moment, inside known limits | a passage may be left open, with its scale, range and bounds; what was played is written down and checked | PRODUCTION 2.5 |
+| A beat is often played unevenly | swing as an exact rule on written time | PRODUCTION 2.1 |
+| A long note swells and fades | a curve of level inside the note | PRODUCTION 2.3 |
+| Listeners and players think in sections | form as the maker states it | omc.form |
 
-Not yet answered by any rule: sections left to the performer, sound that is not made
-of notes, timing feel such as swing, and change of level or colour inside a note.
+Not yet answered by any rule: sound that is not made of notes, sung words, timing feel
+other than swing, and change of colour inside a note.
 
 ## Sources
 

@@ -1,0 +1,185 @@
+{
+  "language": "omc text 0.6",
+  "note": "Each valid text is compiled with its file name, without the ending, as the id.",
+  "files": [
+    {
+      "file": "valid/minimal.omc",
+      "valid": true,
+      "reason": "The least a text can be: version and tempo",
+      "content_hash": "sha256:d28cc037cc6b8c4e53d6ee53bbee0bfabb5870fcf97ffe912ee5578bf4a814ad"
+    },
+    {
+      "file": "valid/notes.omc",
+      "valid": true,
+      "reason": "Letters, accidentals, a chord, a rest, a gap and a bar check",
+      "content_hash": "sha256:af2bdf21640f663e54eb2c6f8c164653bc07b6af4f74453968bcd9428c3edcee"
+    },
+    {
+      "file": "valid/about-the-piece.omc",
+      "valid": true,
+      "reason": "Title, rights, source, makers and an id of its own",
+      "content_hash": "sha256:8af131c00f4074892b4ec39fb62596f478aa5d6bb1b56da7ac8f0022cf5d43aa"
+    },
+    {
+      "file": "valid/comments-and-continuation.omc",
+      "valid": true,
+      "reason": "Comments, blank lines and continued lines",
+      "content_hash": "sha256:461d2a8ec0d43407f912bd1ce469b26e1362b469b8d8151e42925fce31d4f7ae"
+    },
+    {
+      "file": "valid/define-and-repeat.omc",
+      "valid": true,
+      "reason": "A definition used twice, and a nested repeat",
+      "content_hash": "sha256:024ca018c6b3e703ff72687f338a98823781e1d8ac6f1d2e0d931c976cfbdc0f"
+    },
+    {
+      "file": "valid/marks.omc",
+      "valid": true,
+      "reason": "Dynamics, a swell, a slur, a glide, a grace note, articulation, a lyric",
+      "content_hash": "sha256:208af8543fc4073479a80dc40d6094dfbf4dc64ea203fbd22e5f26cbeb5215a3"
+    },
+    {
+      "file": "valid/scale-and-degrees.omc",
+      "valid": true,
+      "reason": "A tuned scale, registers, and a voice that uses it",
+      "content_hash": "sha256:a6a01b865cf7fdcf5ca42b01b479e20624b34f96499c0401fececceba5c9caad"
+    },
+    {
+      "file": "valid/meters.omc",
+      "valid": true,
+      "reason": "Free time, grouped beats and a meter for one voice",
+      "content_hash": "sha256:36aeebb79a82de3cd29f58af4e49104a2fea6c53988e86ed1488c50beb4d326a"
+    },
+    {
+      "file": "valid/inflection.omc",
+      "valid": true,
+      "reason": "Vibrato, a curve of pitch and a curve of level",
+      "content_hash": "sha256:83d624bcd4e8bad7114f14dd81e0ec38cc595a6e3063b2b854a43cb43b97cb8b"
+    },
+    {
+      "file": "valid/sounds.omc",
+      "valid": true,
+      "reason": "Listed sounds, a shared stroke, a defined sound and a described one",
+      "content_hash": "sha256:4a9ec89f99518065ea56b95ae6f1d6eba98d7df5e7a8d7b881b9f5087e7e03fd"
+    },
+    {
+      "file": "valid/swing-form-open.omc",
+      "valid": true,
+      "reason": "Swing, sections with a return, and an open passage",
+      "content_hash": "sha256:3e7b8349727cdad55801887bd9227453ebace318ae265bf4729c7e66122f15b9"
+    },
+    {
+      "file": "valid/tempo-and-keys.omc",
+      "valid": true,
+      "reason": "Tempo with a beat, a ramp, keys, tuning offsets and an end",
+      "content_hash": "sha256:3885d7dc9db71307ae8f106c2fafe5d1a02c2a26668d78f18c8eda249c334ae0"
+    },
+    {
+      "file": "valid/version-05.omc",
+      "valid": true,
+      "reason": "The earlier version line is still read",
+      "content_hash": "sha256:f25c9c3eb7b6951363b93882ca7581a9726fb23343db52aec773b52c992cf5fe"
+    },
+    {
+      "file": "invalid/no-version.omc",
+      "valid": false,
+      "reason": "The first line names the version",
+      "line": 1
+    },
+    {
+      "file": "invalid/no-tempo.omc",
+      "valid": false,
+      "reason": "A text needs a tempo"
+    },
+    {
+      "file": "invalid/bar-does-not-add-up.omc",
+      "valid": false,
+      "reason": "A bar line after too few beats",
+      "line": 5
+    },
+    {
+      "file": "invalid/undeclared-voice.omc",
+      "valid": false,
+      "reason": "Notes for a voice that was not declared",
+      "line": 3
+    },
+    {
+      "file": "invalid/no-length.omc",
+      "valid": false,
+      "reason": "A note without a length",
+      "line": 5
+    },
+    {
+      "file": "invalid/zero-denominator.omc",
+      "valid": false,
+      "reason": "A length with a zero denominator",
+      "line": 5
+    },
+    {
+      "file": "invalid/unknown-instrument.omc",
+      "valid": false,
+      "reason": "An instrument that is not in the list",
+      "line": 3
+    },
+    {
+      "file": "invalid/unknown-sound.omc",
+      "valid": false,
+      "reason": "A sound that is not listed or defined",
+      "line": 5
+    },
+    {
+      "file": "invalid/degree-without-scale.omc",
+      "valid": false,
+      "reason": "A degree in a voice that names no scale",
+      "line": 5
+    },
+    {
+      "file": "invalid/unclosed-slur.omc",
+      "valid": false,
+      "reason": "A slur that is never closed",
+      "line": 5
+    },
+    {
+      "file": "invalid/unclosed-repeat.omc",
+      "valid": false,
+      "reason": "A repeat without its closing brace",
+      "line": 5
+    },
+    {
+      "file": "invalid/unfinished-text.omc",
+      "valid": false,
+      "reason": "A text in quotes that does not end",
+      "line": 3
+    },
+    {
+      "file": "invalid/macro-uses-itself.omc",
+      "valid": false,
+      "reason": "A definition that uses itself",
+      "line": 4
+    },
+    {
+      "file": "invalid/open-without-voices.omc",
+      "valid": false,
+      "reason": "An open passage must name its voices",
+      "line": 4
+    },
+    {
+      "file": "invalid/swing-without-unit.omc",
+      "valid": false,
+      "reason": "A swing needs its unit",
+      "line": 4
+    },
+    {
+      "file": "invalid/bend-with-spaces.omc",
+      "valid": false,
+      "reason": "The points of a curve are written without spaces",
+      "line": 5
+    },
+    {
+      "file": "invalid/indented-outside-block.omc",
+      "valid": false,
+      "reason": "An indented line with nothing above it to continue",
+      "line": 3
+    }
+  ]
+}

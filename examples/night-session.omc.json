@@ -1,0 +1,1834 @@
+{
+  "spec": "open-music-core/0.6",
+  "id": "night-session",
+  "metadata": {
+    "title": "Night session",
+    "creators": [
+      {
+        "name": "Open Music Core",
+        "role": "composer"
+      }
+    ],
+    "rights": "CC BY 4.0"
+  },
+  "timeline": {
+    "meter": [
+      {
+        "at": [0, 1],
+        "numerator": 4,
+        "denominator": 4
+      }
+    ],
+    "tempo": [
+      {
+        "at": [0, 1],
+        "bpm": [132, 1],
+        "beat": [1, 1]
+      }
+    ],
+    "end": [48, 1]
+  },
+  "voices": [
+    {
+      "id": "sax"
+    },
+    {
+      "id": "bass"
+    },
+    {
+      "id": "drums"
+    }
+  ],
+  "events": [
+    {
+      "id": "sax1",
+      "voice": "sax",
+      "kind": "note",
+      "at": [0, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "step": "D",
+        "octave": 5
+      }
+    },
+    {
+      "id": "bass1",
+      "voice": "bass",
+      "kind": "note",
+      "at": [0, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "D",
+        "octave": 2
+      }
+    },
+    {
+      "id": "drums1",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [0, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "sax2",
+      "voice": "sax",
+      "kind": "note",
+      "at": [1, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "step": "F",
+        "octave": 5
+      }
+    },
+    {
+      "id": "sax3",
+      "voice": "sax",
+      "kind": "note",
+      "at": [1, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "A",
+        "octave": 4
+      }
+    },
+    {
+      "id": "bass2",
+      "voice": "bass",
+      "kind": "note",
+      "at": [1, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "F",
+        "octave": 2
+      }
+    },
+    {
+      "id": "drums2",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [1, 1],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "drums3",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [3, 2],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "sax4",
+      "voice": "sax",
+      "kind": "rest",
+      "at": [2, 1],
+      "duration": [1, 2]
+    },
+    {
+      "id": "bass3",
+      "voice": "bass",
+      "kind": "note",
+      "at": [2, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "A",
+        "octave": 2
+      }
+    },
+    {
+      "id": "drums4",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [2, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "sax5",
+      "voice": "sax",
+      "kind": "note",
+      "at": [5, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "step": "C",
+        "octave": 5
+      }
+    },
+    {
+      "id": "sax6",
+      "voice": "sax",
+      "kind": "note",
+      "at": [3, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "D",
+        "octave": 5
+      }
+    },
+    {
+      "id": "bass4",
+      "voice": "bass",
+      "kind": "note",
+      "at": [3, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "C",
+        "octave": 3
+      }
+    },
+    {
+      "id": "drums5",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [3, 1],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "drums6",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [7, 2],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "sax7",
+      "voice": "sax",
+      "kind": "note",
+      "at": [4, 1],
+      "duration": [3, 2],
+      "pitch": {
+        "step": "B",
+        "octave": 4,
+        "alter": [-1, 1]
+      }
+    },
+    {
+      "id": "bass5",
+      "voice": "bass",
+      "kind": "note",
+      "at": [4, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "B",
+        "octave": 2,
+        "alter": [-1, 1]
+      }
+    },
+    {
+      "id": "drums7",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [4, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "bass6",
+      "voice": "bass",
+      "kind": "note",
+      "at": [5, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "A",
+        "octave": 2
+      }
+    },
+    {
+      "id": "drums8",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [5, 1],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "sax8",
+      "voice": "sax",
+      "kind": "note",
+      "at": [11, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "step": "A",
+        "octave": 4
+      }
+    },
+    {
+      "id": "drums9",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [11, 2],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "sax9",
+      "voice": "sax",
+      "kind": "note",
+      "at": [6, 1],
+      "duration": [2, 1],
+      "pitch": {
+        "step": "G",
+        "octave": 4
+      }
+    },
+    {
+      "id": "bass7",
+      "voice": "bass",
+      "kind": "note",
+      "at": [6, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "G",
+        "octave": 2
+      }
+    },
+    {
+      "id": "drums10",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [6, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "bass8",
+      "voice": "bass",
+      "kind": "note",
+      "at": [7, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "E",
+        "octave": 2
+      }
+    },
+    {
+      "id": "drums11",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [7, 1],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "drums12",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [15, 2],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "sax10",
+      "voice": "sax",
+      "kind": "note",
+      "at": [8, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "step": "D",
+        "octave": 5
+      }
+    },
+    {
+      "id": "bass9",
+      "voice": "bass",
+      "kind": "note",
+      "at": [8, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "D",
+        "octave": 2
+      }
+    },
+    {
+      "id": "drums13",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [8, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "sax11",
+      "voice": "sax",
+      "kind": "note",
+      "at": [17, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "step": "F",
+        "octave": 5
+      }
+    },
+    {
+      "id": "sax12",
+      "voice": "sax",
+      "kind": "note",
+      "at": [9, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "A",
+        "octave": 4
+      }
+    },
+    {
+      "id": "bass10",
+      "voice": "bass",
+      "kind": "note",
+      "at": [9, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "F",
+        "octave": 2
+      }
+    },
+    {
+      "id": "drums14",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [9, 1],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "drums15",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [19, 2],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "sax13",
+      "voice": "sax",
+      "kind": "rest",
+      "at": [10, 1],
+      "duration": [1, 2]
+    },
+    {
+      "id": "bass11",
+      "voice": "bass",
+      "kind": "note",
+      "at": [10, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "A",
+        "octave": 2
+      }
+    },
+    {
+      "id": "drums16",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [10, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "sax14",
+      "voice": "sax",
+      "kind": "note",
+      "at": [21, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "step": "C",
+        "octave": 5
+      }
+    },
+    {
+      "id": "sax15",
+      "voice": "sax",
+      "kind": "note",
+      "at": [11, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "E",
+        "octave": 5
+      }
+    },
+    {
+      "id": "bass12",
+      "voice": "bass",
+      "kind": "note",
+      "at": [11, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "C",
+        "octave": 3,
+        "alter": [1, 1]
+      }
+    },
+    {
+      "id": "drums17",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [11, 1],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "drums18",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [23, 2],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "sax16",
+      "voice": "sax",
+      "kind": "note",
+      "at": [12, 1],
+      "duration": [4, 1],
+      "pitch": {
+        "step": "D",
+        "octave": 5
+      }
+    },
+    {
+      "id": "bass13",
+      "voice": "bass",
+      "kind": "note",
+      "at": [12, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "D",
+        "octave": 3
+      }
+    },
+    {
+      "id": "drums19",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [12, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "bass14",
+      "voice": "bass",
+      "kind": "note",
+      "at": [13, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "A",
+        "octave": 2
+      }
+    },
+    {
+      "id": "drums20",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [13, 1],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "drums21",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [27, 2],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "bass15",
+      "voice": "bass",
+      "kind": "note",
+      "at": [14, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "F",
+        "octave": 2
+      }
+    },
+    {
+      "id": "drums22",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [14, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "bass16",
+      "voice": "bass",
+      "kind": "note",
+      "at": [15, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "D",
+        "octave": 2
+      }
+    },
+    {
+      "id": "drums23",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [15, 1],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "drums24",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [31, 2],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "bass17",
+      "voice": "bass",
+      "kind": "note",
+      "at": [16, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "D",
+        "octave": 2
+      }
+    },
+    {
+      "id": "drums25",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [16, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "bass18",
+      "voice": "bass",
+      "kind": "note",
+      "at": [17, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "F",
+        "octave": 2
+      }
+    },
+    {
+      "id": "drums26",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [17, 1],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "drums27",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [35, 2],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "bass19",
+      "voice": "bass",
+      "kind": "note",
+      "at": [18, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "A",
+        "octave": 2
+      }
+    },
+    {
+      "id": "drums28",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [18, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "bass20",
+      "voice": "bass",
+      "kind": "note",
+      "at": [19, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "C",
+        "octave": 3
+      }
+    },
+    {
+      "id": "drums29",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [19, 1],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "drums30",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [39, 2],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "bass21",
+      "voice": "bass",
+      "kind": "note",
+      "at": [20, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "B",
+        "octave": 2,
+        "alter": [-1, 1]
+      }
+    },
+    {
+      "id": "drums31",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [20, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "bass22",
+      "voice": "bass",
+      "kind": "note",
+      "at": [21, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "A",
+        "octave": 2
+      }
+    },
+    {
+      "id": "drums32",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [21, 1],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "drums33",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [43, 2],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "bass23",
+      "voice": "bass",
+      "kind": "note",
+      "at": [22, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "G",
+        "octave": 2
+      }
+    },
+    {
+      "id": "drums34",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [22, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "bass24",
+      "voice": "bass",
+      "kind": "note",
+      "at": [23, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "E",
+        "octave": 2
+      }
+    },
+    {
+      "id": "drums35",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [23, 1],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "drums36",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [47, 2],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "bass25",
+      "voice": "bass",
+      "kind": "note",
+      "at": [24, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "D",
+        "octave": 2
+      }
+    },
+    {
+      "id": "drums37",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [24, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "bass26",
+      "voice": "bass",
+      "kind": "note",
+      "at": [25, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "F",
+        "octave": 2
+      }
+    },
+    {
+      "id": "drums38",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [25, 1],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "drums39",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [51, 2],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "bass27",
+      "voice": "bass",
+      "kind": "note",
+      "at": [26, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "A",
+        "octave": 2
+      }
+    },
+    {
+      "id": "drums40",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [26, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "bass28",
+      "voice": "bass",
+      "kind": "note",
+      "at": [27, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "C",
+        "octave": 3,
+        "alter": [1, 1]
+      }
+    },
+    {
+      "id": "drums41",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [27, 1],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "drums42",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [55, 2],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "bass29",
+      "voice": "bass",
+      "kind": "note",
+      "at": [28, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "D",
+        "octave": 3
+      }
+    },
+    {
+      "id": "drums43",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [28, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "bass30",
+      "voice": "bass",
+      "kind": "note",
+      "at": [29, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "A",
+        "octave": 2
+      }
+    },
+    {
+      "id": "drums44",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [29, 1],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "drums45",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [59, 2],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "bass31",
+      "voice": "bass",
+      "kind": "note",
+      "at": [30, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "F",
+        "octave": 2
+      }
+    },
+    {
+      "id": "drums46",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [30, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "bass32",
+      "voice": "bass",
+      "kind": "note",
+      "at": [31, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "D",
+        "octave": 2
+      }
+    },
+    {
+      "id": "drums47",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [31, 1],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "drums48",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [63, 2],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "sax17",
+      "voice": "sax",
+      "kind": "note",
+      "at": [32, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "step": "D",
+        "octave": 5
+      }
+    },
+    {
+      "id": "bass33",
+      "voice": "bass",
+      "kind": "note",
+      "at": [32, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "D",
+        "octave": 2
+      }
+    },
+    {
+      "id": "drums49",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [32, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "sax18",
+      "voice": "sax",
+      "kind": "note",
+      "at": [65, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "step": "F",
+        "octave": 5
+      }
+    },
+    {
+      "id": "sax19",
+      "voice": "sax",
+      "kind": "note",
+      "at": [33, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "A",
+        "octave": 4
+      }
+    },
+    {
+      "id": "bass34",
+      "voice": "bass",
+      "kind": "note",
+      "at": [33, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "F",
+        "octave": 2
+      }
+    },
+    {
+      "id": "drums50",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [33, 1],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "drums51",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [67, 2],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "sax20",
+      "voice": "sax",
+      "kind": "rest",
+      "at": [34, 1],
+      "duration": [1, 2]
+    },
+    {
+      "id": "bass35",
+      "voice": "bass",
+      "kind": "note",
+      "at": [34, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "A",
+        "octave": 2
+      }
+    },
+    {
+      "id": "drums52",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [34, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "sax21",
+      "voice": "sax",
+      "kind": "note",
+      "at": [69, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "step": "C",
+        "octave": 5
+      }
+    },
+    {
+      "id": "sax22",
+      "voice": "sax",
+      "kind": "note",
+      "at": [35, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "D",
+        "octave": 5
+      }
+    },
+    {
+      "id": "bass36",
+      "voice": "bass",
+      "kind": "note",
+      "at": [35, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "C",
+        "octave": 3
+      }
+    },
+    {
+      "id": "drums53",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [35, 1],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "drums54",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [71, 2],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "sax23",
+      "voice": "sax",
+      "kind": "note",
+      "at": [36, 1],
+      "duration": [3, 2],
+      "pitch": {
+        "step": "B",
+        "octave": 4,
+        "alter": [-1, 1]
+      }
+    },
+    {
+      "id": "bass37",
+      "voice": "bass",
+      "kind": "note",
+      "at": [36, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "B",
+        "octave": 2,
+        "alter": [-1, 1]
+      }
+    },
+    {
+      "id": "drums55",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [36, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "bass38",
+      "voice": "bass",
+      "kind": "note",
+      "at": [37, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "A",
+        "octave": 2
+      }
+    },
+    {
+      "id": "drums56",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [37, 1],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "sax24",
+      "voice": "sax",
+      "kind": "note",
+      "at": [75, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "step": "A",
+        "octave": 4
+      }
+    },
+    {
+      "id": "drums57",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [75, 2],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "sax25",
+      "voice": "sax",
+      "kind": "note",
+      "at": [38, 1],
+      "duration": [2, 1],
+      "pitch": {
+        "step": "G",
+        "octave": 4
+      }
+    },
+    {
+      "id": "bass39",
+      "voice": "bass",
+      "kind": "note",
+      "at": [38, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "G",
+        "octave": 2
+      }
+    },
+    {
+      "id": "drums58",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [38, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "bass40",
+      "voice": "bass",
+      "kind": "note",
+      "at": [39, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "E",
+        "octave": 2
+      }
+    },
+    {
+      "id": "drums59",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [39, 1],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "drums60",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [79, 2],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "sax26",
+      "voice": "sax",
+      "kind": "note",
+      "at": [40, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "step": "D",
+        "octave": 5
+      }
+    },
+    {
+      "id": "bass41",
+      "voice": "bass",
+      "kind": "note",
+      "at": [40, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "D",
+        "octave": 2
+      }
+    },
+    {
+      "id": "drums61",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [40, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "sax27",
+      "voice": "sax",
+      "kind": "note",
+      "at": [81, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "step": "F",
+        "octave": 5
+      }
+    },
+    {
+      "id": "sax28",
+      "voice": "sax",
+      "kind": "note",
+      "at": [41, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "A",
+        "octave": 4
+      }
+    },
+    {
+      "id": "bass42",
+      "voice": "bass",
+      "kind": "note",
+      "at": [41, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "F",
+        "octave": 2
+      }
+    },
+    {
+      "id": "drums62",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [41, 1],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "drums63",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [83, 2],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "sax29",
+      "voice": "sax",
+      "kind": "rest",
+      "at": [42, 1],
+      "duration": [1, 2]
+    },
+    {
+      "id": "bass43",
+      "voice": "bass",
+      "kind": "note",
+      "at": [42, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "A",
+        "octave": 2
+      }
+    },
+    {
+      "id": "drums64",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [42, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "sax30",
+      "voice": "sax",
+      "kind": "note",
+      "at": [85, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "step": "C",
+        "octave": 5
+      }
+    },
+    {
+      "id": "sax31",
+      "voice": "sax",
+      "kind": "note",
+      "at": [43, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "E",
+        "octave": 5
+      }
+    },
+    {
+      "id": "bass44",
+      "voice": "bass",
+      "kind": "note",
+      "at": [43, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "C",
+        "octave": 3,
+        "alter": [1, 1]
+      }
+    },
+    {
+      "id": "drums65",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [43, 1],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "drums66",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [87, 2],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "sax32",
+      "voice": "sax",
+      "kind": "note",
+      "at": [44, 1],
+      "duration": [4, 1],
+      "pitch": {
+        "step": "D",
+        "octave": 5
+      }
+    },
+    {
+      "id": "bass45",
+      "voice": "bass",
+      "kind": "note",
+      "at": [44, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "D",
+        "octave": 3
+      }
+    },
+    {
+      "id": "drums67",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [44, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "bass46",
+      "voice": "bass",
+      "kind": "note",
+      "at": [45, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "A",
+        "octave": 2
+      }
+    },
+    {
+      "id": "drums68",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [45, 1],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "drums69",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [91, 2],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "bass47",
+      "voice": "bass",
+      "kind": "note",
+      "at": [46, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "F",
+        "octave": 2
+      }
+    },
+    {
+      "id": "drums70",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [46, 1],
+      "duration": [1, 1],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "bass48",
+      "voice": "bass",
+      "kind": "note",
+      "at": [47, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "D",
+        "octave": 2
+      }
+    },
+    {
+      "id": "drums71",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [47, 1],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    },
+    {
+      "id": "drums72",
+      "voice": "drums",
+      "kind": "unpitched",
+      "at": [95, 2],
+      "duration": [1, 2],
+      "unpitched": {
+        "sound": "ride-cymbal"
+      }
+    }
+  ],
+  "extensions": {
+    "omc.instruments/0.1": {
+      "voices": {
+        "sax": {
+          "instrument": "tenor-saxophone"
+        },
+        "bass": {
+          "instrument": "double-bass"
+        }
+      }
+    },
+    "omc.tuning/0.2": {
+      "reference": {
+        "step": "A",
+        "octave": 4,
+        "hz": [440, 1]
+      }
+    },
+    "omc.inflection/0.2": {
+      "vibrato": {
+        "sax16": {
+          "rate": [5, 1],
+          "depth": [18, 1],
+          "from": [2, 1]
+        },
+        "sax32": {
+          "rate": [5, 1],
+          "depth": [18, 1],
+          "from": [2, 1]
+        }
+      },
+      "levels": {
+        "sax9": [
+          {
+            "at": [0, 1],
+            "add": [0, 1]
+          },
+          {
+            "at": [1, 1],
+            "add": [12, 1]
+          },
+          {
+            "at": [2, 1],
+            "add": [-10, 1]
+          }
+        ],
+        "sax16": [
+          {
+            "at": [0, 1],
+            "add": [0, 1]
+          },
+          {
+            "at": [2, 1],
+            "add": [10, 1]
+          },
+          {
+            "at": [4, 1],
+            "add": [-30, 1]
+          }
+        ],
+        "sax25": [
+          {
+            "at": [0, 1],
+            "add": [0, 1]
+          },
+          {
+            "at": [1, 1],
+            "add": [12, 1]
+          },
+          {
+            "at": [2, 1],
+            "add": [-10, 1]
+          }
+        ],
+        "sax32": [
+          {
+            "at": [0, 1],
+            "add": [0, 1]
+          },
+          {
+            "at": [2, 1],
+            "add": [10, 1]
+          },
+          {
+            "at": [4, 1],
+            "add": [-30, 1]
+          }
+        ]
+      }
+    },
+    "omc.feel/0.1": {
+      "swing": [
+        {
+          "from": [0, 1],
+          "to": [48, 1],
+          "unit": [1, 2],
+          "ratio": [2, 1],
+          "voices": [
+            "sax",
+            "bass"
+          ]
+        }
+      ]
+    },
+    "omc.form/0.1": {
+      "spans": [
+        {
+          "id": "head",
+          "kind": "section",
+          "from": [0, 1],
+          "to": [16, 1],
+          "name": "Theme"
+        },
+        {
+          "id": "solo",
+          "kind": "section",
+          "from": [16, 1],
+          "to": [32, 1],
+          "name": "Solo"
+        },
+        {
+          "id": "out",
+          "kind": "section",
+          "from": [32, 1],
+          "to": [48, 1],
+          "name": "Theme again",
+          "returns": "head",
+          "varied": true
+        },
+        {
+          "id": "call",
+          "kind": "phrase",
+          "from": [0, 1],
+          "to": [8, 1]
+        },
+        {
+          "id": "answer",
+          "kind": "phrase",
+          "from": [8, 1],
+          "to": [16, 1]
+        }
+      ]
+    },
+    "omc.open/0.1": {
+      "passages": [
+        {
+          "id": "chorus",
+          "from": [16, 1],
+          "to": [32, 1],
+          "voices": [
+            "sax"
+          ],
+          "instruction": "A solo on the theme, mostly in eighth notes, building towards the end.",
+          "lowest": {
+            "step": "B",
+            "octave": 3,
+            "alter": [-1, 1]
+          },
+          "highest": {
+            "step": "F",
+            "octave": 5
+          }
+        }
+      ]
+    },
+    "omc.notation/0.1": {
+      "dynamics": [
+        {
+          "at": [0, 1],
+          "mark": "mf",
+          "voices": [
+            "sax"
+          ]
+        },
+        {
+          "at": [32, 1],
+          "mark": "f",
+          "voices": [
+            "sax"
+          ]
+        },
+        {
+          "at": [0, 1],
+          "mark": "mf",
+          "voices": [
+            "bass"
+          ]
+        },
+        {
+          "at": [0, 1],
+          "mark": "mp",
+          "voices": [
+            "drums"
+          ]
+        }
+      ]
+    }
+  }
+}

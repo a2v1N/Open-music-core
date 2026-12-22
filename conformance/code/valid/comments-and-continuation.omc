@@ -1,0 +1,10 @@
+omc 0.6
+tempo 60
+// a comment
+voice v = flute   // after a statement
+
+v:
+  !p C5:1
+
+  D5:1   // more
+  E5:2

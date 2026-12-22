@@ -1,0 +1,14 @@
+omc 0.6
+id piece-1
+meter 3/4
+tempo 90
+tuning A4 = 442
+
+voice violin = violin
+voice cello = cello
+
+violin:
+  !p <f E5:1 F#5:1.staccato G5:1.accent | > A5:3/2 Bb4:3/2.fermata |
+
+cello:
+  !mp A2:3 | [D3 A3]:3 |

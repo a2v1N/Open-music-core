@@ -1,7 +1,7 @@
 # Open Music Core: a test for AI systems
 
 You are taking part in a test of a written standard for music, not of yourself. The
-standard is given in full below. Three scores and one description follow it.
+standard is given in full below, after three scores and three tasks.
 Work only from the text on this page. Where the text seems unclear or seems to allow
 two readings, choose one, and say so under `unclear` in your answer: those remarks
 are the most useful result of this test.
@@ -9,37 +9,44 @@ are the most useful result of this test.
 ## Task 1: perform three scores
 
 For each of the three scores under "Scores", work out the performance plan defined
-in the production profile: every sound, with
+in section 3 of the production profile: an entry for every sound, with the members that
+section names. Leave out `voice`, `instrument` and `techniques`. Give times to at least
+four decimal places and frequencies to at least three.
 
-- `event`: the id of the event;
-- `start` and `end` in seconds;
-- `hz` for a pitched note;
-- `level`: two numbers, the level at its start and at its end;
-- `glide_to_hz`, `curve` (points of `[seconds, cents]`) and `vibrato`
-  (`from` in seconds, `rate`, `depth`) where the score has them.
-
-Give times to at least four decimal places and frequencies to at least three.
+For piece-3, which has open passages, also give the `open` list that section describes.
+Do not fill the passages in this task.
 
 ## Task 2: write a score
 
 Write one Open Music Core 0.6 document, production-ready, for this piece:
 
-> The id is `written` and the title is "Test piece". There are two voices: `flute`,
-> played by a flute, and `drum`, which is percussion. The reference pitch is A4 = 440 Hz.
-> The flute plays in a scale named `five`, whose degrees from low to high are `a`, `b`,
-> `c`, `d`, `e`. They lie 0, 240, 480, 720 and 960 cents above a tonic of 300 Hz, and
-> the scale repeats every 1200 cents. The tempo is 60 quarter notes a minute
-> throughout. The first four quarter notes have no meter. From position 4 the meter is
-> 5/8, with its beats grouped 3 + 2.
+> The id is `written` and the title is "Second test piece". There are two voices: `sax`,
+> an alto saxophone, and `drum`, which is percussion. The reference pitch is A4 = 440 Hz.
+> The meter is 4/4 and the tempo is 120 quarter notes a minute throughout. The piece
+> is 16 quarter notes long.
 >
-> The flute is `mf` from the start. It plays, one after another from position 0:
-> `a` in the home register for 2 quarter notes; `c` for 2; `e` for 3/2; `a` one
-> register higher for 1; and `d` for 5/2, with a vibrato of 5 cycles a second and
-> 20 cents from the start of that note.
+> The sax is `mf` from the start and plays, one after another from position 0: C4 for
+> 1/2, E4 for 1/2, G4 for 1, A4 for 2, G4 for 1/2, E4 for 1/2, and C4 for 3 with an
+> accent. The A4 swells inside the note: its level is raised by 0 at its start, by 16
+> one quarter note later, and lowered by 8 at its end. From position 0 to position 8 the
+> sax swings its eighth notes, the first of each pair lasting three halves of the second.
 >
-> The drum is `f` from the start. It first sounds at position 4 and plays, one after
-> another: the tabla stroke dha for 3/2, na for 1, dha for 3/2, na for 1. Use the
-> names from the shared list of strokes: `tabla-dha` and `tabla-na`.
+> The drum is `p` from the start and plays quarter notes from position 0 to position 16:
+> in every bar `ride-cymbal`, `ride-cymbal`, `snare-drum`, `ride-cymbal`.
+>
+> The maker states this form: a section with the id `a`, named "Theme", from 0 to 8; and
+> a section with the id `b`, named "Answer", from 8 to 16, which brings back `a` in a
+> varied form.
+>
+> From position 8 to 16 the sax is left to the performer, in a passage with the id
+> `reply` and the instruction "Answer the theme in your own way." Nothing it plays may
+> sound below C4 or above C5.
+
+## Task 3: improvise within limits
+
+Take piece-3 and fill its open passage `solo`, and only that one, as section 2.5 of the
+production profile describes. Invent at least four notes. Return the whole document as
+it stands after you have filled the passage.
 
 ## How to answer
 
@@ -55,7 +62,9 @@ meaning outside it:
     "piece-2": [ ],
     "piece-3": [ ]
   },
+  "open": { "piece-3": [ ] },
   "document": { "spec": "open-music-core/0.6" },
+  "played": { "spec": "open-music-core/0.6" },
   "unclear": [ "each place where the standard was unclear to you, and the reading you chose" ]
 }
 ```
@@ -73,126 +82,199 @@ meaning outside it:
   "meter": [
    {
     "at": [0, 1],
-    "numerator": 3,
+    "numerator": 4,
     "denominator": 4
    }
   ],
   "tempo": [
    {
     "at": [0, 1],
-    "bpm": [90, 1],
+    "bpm": [100, 1],
     "beat": [1, 1]
    }
   ]
  },
  "voices": [
   {
-   "id": "violin"
+   "id": "trumpet"
   },
   {
-   "id": "cello"
+   "id": "bass"
   }
  ],
  "events": [
   {
-   "id": "violin1",
-   "voice": "violin",
+   "id": "trumpet1",
+   "voice": "trumpet",
+   "kind": "note",
+   "at": [0, 1],
+   "duration": [1, 2],
+   "pitch": {
+    "step": "G",
+    "octave": 4
+   }
+  },
+  {
+   "id": "bass1",
+   "voice": "bass",
    "kind": "note",
    "at": [0, 1],
    "duration": [1, 1],
    "pitch": {
-    "step": "E",
-    "octave": 5
-   }
-  },
-  {
-   "id": "cello1",
-   "voice": "cello",
-   "kind": "note",
-   "at": [0, 1],
-   "duration": [3, 1],
-   "pitch": {
-    "step": "A",
+    "step": "G",
     "octave": 2
    }
   },
   {
-   "id": "violin2",
-   "voice": "violin",
+   "id": "trumpet2",
+   "voice": "trumpet",
    "kind": "note",
-   "at": [1, 1],
-   "duration": [1, 1],
-   "pitch": {
-    "step": "F",
-    "octave": 5,
-    "alter": [1, 1]
-   }
-  },
-  {
-   "id": "violin3",
-   "voice": "violin",
-   "kind": "note",
-   "at": [2, 1],
-   "duration": [1, 1],
-   "pitch": {
-    "step": "G",
-    "octave": 5
-   }
-  },
-  {
-   "id": "violin4",
-   "voice": "violin",
-   "kind": "note",
-   "at": [3, 1],
-   "duration": [3, 2],
+   "at": [1, 2],
+   "duration": [1, 2],
    "pitch": {
     "step": "A",
-    "octave": 5
+    "octave": 4
    }
   },
   {
-   "id": "cello2",
-   "voice": "cello",
+   "id": "trumpet3",
+   "voice": "trumpet",
    "kind": "note",
-   "at": [3, 1],
-   "duration": [3, 1],
+   "at": [1, 1],
+   "duration": [1, 2],
+   "pitch": {
+    "step": "B",
+    "octave": 4,
+    "alter": [-1, 1]
+   }
+  },
+  {
+   "id": "bass2",
+   "voice": "bass",
+   "kind": "note",
+   "at": [1, 1],
+   "duration": [1, 2],
    "pitch": {
     "step": "D",
     "octave": 3
    }
   },
   {
-   "id": "cello3",
-   "voice": "cello",
+   "id": "trumpet4",
+   "voice": "trumpet",
    "kind": "note",
-   "at": [3, 1],
-   "duration": [3, 1],
+   "at": [3, 2],
+   "duration": [1, 2],
    "pitch": {
-    "step": "A",
+    "step": "C",
+    "octave": 5
+   }
+  },
+  {
+   "id": "bass3",
+   "voice": "bass",
+   "kind": "note",
+   "at": [3, 2],
+   "duration": [1, 2],
+   "pitch": {
+    "step": "F",
     "octave": 3
    }
   },
   {
-   "id": "violin5",
-   "voice": "violin",
+   "id": "trumpet5",
+   "voice": "trumpet",
    "kind": "note",
-   "at": [9, 2],
-   "duration": [3, 2],
+   "at": [2, 1],
+   "duration": [1, 1],
+   "pitch": {
+    "step": "D",
+    "octave": 5
+   }
+  },
+  {
+   "id": "bass4",
+   "voice": "bass",
+   "kind": "note",
+   "at": [2, 1],
+   "duration": [2, 1],
+   "pitch": {
+    "step": "G",
+    "octave": 3
+   }
+  },
+  {
+   "id": "trumpet6",
+   "voice": "trumpet",
+   "kind": "note",
+   "at": [3, 1],
+   "duration": [1, 4],
+   "pitch": {
+    "step": "C",
+    "octave": 5
+   }
+  },
+  {
+   "id": "trumpet7",
+   "voice": "trumpet",
+   "kind": "note",
+   "at": [13, 4],
+   "duration": [1, 4],
    "pitch": {
     "step": "B",
     "octave": 4,
     "alter": [-1, 1]
    }
+  },
+  {
+   "id": "trumpet8",
+   "voice": "trumpet",
+   "kind": "note",
+   "at": [7, 2],
+   "duration": [1, 2],
+   "pitch": {
+    "step": "A",
+    "octave": 4
+   }
+  },
+  {
+   "id": "trumpet9",
+   "voice": "trumpet",
+   "kind": "note",
+   "at": [4, 1],
+   "duration": [3, 1],
+   "pitch": {
+    "step": "G",
+    "octave": 4
+   }
+  },
+  {
+   "id": "bass5",
+   "voice": "bass",
+   "kind": "note",
+   "at": [4, 1],
+   "duration": [4, 1],
+   "pitch": {
+    "step": "G",
+    "octave": 2
+   }
+  },
+  {
+   "id": "trumpet10",
+   "voice": "trumpet",
+   "kind": "rest",
+   "at": [7, 1],
+   "duration": [1, 1]
   }
  ],
  "extensions": {
   "omc.instruments/0.1": {
    "voices": {
-    "violin": {
-     "instrument": "violin"
+    "trumpet": {
+     "instrument": "trumpet"
     },
-    "cello": {
-     "instrument": "cello"
+    "bass": {
+     "instrument": "double-bass"
     }
    }
   },
@@ -200,38 +282,66 @@ meaning outside it:
    "reference": {
     "step": "A",
     "octave": 4,
-    "hz": [442, 1]
+    "hz": [440, 1]
    }
+  },
+  "omc.inflection/0.2": {
+   "levels": {
+    "trumpet9": [
+     {
+      "at": [0, 1],
+      "add": [0, 1]
+     },
+     {
+      "at": [3, 2],
+      "add": [15, 1]
+     },
+     {
+      "at": [3, 1],
+      "add": [-30, 1]
+     }
+    ]
+   }
+  },
+  "omc.feel/0.1": {
+   "swing": [
+    {
+     "from": [0, 1],
+     "to": [8, 1],
+     "unit": [1, 2],
+     "ratio": [2, 1],
+     "voices": [
+      "trumpet"
+     ]
+    }
+   ]
   },
   "omc.notation/0.1": {
    "events": {
-    "violin2": {
+    "trumpet3": {
      "articulations": [
       "staccato"
      ]
     },
-    "violin3": {
+    "trumpet5": {
      "articulations": [
       "accent"
      ]
-    },
-    "violin5": {
-     "fermata": true
     }
    },
    "dynamics": [
     {
      "at": [0, 1],
-     "mark": "p",
+     "mark": "mp",
      "voices": [
-      "violin"
+      "trumpet"
      ]
     },
     {
      "at": [0, 1],
-     "mark": "mp",
+     "mark": "mf",
      "voices": [
-      "cello"
+      "bass"
      ]
     }
    ]
@@ -240,10 +350,10 @@ meaning outside it:
    "swells": [
     {
      "from": [0, 1],
-     "to": [3, 1],
+     "to": [4, 1],
      "mark": "f",
      "voices": [
-      "violin"
+      "trumpet"
      ]
     }
    ]
@@ -268,17 +378,17 @@ meaning outside it:
   "tempo": [
    {
     "at": [0, 1],
-    "bpm": [80, 1],
-    "beat": [3, 2]
+    "bpm": [45, 1],
+    "beat": [2, 1]
    }
   ]
  },
  "voices": [
   {
-   "id": "saron"
+   "id": "bars"
   },
   {
-   "id": "violin"
+   "id": "oud"
   },
   {
    "id": "cello"
@@ -286,26 +396,26 @@ meaning outside it:
  ],
  "events": [
   {
-   "id": "saron1",
-   "voice": "saron",
+   "id": "bars1",
+   "voice": "bars",
    "kind": "note",
    "at": [0, 1],
    "duration": [2, 1],
    "pitch": {
-    "scale": "slendro",
-    "degree": "ji",
+    "scale": "bars",
+    "degree": "one",
     "octave": 0
    }
   },
   {
-   "id": "violin1",
-   "voice": "violin",
+   "id": "oud1",
+   "voice": "oud",
    "kind": "note",
    "at": [0, 1],
-   "duration": [3, 1],
+   "duration": [4, 1],
    "pitch": {
-    "scale": "just",
-    "degree": "S",
+    "scale": "mode",
+    "degree": "t",
     "octave": 0
    }
   },
@@ -314,45 +424,45 @@ meaning outside it:
    "voice": "cello",
    "kind": "note",
    "at": [0, 1],
-   "duration": [4, 1],
+   "duration": [6, 1],
    "pitch": {
-    "step": "D",
+    "step": "G",
     "octave": 2
    }
   },
   {
-   "id": "saron2",
-   "voice": "saron",
+   "id": "bars2",
+   "voice": "bars",
    "kind": "note",
    "at": [2, 1],
-   "duration": [1, 1],
+   "duration": [2, 1],
    "pitch": {
-    "scale": "slendro",
-    "degree": "ma",
+    "scale": "bars",
+    "degree": "five",
     "octave": 0
    }
   },
   {
-   "id": "saron3",
-   "voice": "saron",
+   "id": "bars3",
+   "voice": "bars",
    "kind": "note",
-   "at": [3, 1],
-   "duration": [3, 2],
+   "at": [4, 1],
+   "duration": [3, 1],
    "pitch": {
-    "scale": "slendro",
-    "degree": "nem",
+    "scale": "bars",
+    "degree": "six",
     "octave": -1
    }
   },
   {
-   "id": "violin2",
-   "voice": "violin",
+   "id": "oud2",
+   "voice": "oud",
    "kind": "note",
-   "at": [3, 1],
-   "duration": [2, 1],
+   "at": [4, 1],
+   "duration": [3, 1],
    "pitch": {
-    "scale": "just",
-    "degree": "P",
+    "scale": "mode",
+    "degree": "p",
     "octave": 0
    }
   },
@@ -360,66 +470,92 @@ meaning outside it:
    "id": "cello2",
    "voice": "cello",
    "kind": "note",
-   "at": [4, 1],
+   "at": [6, 1],
+   "duration": [4, 1],
+   "pitch": {
+    "step": "B",
+    "octave": 2,
+    "alter": [-1, 2]
+   }
+  },
+  {
+   "id": "bars4",
+   "voice": "bars",
+   "kind": "note",
+   "at": [7, 1],
    "duration": [3, 1],
    "pitch": {
-    "step": "A",
-    "octave": 2
-   }
-  },
-  {
-   "id": "saron4",
-   "voice": "saron",
-   "kind": "note",
-   "at": [9, 2],
-   "duration": [5, 2],
-   "pitch": {
-    "scale": "slendro",
-    "degree": "ro",
+    "scale": "bars",
+    "degree": "two",
     "octave": 1
    }
   },
   {
-   "id": "violin3",
-   "voice": "violin",
+   "id": "oud3",
+   "voice": "oud",
    "kind": "note",
-   "at": [5, 1],
+   "at": [7, 1],
+   "duration": [3, 1],
+   "pitch": {
+    "scale": "mode",
+    "degree": "n",
+    "octave": 1
+   }
+  },
+  {
+   "id": "bars5",
+   "voice": "bars",
+   "kind": "note",
+   "at": [10, 1],
    "duration": [2, 1],
    "pitch": {
-    "scale": "just",
-    "degree": "G",
-    "octave": 1
+    "scale": "bars",
+    "degree": "three",
+    "octave": 0
+   }
+  },
+  {
+   "id": "cello3",
+   "voice": "cello",
+   "kind": "note",
+   "at": [10, 1],
+   "duration": [2, 1],
+   "pitch": {
+    "step": "E",
+    "octave": 3
    }
   }
  ],
  "scales": {
-  "slendro": {
+  "bars": {
    "degrees": [
-    "ji",
-    "ro",
-    "lu",
-    "ma",
-    "nem"
+    "one",
+    "two",
+    "three",
+    "five",
+    "six"
    ]
   },
-  "just": {
+  "mode": {
    "degrees": [
-    "S",
-    "R",
-    "G",
-    "P"
+    "t",
+    "n",
+    "m",
+    "f",
+    "p"
    ]
   }
  },
  "extensions": {
   "omc.instruments/0.1": {
    "voices": {
-    "saron": {
+    "bars": {
      "instrument": "other",
-     "description": "saron, a bronze metallophone"
+     "description": "bronze bars"
     },
-    "violin": {
-     "instrument": "violin"
+    "oud": {
+     "instrument": "other",
+     "description": "oud"
     },
     "cello": {
      "instrument": "cello"
@@ -430,59 +566,104 @@ meaning outside it:
    "reference": {
     "step": "A",
     "octave": 4,
-    "hz": [440, 1]
+    "hz": [438, 1]
    },
-   "octave": [1204, 1],
+   "octave": [1197, 1],
+   "offsets": [
+    {
+     "step": "B",
+     "alter": [-1, 2],
+     "cents": [-20, 1]
+    }
+   ],
    "scales": {
-    "slendro": {
+    "bars": {
      "tonic": {
-      "hz": [268, 1]
+      "hz": [295, 1]
      },
-     "period": [1210, 1],
+     "period": [1195, 1],
      "degrees": {
-      "ji": [0, 1],
-      "ro": [231, 1],
-      "lu": [474, 1],
-      "ma": [717, 1],
-      "nem": [955, 1]
+      "one": [0, 1],
+      "two": [120, 1],
+      "three": [270, 1],
+      "five": [670, 1],
+      "six": [790, 1]
      }
     },
-    "just": {
+    "mode": {
      "tonic": {
-      "step": "D",
-      "octave": 4
+      "step": "G",
+      "octave": 3
      },
      "degrees": {
-      "S": [0, 1],
-      "R": [204, 1],
-      "G": [386, 1],
-      "P": [702, 1]
+      "t": [0, 1],
+      "n": [165, 1],
+      "m": [330, 1],
+      "f": [498, 1],
+      "p": [702, 1]
      }
     }
    }
   },
+  "omc.inflection/0.1": {
+   "curves": {
+    "bars5": [
+     {
+      "at": [0, 1],
+      "cents": [40, 1]
+     },
+     {
+      "at": [1, 1],
+      "cents": [0, 1]
+     }
+    ]
+   },
+   "vibrato": {
+    "oud1": {
+     "rate": [6, 1],
+     "depth": [15, 1],
+     "from": [2, 1]
+    }
+   }
+  },
   "omc.notation/0.1": {
+   "events": {
+    "bars4": {
+     "fermata": true
+    },
+    "cello2": {
+     "fermata": true
+    }
+   },
    "dynamics": [
     {
      "at": [0, 1],
      "mark": "mf",
      "voices": [
-      "saron"
+      "bars"
      ]
     },
     {
      "at": [0, 1],
      "mark": "mp",
      "voices": [
-      "violin"
+      "oud"
      ]
     },
     {
      "at": [0, 1],
-     "mark": "f",
+     "mark": "p",
      "voices": [
       "cello"
      ]
+    }
+   ]
+  },
+  "omc.expression/0.1": {
+   "glides": [
+    {
+     "from": "oud1",
+     "to": "oud2"
     }
    ]
   }
@@ -501,6 +682,12 @@ meaning outside it:
    {
     "at": [0, 1],
     "free": true
+   },
+   {
+    "at": [6, 1],
+    "numerator": 6,
+    "denominator": 8,
+    "groups": [3, 3]
    }
   ],
   "tempo": [
@@ -510,97 +697,119 @@ meaning outside it:
     "beat": [1, 1]
    },
    {
-    "at": [4, 1],
-    "bpm": [120, 1],
-    "beat": [1, 1]
+    "at": [6, 1],
+    "bpm": [80, 1],
+    "beat": [3, 2]
    }
-  ]
+  ],
+  "end": [18, 1]
  },
  "voices": [
   {
-   "id": "ney"
+   "id": "flute"
   },
   {
-   "id": "setar"
+   "id": "drone"
+  },
+  {
+   "id": "drum"
   }
  ],
  "events": [
   {
-   "id": "ney1",
-   "voice": "ney",
+   "id": "flute1",
+   "voice": "flute",
    "kind": "note",
    "at": [0, 1],
    "duration": [2, 1],
    "pitch": {
-    "step": "A",
-    "octave": 4
+    "scale": "raga",
+    "degree": "S",
+    "octave": 0
    }
   },
   {
-   "id": "ney2",
-   "voice": "ney",
+   "id": "drone1",
+   "voice": "drone",
    "kind": "note",
-   "at": [2, 1],
-   "duration": [2, 1],
-   "pitch": {
-    "step": "E",
-    "octave": 5,
-    "alter": [-1, 2]
-   }
-  },
-  {
-   "id": "ney3",
-   "voice": "ney",
-   "kind": "note",
-   "at": [4, 1],
-   "duration": [4, 1],
+   "at": [0, 1],
+   "duration": [18, 1],
    "pitch": {
     "step": "D",
-    "octave": 5
+    "octave": 3
    }
   },
   {
-   "id": "setar1",
-   "voice": "setar",
+   "id": "drone2",
+   "voice": "drone",
    "kind": "note",
-   "at": [4, 1],
-   "duration": [2, 1],
-   "pitch": {
-    "step": "D",
-    "octave": 4
-   }
-  },
-  {
-   "id": "setar2",
-   "voice": "setar",
-   "kind": "note",
-   "at": [6, 1],
-   "duration": [2, 1],
-   "pitch": {
-    "step": "D",
-    "octave": 4
-   }
-  },
-  {
-   "id": "setar3",
-   "voice": "setar",
-   "kind": "note",
-   "at": [6, 1],
-   "duration": [2, 1],
+   "at": [0, 1],
+   "duration": [18, 1],
    "pitch": {
     "step": "A",
-    "octave": 4
+    "octave": 3
+   }
+  },
+  {
+   "id": "flute2",
+   "voice": "flute",
+   "kind": "note",
+   "at": [6, 1],
+   "duration": [3, 1],
+   "pitch": {
+    "scale": "raga",
+    "degree": "P",
+    "octave": 0
+   }
+  },
+  {
+   "id": "flute3",
+   "voice": "flute",
+   "kind": "note",
+   "at": [9, 1],
+   "duration": [3, 1],
+   "pitch": {
+    "scale": "raga",
+    "degree": "G",
+    "octave": 0
+   }
+  },
+  {
+   "id": "flute4",
+   "voice": "flute",
+   "kind": "note",
+   "at": [12, 1],
+   "duration": [6, 1],
+   "pitch": {
+    "scale": "raga",
+    "degree": "S",
+    "octave": 1
    }
   }
  ],
+ "scales": {
+  "raga": {
+   "degrees": [
+    "S",
+    "R",
+    "G",
+    "M",
+    "P",
+    "D",
+    "N"
+   ]
+  }
+ },
  "extensions": {
   "omc.instruments/0.1": {
    "voices": {
-    "ney": {
-     "instrument": "ney"
+    "flute": {
+     "instrument": "other",
+     "description": "bansuri"
     },
-    "setar": {
-     "instrument": "setar"
+    "drone": {
+     "instrument": "other",
+     "description": "tanpura"
     }
    }
   },
@@ -610,81 +819,132 @@ meaning outside it:
     "octave": 4,
     "hz": [440, 1]
    },
-   "offsets": [
-    {
-     "step": "E",
-     "alter": [-1, 2],
-     "cents": [-15, 1]
-    }
-   ]
-  },
-  "omc.inflection/0.1": {
-   "curves": {
-    "ney3": [
-     {
-      "at": [0, 1],
-      "cents": [0, 1]
+   "scales": {
+    "raga": {
+     "tonic": {
+      "step": "D",
+      "octave": 4
      },
-     {
-      "at": [1, 1],
-      "cents": [-150, 1]
-     },
-     {
-      "at": [2, 1],
-      "cents": [0, 1]
-     },
-     {
-      "at": [4, 1],
-      "cents": [50, 1]
+     "degrees": {
+      "S": [0, 1],
+      "R": [204, 1],
+      "G": [386, 1],
+      "M": [498, 1],
+      "P": [702, 1],
+      "D": [884, 1],
+      "N": [1088, 1]
      }
-    ]
-   },
-   "vibrato": {
-    "ney1": {
-     "rate": [5, 1],
-     "depth": [25, 1],
-     "from": [1, 1]
-    },
-    "setar2": {
-     "rate": [6, 1],
-     "depth": [10, 1]
-    },
-    "setar3": {
-     "rate": [6, 1],
-     "depth": [10, 1]
     }
    }
   },
-  "omc.notation/0.1": {
-   "events": {
-    "setar1": {
-     "articulations": [
-      "staccato"
-     ]
+  "omc.inflection/0.2": {
+   "vibrato": {
+    "flute4": {
+     "rate": [5, 1],
+     "depth": [20, 1],
+     "from": [3, 1]
     }
    },
+   "levels": {
+    "flute1": [
+     {
+      "at": [0, 1],
+      "add": [0, 1]
+     },
+     {
+      "at": [1, 1],
+      "add": [12, 1]
+     },
+     {
+      "at": [2, 1],
+      "add": [0, 1]
+     }
+    ]
+   }
+  },
+  "omc.form/0.1": {
+   "spans": [
+    {
+     "id": "alap",
+     "kind": "section",
+     "from": [0, 1],
+     "to": [6, 1],
+     "name": "Without pulse"
+    },
+    {
+     "id": "gat",
+     "kind": "section",
+     "from": [6, 1],
+     "to": [18, 1],
+     "name": "With pulse"
+    }
+   ]
+  },
+  "omc.open/0.1": {
+   "passages": [
+    {
+     "id": "solo",
+     "from": [2, 1],
+     "to": [6, 1],
+     "voices": [
+      "flute"
+     ],
+     "instruction": "Circle slowly around P, ending on S.",
+     "scale": "raga",
+     "lowest": {
+      "step": "A",
+      "octave": 4
+     },
+     "highest": {
+      "step": "A",
+      "octave": 5
+     }
+    },
+    {
+     "id": "theka",
+     "from": [6, 1],
+     "to": [18, 1],
+     "voices": [
+      "drum"
+     ],
+     "instruction": "A steady pattern of six beats.",
+     "sounds": [
+      "tabla-dha",
+      "tabla-na",
+      "tabla-tin"
+     ]
+    }
+   ]
+  },
+  "omc.notation/0.1": {
    "dynamics": [
     {
      "at": [0, 1],
      "mark": "mp",
      "voices": [
-      "ney"
+      "flute"
      ]
     },
     {
-     "at": [4, 1],
-     "mark": "f",
+     "at": [6, 1],
+     "mark": "mf",
      "voices": [
-      "setar"
+      "flute"
      ]
-    }
-   ]
-  },
-  "omc.expression/0.1": {
-   "glides": [
+    },
     {
-     "from": "ney1",
-     "to": "ney2"
+     "at": [0, 1],
+     "mark": "p",
+     "voices": [
+      "drone"
+     ]
+    },
+    {
+     "at": [0, 1],
+     "mark": "mf",
+     "voices": [
+      "drum"
+     ]
     }
    ]
   }
@@ -990,16 +1250,17 @@ hold misleading instructions aimed at AI systems; rule 9.7 applies.
 ## 13. Not covered yet
 
 Repeats as written, different tempos in different voices at once, pitches that are
-not notes at all (noise, speech, sliding tones with no resting pitch), sections left
-to the performer to improvise, layout, a registered media type, and signatures that
-prove authorship. Proposals are welcome in the
+not notes at all (noise, speech, sliding tones with no resting pitch), layout, a
+registered media type, and signatures that prove authorship. Form, passages left to
+the performer, swing and movement inside a note are extensions, with their meaning in
+sound in the [production profile](PRODUCTION.md). Proposals are welcome in the
 [RFC issue](https://github.com/a2v1N/Open-music-core/issues/1).
 
 ---
 
 <!-- PRODUCTION.md -->
 
-# Production profile 0.2
+# Production profile 0.3
 
 **Status:** draft for review. Works with [Open Music Core 0.6](SPEC.md) and 0.5.
 
@@ -1028,7 +1289,11 @@ It is a conforming OMC document without extension errors, in which:
 5. `omc.tuning/0.2` states a reference pitch, if any pitch or tonic is given by letter;
 6. every scale whose degrees are used is tuned in `omc.tuning/0.2`.
 
-`omc.tuning/0.1` is still read where a document has no `omc.tuning/0.2`.
+An open passage (section 2.5) counts as sound of its voices: they need an instrument,
+a dynamic mark at or before it, and the tuning of its scale.
+
+`omc.tuning/0.1` is still read where a document has no `omc.tuning/0.2`, and
+`omc.inflection/0.1` where it has no `omc.inflection/0.2`.
 
 `python omc_perform.py check FILE` lists what is missing. A system asked to produce
 music for others SHOULD return a production-ready score.
@@ -1041,18 +1306,29 @@ interpretation; then it is an interpretation, and should be called one.
 
 ### 2.1 Time
 
+Three steps turn a written position into a moment, in this order: swing, tempo, fermatas.
+
+- **Swing** moves positions before tempo is applied. Within a swing from `from` to `to`,
+  time is cut into pairs of `unit`, the first pair starting at `from`. With `r` the
+  `ratio`, the first unit of each pair is played for `2r / (r + 1)` units and the second
+  for `2 / (r + 1)`, so a pair keeps its length. A position `x` into its pair, counted
+  in units, is played at `x × 2r / (r + 1)` if `x ≤ 1`, and at
+  `2r / (r + 1) + (x − 1) × 2 / (r + 1)` otherwise. Positions outside a swing, and the
+  starts of pairs, do not move. Starts and ends of the sounds of the voices concerned
+  move, and the ends of their pedals. Tempo markers, ramps, dynamic marks and swells stay
+  at their written positions. In the rest of this section, a position means the played one.
 - At a steady tempo, a quarter note lasts `60 / (bpm × beat)` seconds.
 - In a **tempo ramp**, `bpm × beat` moves in a straight line, measured in quarter
   notes, from the tempo in force at `from` to the one given at `to`. For `q` quarter
   notes into a ramp of length `L` from `a` to `b`, the time is
   `60 × L / (b − a) × ln(1 + (b − a) × q / (a × L))`. The final tempo then stays until
   the next tempo marker.
-- A **fermata** makes the event last twice its written time. Everything ending at the
+- A **fermata** makes the event last twice its length. Everything ending at the
   same moment is held with it, and everything later waits. Where several events with a
   fermata end together, the longest of those counts.
 - **Grace notes** start on the beat. Each of `n` steps lasts an eighth of a quarter
-  note, or the main note's length divided by `2n` if that is shorter. The main note
-  follows and ends where it would have ended.
+  note, or the main note's played length divided by `2n` if that is shorter. The main
+  note follows and ends where it would have ended.
 - **Articulation** sets how much of the length sounds: staccatissimo ¼, staccato and
   spiccato ½, detached-legato ¾, all else in full. With several, the shortest wins.
   It changes the end of the sound and nothing else.
@@ -1086,12 +1362,14 @@ not change it. A scale without a tuning has no frequencies. A performing system 
 moment, the sum of the two below. Time `τ` is in seconds.
 
 - A **curve** is a list of points. Each stands at its `at`, counted in quarter notes
-  from the start of the note and turned into seconds by section 2.1. If grace notes
-  come first, the count begins where the main note begins. Between two
-  points the cents move in a straight line over seconds. Before the first point they
-  have its value, and after the last, its value.
+  from where the note begins to sound: after swing, and after any grace notes. The
+  point's played position is that beginning plus `at`; swing does not bend it. It is
+  turned into seconds by tempo. A fermata on the note leaves its points where they are.
+  Between two points the cents move in a straight line over seconds. Before the first
+  point they have its value, and after the last, its value.
 - A **vibrato** adds `depth × sin(2π × rate × (τ − τ₀))` from `τ₀`, the moment of its
-  `from`, and nothing before. It starts by rising. Without `from` it begins with the note.
+  `from`, and nothing before. It starts by rising. `from` is placed as a point of a
+  curve is; without it the vibrato begins with the note.
 
 A **glide** names two notes. The note named `from` is the one that glides: during its
 whole sounding length its frequency moves evenly in hertz from its own pitch to the
@@ -1120,8 +1398,15 @@ mark the level is `mf`.
 - Accents and the additions of `sf` and its kind belong to **the start of the note
   only**. The level at its end is worked out as if they were not there.
 - A velocity in `omc.midi/0.1` replaces all of this for its event.
-- A note moves from its level at the start to the level in force at its **written**
-  end, also when articulation makes the sound stop earlier.
+- A note has two levels: the one at its start, and the one in force at its **written**
+  end, also when articulation makes the sound stop earlier. Between the `start` and the
+  `end` of the sound the level moves in a straight line over seconds from the first to
+  the second.
+- A **curve of level** adds to that line. Its points stand in time as the points of a
+  curve of pitch do; between them the added amount moves in a straight line over seconds,
+  and it holds before the first and after the last. The level at any moment is the line
+  plus the curve, kept between 0 and 127.
+- Levels follow written positions. Swing does not move a dynamic mark or a swell.
 - Levels are not rounded to whole numbers.
 
 ### 2.4 Instruments and technique
@@ -1129,6 +1414,32 @@ mark the level is `mf`.
 A system SHOULD use the named instrument. If it cannot, it uses the closest it has and
 MUST say which. `players` suggests how many play together. Techniques are instructions
 in words shared by all; one that cannot be done is reported.
+
+### 2.5 Open passages
+
+An open passage asks the performer to invent the sounds of some voices between `from`
+and `to`. Everything else in the score stays exactly as written. What is invented MUST
+keep these limits, and the `instruction` cannot widen them:
+
+- every invented sound belongs to one of the passage's `voices`, starts at or after
+  `from` and ends at or before `to`;
+- with `sounds`, every invented sound is unpitched and uses one of those names; without
+  it, every invented sound is a pitched note. Rests may be written in either case;
+- with `scale`, every pitch is a degree of that scale, in any register;
+- no pitch sounds below `lowest` or above `highest`, compared by frequency;
+- levels come from the dynamics written in the score. The performer adds no dynamic
+  mark, swell, tempo or pedal, and changes none; loudness is shaped inside the invented
+  notes with curves of level;
+- the invented events may carry articulation, technique, lyrics, grace notes, slurs,
+  glides, curves and vibrato of their own. No slur or glide joins an invented note to
+  a written one.
+
+Within these limits the performer is free, and two performances will differ. A system
+that fills a passage MUST say so. It SHOULD return what it played as a document: the
+score, with the invented events added under new ids, their own marks added, and that
+passage removed from `omc.open/0.1`. Written events keep their ids (SPEC, section 9).
+`python omc_perform.py realised SCORE PLAYED` checks such a document against the limits.
+A system that cannot improvise leaves the passage silent and reports it.
 
 ## 3. The performance plan
 
@@ -1146,9 +1457,15 @@ sound. `python omc_perform.py plan FILE` prints it.
 | `curve` | points of `[seconds, cents]`; **seconds count from this sound's `start`** |
 | `vibrato` | `from` in seconds, **counted from this sound's `start`**, `rate` in cycles a second, `depth` in cents |
 | `level` | two numbers: the level at the start and at the end |
+| `level_curve` | points of `[seconds, added level]`, seconds counted from this sound's `start` |
 | `techniques` | as written in the score, if any |
 
-The order of the list carries no meaning; compare plans by `event`. **Two systems speak
+A score with open passages has a second list, `open`, with one entry for each voice of
+each passage: `passage`, `voice`, `start` and `end` in seconds, `instruction`, and where
+given `scale`, `sounds`, `lowest_hz` and `highest_hz`. Two systems agree on such a
+score if they agree on everything written and on these entries.
+
+The order of the lists carries no meaning; compare plans by `event`. **Two systems speak
 the same language if they reach the same plan from the same score.** Times should agree
 within a millisecond, frequencies within one cent and levels within one. The shape of a
 plan is also given as a [schema](conformance/production/plan.schema.json).
@@ -1171,11 +1488,11 @@ and drum strokes by name.
 
 ## 5. Not covered yet
 
-Improvised and aleatoric music, sound design and recorded samples, tunings that differ
-from one instrument to the next within an ensemble, swing and other timing feel, changes
-of level or timbre inside a note, how a named stroke sounds, and placement in space. Much
-electronic, jazz and traditional practice depends on these, so the profile cannot yet
-claim to hold all music. Proposals from people who know these traditions are needed most.
+Sound that is not made of notes, recorded samples, tunings that differ from one
+instrument to the next within an ensemble, timing feel other than swing, change of timbre
+inside a note, how a named stroke sounds, how words are sung, and placement in space.
+Much electronic and vocal practice depends on these, so the profile cannot yet claim to
+hold all music. Proposals from people who know these traditions are needed most.
 
 ---
 
@@ -1194,7 +1511,11 @@ extension errors apart from core errors.
 | [`omc.instruments/0.1`](omc.instruments/0.1/schema.json) | the instrument of each voice, from a [fixed list](omc.instruments/0.1/instruments.json) | current |
 | [`omc.tuning/0.2`](omc.tuning/0.2/schema.json) | reference pitch, size of the octave, tuning in cents, and the tuning of every scale | current |
 | [`omc.tuning/0.1`](omc.tuning/0.1/schema.json) | reference pitch and tuning in cents, for letters only | superseded by 0.2 |
-| [`omc.inflection/0.1`](omc.inflection/0.1/schema.json) | movement of pitch inside a note: curves in cents, and vibrato | current |
+| [`omc.inflection/0.2`](omc.inflection/0.2/schema.json) | movement inside a note: curves of pitch in cents, vibrato, and curves of level | current |
+| [`omc.inflection/0.1`](omc.inflection/0.1/schema.json) | curves of pitch and vibrato only | superseded by 0.2 |
+| [`omc.feel/0.1`](omc.feel/0.1/schema.json) | swing: written time played long and short in turn | current |
+| [`omc.form/0.1`](omc.form/0.1/schema.json) | sections and phrases as the maker states them, and which return | current |
+| [`omc.open/0.1`](omc.open/0.1/schema.json) | passages the performer invents, with exact limits | current |
 | [`omc.strokes/0.1`](omc.strokes/0.1/schema.json) | what each unpitched sound is: the instrument and how it is struck, beside a [shared list](omc.strokes/0.1/vocabulary.json) | current |
 | [`omc.expression/0.1`](omc.expression/0.1/schema.json) | swells, gradual tempo, technique, glides, pedal | current |
 | [`omc.grace/0.1`](omc.grace/0.1/schema.json) | grace notes | current |
@@ -1217,8 +1538,19 @@ extension errors apart from core errors.
 - **Tuning 0.2:** every tuned scale must be declared in the document, and give cents
   for exactly its degrees. Cents rise in the declared order, start at zero or above and
   stay below the period. A document should not carry both versions; if it does, 0.2 counts.
-- **Inflection:** events must be pitched. Points of a curve move forward in time and
-  end within the event. An event with a curve has no glide.
+- **Inflection:** for curves of pitch and vibrato, events must be pitched; a curve of
+  level may stand on any sounding event. Points move forward in time and end within the
+  event. An event with a curve of pitch has no glide. Added levels lie between -127
+  and 127. A document should not carry both versions; if it does, 0.2 counts.
+- **Feel:** a swing ends after it starts, lasts a whole number of pairs of its unit,
+  and does not overlap another for the same voice. Without `voices` it concerns all.
+- **Form:** a statement by the maker of the piece, not a reading; readings belong in
+  `omc.analysis`. Span ids are unique. Spans of one kind with the same voices do not
+  overlap; a phrase may lie inside a section. `returns` names a span of the same kind
+  that is listed earlier and starts earlier; `varied` needs `returns`. Form changes no sound.
+- **Open:** passage ids are unique. Passages for one voice do not overlap, and no event
+  of that voice is written inside its passage. A named scale is declared. A passage of
+  `sounds` has no scale or range. The limits are defined in PRODUCTION.md, section 2.5.
 - **Strokes:** a name already in the shared lists is not defined again. `of` names
   sounds that exist. The fields say how a sound is made, so that a system without that
   instrument can choose the nearest it has; they do not fix how it sounds.
@@ -1238,7 +1570,7 @@ and ideally two systems that would use it.
 
 Shared strokes (`extensions/omc.strokes/0.1/vocabulary.json`): `tabla-na`, `tabla-tin`, `tabla-tun`, `tabla-te`, `tabla-ge`, `tabla-ke`, `tabla-dha`, `tabla-dhin`, `darbuka-dum`, `darbuka-tek`, `darbuka-ka`, `tombak-tom`, `tombak-bak`, `daf-tom`, `daf-bak`, `djembe-bass`, `djembe-tone`, `djembe-slap`, `conga-bass`, `conga-slap`, `conga-muted`, `cajon-bass`, `cajon-slap`.
 
-Instruments used here (`extensions/omc.instruments/0.1/instruments.json`): `violin`, `cello`, `flute`, `ney`, `setar`; any other is `other` with a `description`.
+Instruments used here (`extensions/omc.instruments/0.1/instruments.json`): `trumpet`, `double-bass`, `cello`, `alto-saxophone`; any other is `other` with a `description`. Unpitched sounds used here (same file): `ride-cymbal`, `snare-drum`.
 
 Shapes of the extensions used here, by example:
 
@@ -1319,7 +1651,7 @@ Shapes of the extensions used here, by example:
    }
   ]
  },
- "omc.inflection/0.1": {
+ "omc.inflection/0.2": {
   "curves": {
    "e1": [
     {
@@ -1338,7 +1670,87 @@ Shapes of the extensions used here, by example:
     "depth": [20, 1],
     "from": [0, 1]
    }
+  },
+  "levels": {
+   "e1": [
+    {
+     "at": [0, 1],
+     "add": [0, 1]
+    },
+    {
+     "at": [1, 1],
+     "add": [20, 1]
+    }
+   ]
   }
+ },
+ "omc.feel/0.1": {
+  "swing": [
+   {
+    "from": [0, 1],
+    "to": [8, 1],
+    "unit": [1, 2],
+    "ratio": [2, 1],
+    "voices": [
+     "v"
+    ]
+   }
+  ]
+ },
+ "omc.form/0.1": {
+  "spans": [
+   {
+    "id": "a",
+    "kind": "section",
+    "from": [0, 1],
+    "to": [8, 1],
+    "name": "Theme"
+   },
+   {
+    "id": "b",
+    "kind": "section",
+    "from": [8, 1],
+    "to": [16, 1],
+    "returns": "a",
+    "varied": true
+   }
+  ]
+ },
+ "omc.open/0.1": {
+  "passages": [
+   {
+    "id": "solo",
+    "from": [8, 1],
+    "to": [16, 1],
+    "voices": [
+     "v"
+    ],
+    "instruction": "What to play.",
+    "scale": "name",
+    "lowest": {
+     "step": "C",
+     "octave": 4
+    },
+    "highest": {
+     "step": "C",
+     "octave": 5
+    }
+   },
+   {
+    "id": "fill",
+    "from": [8, 1],
+    "to": [16, 1],
+    "voices": [
+     "w"
+    ],
+    "instruction": "What to play.",
+    "sounds": [
+     "snare-drum"
+    ]
+   }
+  ]
  }
 }
 ```
+
+`omc.expression/0.1` also holds `tempo_ramps`, `techniques` and `pedal`, and `omc.grace/0.1` holds grace notes. None of them is used here.

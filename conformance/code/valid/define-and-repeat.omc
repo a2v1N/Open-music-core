@@ -1,0 +1,6 @@
+omc 0.6
+tempo 60
+voice v = piano
+define fig: C4:1/2 D4:1/2
+v:
+  !mf $fig repeat 2 { E4:1 repeat 2 { $fig } }

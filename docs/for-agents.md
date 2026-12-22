@@ -93,12 +93,35 @@ Western shape.
 - **No meter:** `"free": true`. Positions still count quarter notes; the tempo says how
   long one lasts.
 - **A meter for some voices:** add `voices`. The others keep the general meter.
-- **Slides and vibrato** go in `omc.inflection/0.1`, as cents over time.
+- **Slides, vibrato and a swell inside one note** go in `omc.inflection/0.2`: cents
+  or added level, at moments counted in quarter notes from the start of the note.
+- **Swing** goes in `omc.feel/0.1`. Write the notes as even eighths; never write the
+  swung lengths into the events.
+- **Sections and phrases** you intend go in `omc.form/0.1`. A reading of someone
+  else's piece goes in `omc.analysis/0.2` instead.
 - **Drum strokes** are unpitched events with a `sound` from
   [this list](../extensions/omc.strokes/0.1/vocabulary.json), or defined in
   `omc.strokes/0.1` with the instrument and how it is struck.
 
 If you can run tools, it is easier to write [text](code.md) and compile it.
+
+## Leave room for a performer, or be one
+
+To leave a passage open, write nothing for that voice there and add it to
+`omc.open/0.1` with its limits:
+
+```json
+"omc.open/0.1": { "passages": [
+  { "id": "solo", "from": [16, 1], "to": [32, 1], "voices": ["sax"],
+    "instruction": "A solo on the theme, building towards the end.",
+    "lowest": { "step": "B", "octave": 3, "alter": [-1, 1] }, "highest": { "step": "F", "octave": 5 } }
+] }
+```
+
+To fill one: add your notes as new events of that voice, inside `from` and `to`, within
+the scale and range given; remove the passage from `omc.open/0.1`; change nothing else.
+Add no dynamic marks: shape loudness with curves of level on your own notes. Say that
+you improvised. The exact limits are in [PRODUCTION.md](../PRODUCTION.md), section 2.5.
 
 ## Change a document you received
 

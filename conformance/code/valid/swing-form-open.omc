@@ -1,0 +1,16 @@
+omc 0.6
+tempo 60
+meter 4/4
+at 0 swing 2 unit 1/2 until 8 for v
+at 0 section a "First" until 4
+at 4 section b until 8 returns a varied
+at 0 phrase p1 until 2
+at 2 phrase p2 until 4 for v
+at 8 open solo for v until 12 "Answer the theme." low C4 high C5
+at 8 open fill for d until 12 "Light time-keeping." sounds ride-cymbal snare-drum
+voice v = trumpet
+voice d = percussion
+d:
+  !p _:8
+v:
+  !mf C4:1/2 D4:1/2 E4:3 | C4:1/2 D4:1/2 G4:3 |

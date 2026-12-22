@@ -1,0 +1,4 @@
+omc 0.6
+tempo 60
+voice v = violin
+at 0 swing 2 until 4

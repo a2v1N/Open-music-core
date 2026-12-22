@@ -1,0 +1,208 @@
+{
+  "spec": "open-music-core/0.6",
+  "id": "open",
+  "scales": {
+    "sargam": {
+      "degrees": [
+        "S",
+        "R",
+        "G",
+        "M",
+        "P",
+        "D",
+        "N"
+      ]
+    }
+  },
+  "timeline": {
+    "meter": [
+      {
+        "at": [0, 1],
+        "free": true
+      },
+      {
+        "at": [8, 1],
+        "numerator": 4,
+        "denominator": 4
+      }
+    ],
+    "tempo": [
+      {
+        "at": [0, 1],
+        "bpm": [60, 1],
+        "beat": [1, 1]
+      },
+      {
+        "at": [8, 1],
+        "bpm": [120, 1],
+        "beat": [1, 1]
+      }
+    ]
+  },
+  "voices": [
+    {
+      "id": "sitar"
+    },
+    {
+      "id": "drone"
+    },
+    {
+      "id": "tabla"
+    }
+  ],
+  "events": [
+    {
+      "id": "d1",
+      "voice": "drone",
+      "kind": "note",
+      "at": [0, 1],
+      "duration": [16, 1],
+      "pitch": {
+        "step": "D",
+        "octave": 3
+      }
+    },
+    {
+      "id": "s1",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [0, 1],
+      "duration": [2, 1],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "S",
+        "octave": 0
+      }
+    },
+    {
+      "id": "s2",
+      "voice": "sitar",
+      "kind": "note",
+      "at": [14, 1],
+      "duration": [2, 1],
+      "pitch": {
+        "scale": "sargam",
+        "degree": "S",
+        "octave": 0
+      }
+    }
+  ],
+  "extensions": {
+    "omc.tuning/0.2": {
+      "reference": {
+        "step": "A",
+        "octave": 4,
+        "hz": [440, 1]
+      },
+      "scales": {
+        "sargam": {
+          "tonic": {
+            "step": "D",
+            "octave": 4
+          },
+          "degrees": {
+            "S": [0, 1],
+            "R": [204, 1],
+            "G": [386, 1],
+            "M": [498, 1],
+            "P": [702, 1],
+            "D": [884, 1],
+            "N": [1088, 1]
+          }
+        }
+      }
+    },
+    "omc.instruments/0.1": {
+      "voices": {
+        "sitar": {
+          "instrument": "sitar"
+        },
+        "drone": {
+          "instrument": "other",
+          "description": "tanpura"
+        }
+      }
+    },
+    "omc.notation/0.1": {
+      "dynamics": [
+        {
+          "at": [0, 1],
+          "mark": "mp"
+        },
+        {
+          "at": [8, 1],
+          "mark": "mf",
+          "voices": [
+            "tabla"
+          ]
+        }
+      ]
+    },
+    "omc.form/0.1": {
+      "spans": [
+        {
+          "id": "alap",
+          "kind": "section",
+          "from": [0, 1],
+          "to": [8, 1],
+          "name": "Alap"
+        },
+        {
+          "id": "gat",
+          "kind": "section",
+          "from": [8, 1],
+          "to": [16, 1],
+          "name": "Gat"
+        }
+      ]
+    },
+    "omc.open/0.1": {
+      "passages": [
+        {
+          "id": "alap-solo",
+          "from": [2, 1],
+          "to": [8, 1],
+          "voices": [
+            "sitar"
+          ],
+          "instruction": "Unfold the lower half of the scale slowly, without pulse, returning often to S.",
+          "scale": "sargam",
+          "lowest": {
+            "step": "A",
+            "octave": 3
+          },
+          "highest": {
+            "step": "A",
+            "octave": 4
+          }
+        },
+        {
+          "id": "gat-solo",
+          "from": [8, 1],
+          "to": [14, 1],
+          "voices": [
+            "sitar"
+          ],
+          "instruction": "Quick figures in eighth notes against the drum.",
+          "scale": "sargam"
+        },
+        {
+          "id": "theka",
+          "from": [8, 1],
+          "to": [16, 1],
+          "voices": [
+            "tabla"
+          ],
+          "instruction": "Keep a steady cycle of four beats, with small variations.",
+          "sounds": [
+            "tabla-dha",
+            "tabla-dhin",
+            "tabla-na",
+            "tabla-tin",
+            "tabla-ge"
+          ]
+        }
+      ]
+    }
+  }
+}

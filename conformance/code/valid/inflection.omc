@@ -1,0 +1,5 @@
+omc 0.6
+tempo 60
+voice v = ney
+v:
+  !mp A4:2 vib(5,25,1) D5:2 bend(0:0,1:-150,2:0) level(0:0,1:20,2:-10)

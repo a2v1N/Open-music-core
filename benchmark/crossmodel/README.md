@@ -17,10 +17,17 @@ both worth testing, and their results are not comparable.
 
 ## What is in it
 
-- Three scores to perform: ordinary staff music with a swell, accents and a fermata;
-  two scales with their own tunings beside letters with a stretched octave, without
-  meter; and a glide, a curve of pitch, vibrato and a change of tempo.
-- One score to write from a description in words.
+The page now holds the second round:
+
+- Three scores to perform: swung eighths with a swell, an accent, a staccato note and a
+  curve of level; two scales with their own tunings beside letters with a narrowed
+  octave, a glide with vibrato, and two fermatas that end together; and a score with
+  open passages, a change of tempo and a tonic chosen by letter.
+- One score to write from a description in words, with swing, a stated form, an open
+  passage and a swell inside a note.
+- One open passage to fill within its limits.
+
+The pieces of the first round are kept with its results.
 
 The page holds [SPEC.md](../../SPEC.md), [PRODUCTION.md](../../PRODUCTION.md) and the
 [rules for extensions](../../extensions/README.md) whole and unchanged. It is built by
@@ -38,4 +45,4 @@ the text was unclear; those remarks are recorded with the scores.
 
 - [21 December 2026](results/2026-12-21/README.md): six systems. Five wrote a correct score; four matched every frequency of the piece with unfamiliar tunings; the text proved unclear in twelve places, which were then corrected. Not all six were independent.
 
-To score an old reply as it was scored then: `python benchmark/crossmodel/check.py results/DATE/NAME.txt --expected results/DATE/expected-given.json`. Curve and vibrato times are compared under today's text.
+The page and the checker have changed since, so the replies of that round cannot be scored again with today's checker; the report made for each at the time is stored beside it.

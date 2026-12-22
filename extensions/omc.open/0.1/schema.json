@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/a2v1N/Open-music-core/main/extensions/omc.open/0.1/schema.json",
+  "title": "omc.open/0.1",
+  "description": "Passages a performer is to invent, and the limits within which to do so.",
+  "type": "object",
+  "required": [
+    "passages"
+  ],
+  "properties": {
+    "passages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "from",
+          "to",
+          "voices",
+          "instruction"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "from": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "to": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "voices": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "instruction": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What is asked for, in words. It may not widen the limits given by the other members."
+          },
+          "scale": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A declared scale. Every invented pitch is one of its degrees."
+          },
+          "lowest": {
+            "type": "object",
+            "required": [
+              "step",
+              "octave"
+            ],
+            "properties": {
+              "step": {
+                "enum": [
+                  "C",
+                  "D",
+                  "E",
+                  "F",
+                  "G",
+                  "A",
+                  "B"
+                ]
+              },
+              "octave": {
+                "type": "integer",
+                "minimum": -1,
+                "maximum": 9
+              },
+              "alter": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  }
+                ],
+                "items": false,
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "additionalProperties": false
+          },
+          "highest": {
+            "type": "object",
+            "required": [
+              "step",
+              "octave"
+            ],
+            "properties": {
+              "step": {
+                "enum": [
+                  "C",
+                  "D",
+                  "E",
+                  "F",
+                  "G",
+                  "A",
+                  "B"
+                ]
+              },
+              "octave": {
+                "type": "integer",
+                "minimum": -1,
+                "maximum": 9
+              },
+              "alter": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  }
+                ],
+                "items": false,
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "additionalProperties": false
+          },
+          "sounds": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Unpitched sounds that may be used. Present for a passage of unpitched sounds only."
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

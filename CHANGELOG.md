@@ -28,6 +28,18 @@
   of a note only; the note that glides is the one named `from`.
 - Define the shape of a performance plan, with a schema.
 
+### Production profile 0.3: the performer's share
+
+- Register `omc.open/0.1`: passages a performer invents, with exact limits of time,
+  scale, range and sounds. `omc_perform.py realised` checks a played document against them.
+- Register `omc.feel/0.1`: swing, as an exact rule on written positions.
+- Register `omc.inflection/0.2`: curves of level inside a note, beside pitch and vibrato.
+- Register `omc.form/0.1`: sections and phrases as their maker states them, and returns.
+- Define how level moves along a note, and the order of swing, tempo and fermatas.
+- The text form gains these, a formal grammar, and 30 conformance texts. A described
+  sound may contain spaces, as the guide already said.
+- Fix: a curve on a note that follows a fermata no longer starts before the note.
+
 ## Earlier, before 0.6
 
 - Add the [production profile](PRODUCTION.md): what a score needs so that any system can

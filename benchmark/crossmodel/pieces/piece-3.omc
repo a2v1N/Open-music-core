@@ -1,16 +1,26 @@
 omc 0.6
 id piece-3
 meter free
+at 6 meter 6/8 3+3
 tempo 60
-at 4 tempo 120
+at 6 tempo 80 beat 3/2
+end 18
 tuning A4 = 440
-tune Ek = -15
+scale raga from D4 = S:0 R:204 G:386 M:498 P:702 D:884 N:1088
+at 0 section alap "Without pulse" until 6
+at 6 section gat "With pulse" until 18
+at 2 open solo for flute until 6 "Circle slowly around P, ending on S." scale raga low A4 high A5
+at 6 open theka for drum until 18 "A steady pattern of six beats." sounds tabla-dha tabla-na tabla-tin
 
-voice ney = ney
-voice setar = setar
+voice flute = "bansuri" scale raga
+voice drone = "tanpura"
+voice drum = percussion
 
-ney:
-  !mp A4:2 vib(5,25,1) -> Ek5:2 D5:4 bend(0:0,1:-150,2:0,4:50)
+flute:
+  !mp 'S:2 level(0:0,1:12,2:0) @6 !mf 'P:3 'G:3 | 'S+1:6 vib(5,20,3) |
 
-setar:
-  _:4 !f D4:2.staccato [D4 A4]:2 vib(6,10)
+drone:
+  !p [D3 A3]:18
+
+drum:
+  !mf

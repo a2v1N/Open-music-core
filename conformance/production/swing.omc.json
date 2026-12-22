@@ -1,0 +1,256 @@
+{
+  "spec": "open-music-core/0.6",
+  "id": "swing",
+  "timeline": {
+    "meter": [
+      {
+        "at": [0, 1],
+        "numerator": 4,
+        "denominator": 4
+      }
+    ],
+    "tempo": [
+      {
+        "at": [0, 1],
+        "bpm": [120, 1],
+        "beat": [1, 1]
+      }
+    ]
+  },
+  "voices": [
+    {
+      "id": "a"
+    },
+    {
+      "id": "b"
+    }
+  ],
+  "events": [
+    {
+      "id": "a0",
+      "voice": "a",
+      "kind": "note",
+      "at": [0, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "step": "A",
+        "octave": 4
+      }
+    },
+    {
+      "id": "a1",
+      "voice": "a",
+      "kind": "note",
+      "at": [1, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "step": "A",
+        "octave": 4
+      }
+    },
+    {
+      "id": "a2",
+      "voice": "a",
+      "kind": "note",
+      "at": [1, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "step": "A",
+        "octave": 4
+      }
+    },
+    {
+      "id": "a3",
+      "voice": "a",
+      "kind": "note",
+      "at": [3, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "step": "A",
+        "octave": 4
+      }
+    },
+    {
+      "id": "a4",
+      "voice": "a",
+      "kind": "note",
+      "at": [2, 1],
+      "duration": [1, 4],
+      "pitch": {
+        "step": "A",
+        "octave": 4
+      }
+    },
+    {
+      "id": "a5",
+      "voice": "a",
+      "kind": "note",
+      "at": [9, 4],
+      "duration": [1, 4],
+      "pitch": {
+        "step": "A",
+        "octave": 4
+      }
+    },
+    {
+      "id": "a6",
+      "voice": "a",
+      "kind": "note",
+      "at": [5, 2],
+      "duration": [3, 2],
+      "pitch": {
+        "step": "A",
+        "octave": 4
+      }
+    },
+    {
+      "id": "a7",
+      "voice": "a",
+      "kind": "note",
+      "at": [8, 1],
+      "duration": [1, 4],
+      "pitch": {
+        "step": "A",
+        "octave": 4
+      }
+    },
+    {
+      "id": "a8",
+      "voice": "a",
+      "kind": "note",
+      "at": [33, 4],
+      "duration": [1, 4],
+      "pitch": {
+        "step": "A",
+        "octave": 4
+      }
+    },
+    {
+      "id": "a9",
+      "voice": "a",
+      "kind": "note",
+      "at": [17, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "step": "A",
+        "octave": 4
+      }
+    },
+    {
+      "id": "a10",
+      "voice": "a",
+      "kind": "note",
+      "at": [9, 1],
+      "duration": [1, 1],
+      "pitch": {
+        "step": "A",
+        "octave": 4
+      }
+    },
+    {
+      "id": "b0",
+      "voice": "b",
+      "kind": "note",
+      "at": [0, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "step": "D",
+        "octave": 3
+      }
+    },
+    {
+      "id": "b1",
+      "voice": "b",
+      "kind": "note",
+      "at": [1, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "step": "D",
+        "octave": 3
+      }
+    },
+    {
+      "id": "b2",
+      "voice": "b",
+      "kind": "note",
+      "at": [1, 1],
+      "duration": [1, 2],
+      "pitch": {
+        "step": "D",
+        "octave": 3
+      }
+    },
+    {
+      "id": "b3",
+      "voice": "b",
+      "kind": "note",
+      "at": [3, 2],
+      "duration": [1, 2],
+      "pitch": {
+        "step": "D",
+        "octave": 3
+      }
+    }
+  ],
+  "extensions": {
+    "omc.tuning/0.2": {
+      "reference": {
+        "step": "A",
+        "octave": 4,
+        "hz": [440, 1]
+      }
+    },
+    "omc.instruments/0.1": {
+      "voices": {
+        "a": {
+          "instrument": "trumpet"
+        },
+        "b": {
+          "instrument": "double-bass"
+        }
+      }
+    },
+    "omc.notation/0.1": {
+      "dynamics": [
+        {
+          "at": [0, 1],
+          "mark": "p"
+        }
+      ]
+    },
+    "omc.expression/0.1": {
+      "swells": [
+        {
+          "from": [0, 1],
+          "to": [2, 1],
+          "mark": "f",
+          "voices": [
+            "a"
+          ]
+        }
+      ]
+    },
+    "omc.feel/0.1": {
+      "swing": [
+        {
+          "from": [0, 1],
+          "to": [8, 1],
+          "unit": [1, 2],
+          "ratio": [2, 1],
+          "voices": [
+            "a"
+          ]
+        },
+        {
+          "from": [8, 1],
+          "to": [9, 1],
+          "unit": [1, 4],
+          "ratio": [3, 1],
+          "voices": [
+            "a"
+          ]
+        }
+      ]
+    }
+  }
+}

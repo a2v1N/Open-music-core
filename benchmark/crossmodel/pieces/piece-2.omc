@@ -1,21 +1,22 @@
 omc 0.6
 id piece-2
 meter free
-tempo 80 beat 3/2
-tuning A4 = 440
-octave 1204
-scale slendro from 268 period 1210 = ji:0 ro:231 lu:474 ma:717 nem:955
-scale just from D4 = S:0 R:204 G:386 P:702
+tempo 45 beat 2
+tuning A4 = 438
+octave 1197
+tune Bk = -20
+scale bars from 295 period 1195 = one:0 two:120 three:270 five:670 six:790
+scale mode from G3 = t:0 n:165 m:330 f:498 p:702
 
-voice saron = "saron, a bronze metallophone" scale slendro
-voice violin = violin scale just
+voice bars = "bronze bars" scale bars
+voice oud = "oud" scale mode
 voice cello = cello
 
-saron:
-  !mf 'ji:2 'ma:1 'nem-1:3/2 'ro+1:5/2
+bars:
+  !mf 'one:2 'five:2 'six-1:3 'two+1:3.fermata 'three:2 bend(0:40,1:0)
 
-violin:
-  !mp 'S:3 'P:2 'G+1:2
+oud:
+  !mp 't:4 vib(6,15,2) -> 'p:3 'n+1:3
 
 cello:
-  !f D2:4 A2:3
+  !p G2:6 Bk2:4.fermata E3:2

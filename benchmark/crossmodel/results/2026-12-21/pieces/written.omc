@@ -1,0 +1,17 @@
+omc 0.6
+id written
+title "Test piece"
+meter free
+at 4 meter 5/8 3+2
+tempo 60
+tuning A4 = 440
+scale five from 300 = a:0 b:240 c:480 d:720 e:960
+
+voice flute = flute scale five
+voice drum = percussion
+
+flute:
+  !mf 'a:2 'c:2 'e:3/2 'a+1:1 'd:5/2 vib(5,20)
+
+drum:
+  _:4 !f *tabla-dha:3/2 *tabla-na:1 | *tabla-dha:3/2 *tabla-na:1 |

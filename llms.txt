@@ -10,13 +10,15 @@
 - [Short example](examples/example-phrase-0.6.omc.json)
 - [Music written as text, compiled to a document](docs/code.md)
 - [Example beyond staff notation: scales, free time, two meters, drum strokes](examples/three-traditions.omc)
+- [Example with swing, form and a solo left to the player](examples/night-session.omc), and [the same after a player filled it](examples/night-session-played.omc.json)
+- [Grammar of the text form](docs/code.md#grammar)
 - [Why it is built this way](docs/foundations.md)
 - [Complete ensemble example](examples/shur-for-ensemble.omc.json)
 
 ## Tools
 - Validate: python omc_validate.py FILE
 - Convert MusicXML and MIDI: python omc_convert.py --help
-- Check completeness, plan or sketch a performance: python omc_perform.py --help
+- Check completeness, plan or sketch a performance, or check an improvisation: python omc_perform.py --help
 - Compare and record changes: python omc_exchange.py --help
 - Content hash: python omc_canonical.py FILE --hash
 - Migrate 0.3, 0.4 and 0.5: python omc_migrate.py OLD NEW

@@ -21,8 +21,8 @@ ROOT = Path(__file__).resolve().parent
 CURRENT = "open-music-core/0.6"
 VERSIONS = {"open-music-core/0.4": "0.4", "open-music-core/0.5": "0.5", CURRENT: "0.6"}
 MODERN = ("open-music-core/0.5", CURRENT)  # versions with a canonical form
-REGISTERED = ("omc.analysis/0.1", "omc.analysis/0.2", "omc.expression/0.1", "omc.grace/0.1", "omc.inflection/0.1", "omc.instruments/0.1",
-              "omc.midi/0.1", "omc.notation/0.1", "omc.provenance/0.1", "omc.strokes/0.1", "omc.tuning/0.1", "omc.tuning/0.2")
+REGISTERED = ("omc.analysis/0.1", "omc.analysis/0.2", "omc.expression/0.1", "omc.feel/0.1", "omc.form/0.1", "omc.grace/0.1", "omc.inflection/0.1", "omc.inflection/0.2", "omc.instruments/0.1",
+              "omc.midi/0.1", "omc.notation/0.1", "omc.open/0.1", "omc.provenance/0.1", "omc.strokes/0.1", "omc.tuning/0.1", "omc.tuning/0.2")
 MAX_ALTER = 3  # semitones; beyond a triple accidental the letter name means nothing
 
 
@@ -198,7 +198,90 @@ def extension_errors(document):
                         errors.append(f"{base}/voices/{voice}: instrument 'other' needs a description")
                 elif entry["instrument"] not in known:
                     errors.append(f"{base}/voices/{voice}: unknown instrument {entry['instrument']!r}; use 'other' with a description")
-        if name == "omc.inflection/0.1":
+        if name in ("omc.inflection/0.1", "omc.inflection/0.2"):
+            for identifier, points in body.get("levels", {}).items():
+                refer(identifier, sounding, "/levels", "sounding event")
+                for i, point in enumerate(points):
+                    reduced(point["at"], f"/levels/{identifier}/{i}/at")
+                    reduced(point["add"], f"/levels/{identifier}/{i}/add")
+                    if abs(_rational(point["add"])) > 127:
+                        errors.append(f"{base}/levels/{identifier}/{i}/add: must lie between -127 and 127")
+                    if i and _rational(point["at"]) <= _rational(points[i - 1]["at"]):
+                        errors.append(f"{base}/levels/{identifier}/{i}/at: points must move forward in time")
+                if identifier in sounding and _rational(points[-1]["at"]) > _rational(events[identifier]["duration"]):
+                    errors.append(f"{base}/levels/{identifier}: the curve runs past the end of its event")
+        if name == "omc.feel/0.1":
+            taken = {}
+            for i, span in enumerate(body.get("swing", [])):
+                for side in ("from", "to", "unit", "ratio"):
+                    reduced(span[side], f"/swing/{i}/{side}")
+                start, stop, pair = _rational(span["from"]), _rational(span["to"]), 2 * _rational(span["unit"])
+                if start >= stop:
+                    errors.append(f"{base}/swing/{i}: must end after it starts")
+                elif ((stop - start) / pair).denominator != 1:
+                    errors.append(f"{base}/swing/{i}: its length must be a whole number of pairs of the unit")
+                for voice in span.get("voices", []):
+                    refer(voice, voices, f"/swing/{i}/voices", "voice")
+                # A swing for all voices also meets every swing for one voice.
+                scope = set(span["voices"]) if "voices" in span else None
+                if any(start < b and a < stop and (scope is None or other is None or scope & other) for a, b, other in taken.setdefault("spans", [])):
+                    errors.append(f"{base}/swing/{i}: overlaps another for the same voice")
+                taken["spans"].append((start, stop, scope))
+        if name == "omc.form/0.1":
+            known, taken = {}, {}
+            for i, span in enumerate(body["spans"]):
+                path = f"/spans/{i}"
+                for side in ("from", "to"):
+                    reduced(span[side], f"{path}/{side}")
+                start, stop = _rational(span["from"]), _rational(span["to"])
+                if start >= stop:
+                    errors.append(f"{base}{path}: must end after it starts")
+                if span["id"] in known:
+                    errors.append(f"{base}{path}/id: duplicate span id {span['id']!r}")
+                if "varied" in span and "returns" not in span:
+                    errors.append(f"{base}{path}/varied: only a span that returns can be varied")
+                if "returns" in span:
+                    earlier = known.get(span["returns"])
+                    if earlier is None or earlier["kind"] != span["kind"] or _rational(earlier["from"]) >= start:
+                        errors.append(f"{base}{path}/returns: must name a span of the same kind that is listed before this one and starts earlier")
+                for voice in span.get("voices", [None]):
+                    if voice is not None:
+                        refer(voice, voices, f"{path}/voices", "voice")
+                    if any(start < b and a < stop for a, b in taken.setdefault((span["kind"], voice), [])):
+                        errors.append(f"{base}{path}: overlaps another {span['kind']} with the same voices")
+                    taken[span["kind"], voice].append((start, stop))
+                known.setdefault(span["id"], span)
+        if name == "omc.open/0.1":
+            known, taken = set(), {}
+            for i, passage in enumerate(body["passages"]):
+                path = f"/passages/{i}"
+                for side in ("from", "to"):
+                    reduced(passage[side], f"{path}/{side}")
+                start, stop = _rational(passage["from"]), _rational(passage["to"])
+                if start >= stop:
+                    errors.append(f"{base}{path}: must end after it starts")
+                if passage["id"] in known:
+                    errors.append(f"{base}{path}/id: duplicate passage id {passage['id']!r}")
+                known.add(passage["id"])
+                if "sounds" in passage and {"scale", "lowest", "highest"} & set(passage):
+                    errors.append(f"{base}{path}: a passage of unpitched sounds has no scale or range")
+                if "scale" in passage and passage["scale"] not in document.get("scales", {}):
+                    errors.append(f"{base}{path}/scale: the document declares no such scale")
+                for side in ("lowest", "highest"):
+                    if "alter" in passage.get(side, {}):
+                        reduced(passage[side]["alter"], f"{path}/{side}/alter")
+                        if abs(_rational(passage[side]["alter"])) > MAX_ALTER:
+                            errors.append(f"{base}{path}/{side}/alter: alteration must be within {MAX_ALTER} semitones of the letter")
+                for voice in passage["voices"]:
+                    refer(voice, voices, f"{path}/voices", "voice")
+                    if any(start < b and a < stop for a, b in taken.setdefault(voice, [])):
+                        errors.append(f"{base}{path}: overlaps another passage for voice {voice!r}")
+                    taken[voice].append((start, stop))
+                written = [e["id"] for e in document["events"] if e.get("voice") in passage["voices"]
+                           and _rational(e["at"]) < stop and start < _rational(e["at"]) + _rational(e["duration"])]
+                if written:
+                    errors.append(f"{base}{path}: event {written[0]!r} is written inside the passage for a voice that is to invent it")
+        if name in ("omc.inflection/0.1", "omc.inflection/0.2"):
             pitched = {k for k in sounding if "pitch" in events[k]}
             gliding = {g["from"] for g in document.get("extensions", {}).get("omc.expression/0.1", {}).get("glides", []) if isinstance(g, dict)}
             for identifier, points in body.get("curves", {}).items():

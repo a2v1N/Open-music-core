@@ -1,0 +1,205 @@
+{
+  "spec": "open-music-core/0.6",
+  "id": "level-curve",
+  "timeline": {
+    "meter": [
+      {
+        "at": [0, 1],
+        "free": true
+      }
+    ],
+    "tempo": [
+      {
+        "at": [0, 1],
+        "bpm": [60, 1],
+        "beat": [1, 1]
+      }
+    ]
+  },
+  "voices": [
+    {
+      "id": "a"
+    },
+    {
+      "id": "d"
+    }
+  ],
+  "events": [
+    {
+      "id": "swell",
+      "voice": "a",
+      "kind": "note",
+      "at": [0, 1],
+      "duration": [4, 1],
+      "pitch": {
+        "step": "A",
+        "octave": 4
+      }
+    },
+    {
+      "id": "short",
+      "voice": "a",
+      "kind": "note",
+      "at": [4, 1],
+      "duration": [2, 1],
+      "pitch": {
+        "step": "A",
+        "octave": 4
+      }
+    },
+    {
+      "id": "held",
+      "voice": "a",
+      "kind": "note",
+      "at": [6, 1],
+      "duration": [2, 1],
+      "pitch": {
+        "step": "A",
+        "octave": 4
+      }
+    },
+    {
+      "id": "after",
+      "voice": "a",
+      "kind": "note",
+      "at": [8, 1],
+      "duration": [2, 1],
+      "pitch": {
+        "step": "A",
+        "octave": 4
+      }
+    },
+    {
+      "id": "roll",
+      "voice": "d",
+      "kind": "unpitched",
+      "at": [0, 1],
+      "duration": [4, 1],
+      "unpitched": {
+        "sound": "gong"
+      }
+    }
+  ],
+  "extensions": {
+    "omc.tuning/0.2": {
+      "reference": {
+        "step": "A",
+        "octave": 4,
+        "hz": [440, 1]
+      }
+    },
+    "omc.instruments/0.1": {
+      "voices": {
+        "a": {
+          "instrument": "ney"
+        }
+      }
+    },
+    "omc.notation/0.1": {
+      "dynamics": [
+        {
+          "at": [0, 1],
+          "mark": "mp"
+        }
+      ],
+      "events": {
+        "short": {
+          "articulations": [
+            "staccato"
+          ]
+        },
+        "held": {
+          "fermata": true
+        }
+      }
+    },
+    "omc.expression/0.1": {
+      "swells": [
+        {
+          "from": [4, 1],
+          "to": [6, 1],
+          "mark": "f",
+          "voices": [
+            "a"
+          ]
+        }
+      ]
+    },
+    "omc.inflection/0.2": {
+      "levels": {
+        "swell": [
+          {
+            "at": [0, 1],
+            "add": [-20, 1]
+          },
+          {
+            "at": [2, 1],
+            "add": [30, 1]
+          },
+          {
+            "at": [4, 1],
+            "add": [-64, 1]
+          }
+        ],
+        "short": [
+          {
+            "at": [0, 1],
+            "add": [0, 1]
+          },
+          {
+            "at": [2, 1],
+            "add": [10, 1]
+          }
+        ],
+        "held": [
+          {
+            "at": [1, 1],
+            "add": [0, 1]
+          },
+          {
+            "at": [2, 1],
+            "add": [-40, 1]
+          }
+        ],
+        "after": [
+          {
+            "at": [0, 1],
+            "add": [5, 1]
+          },
+          {
+            "at": [1, 2],
+            "add": [0, 1]
+          }
+        ],
+        "roll": [
+          {
+            "at": [0, 1],
+            "add": [0, 1]
+          },
+          {
+            "at": [4, 1],
+            "add": [100, 1]
+          }
+        ]
+      },
+      "curves": {
+        "after": [
+          {
+            "at": [0, 1],
+            "cents": [-30, 1]
+          },
+          {
+            "at": [1, 1],
+            "cents": [0, 1]
+          }
+        ]
+      },
+      "vibrato": {
+        "after": {
+          "rate": [5, 1],
+          "depth": [20, 1]
+        }
+      }
+    }
+  }
+}

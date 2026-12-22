@@ -1,0 +1,6 @@
+omc 0.6
+tempo 60
+voice v = violin
+define a: $a
+v:
+  $a

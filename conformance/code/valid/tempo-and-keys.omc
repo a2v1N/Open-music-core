@@ -1,0 +1,13 @@
+omc 0.6
+tempo 60
+at 4 tempo 40 beat 3/2
+at 8 ramp 30 until 12 beat 3/2
+key -2 minor
+at 4 key 1 for v
+tuning A4 = 442
+octave 1202
+tune Ak = -15 for v
+end 16
+voice v = viola
+v:
+  !mf A4:4 Ak4:8

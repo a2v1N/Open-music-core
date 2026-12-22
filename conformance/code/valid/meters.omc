@@ -1,0 +1,11 @@
+omc 0.6
+tempo 60
+meter free
+at 4 meter 7/8 3+2+2
+at 4 meter 7/4 for b
+voice a = violin
+voice b = cello
+a:
+  !mf C4:4 | D4:7/2 |
+b:
+  !mf C3:4 | D3:7 |

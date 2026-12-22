@@ -1,0 +1,7 @@
+omc 0.6
+tempo 60
+meter free
+scale s from 300 period 1210 = a:0 b:240 c:480
+voice v = "a set of bars" scale s
+v:
+  !mf 'a:1 'c+1:1 'b-1:2 ['a 'c]:1

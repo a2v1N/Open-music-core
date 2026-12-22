@@ -1,0 +1,185 @@
+{
+ "notes": [
+  {
+   "event": "a0",
+   "voice": "a",
+   "instrument": "trumpet",
+   "start": 0.0,
+   "end": 0.333333,
+   "hz": 440.0,
+   "level": [
+    49.0,
+    60.75
+   ]
+  },
+  {
+   "event": "b0",
+   "voice": "b",
+   "instrument": "double-bass",
+   "start": 0.0,
+   "end": 0.25,
+   "hz": 146.832384,
+   "level": [
+    49,
+    49
+   ]
+  },
+  {
+   "event": "b1",
+   "voice": "b",
+   "instrument": "double-bass",
+   "start": 0.25,
+   "end": 0.5,
+   "hz": 146.832384,
+   "level": [
+    49,
+    49
+   ]
+  },
+  {
+   "event": "a1",
+   "voice": "a",
+   "instrument": "trumpet",
+   "start": 0.333333,
+   "end": 0.5,
+   "hz": 440.0,
+   "level": [
+    60.75,
+    72.5
+   ]
+  },
+  {
+   "event": "a2",
+   "voice": "a",
+   "instrument": "trumpet",
+   "start": 0.5,
+   "end": 0.833333,
+   "hz": 440.0,
+   "level": [
+    72.5,
+    84.25
+   ]
+  },
+  {
+   "event": "b2",
+   "voice": "b",
+   "instrument": "double-bass",
+   "start": 0.5,
+   "end": 0.75,
+   "hz": 146.832384,
+   "level": [
+    49,
+    49
+   ]
+  },
+  {
+   "event": "b3",
+   "voice": "b",
+   "instrument": "double-bass",
+   "start": 0.75,
+   "end": 1.0,
+   "hz": 146.832384,
+   "level": [
+    49,
+    49
+   ]
+  },
+  {
+   "event": "a3",
+   "voice": "a",
+   "instrument": "trumpet",
+   "start": 0.833333,
+   "end": 1.0,
+   "hz": 440.0,
+   "level": [
+    84.25,
+    96.0
+   ]
+  },
+  {
+   "event": "a4",
+   "voice": "a",
+   "instrument": "trumpet",
+   "start": 1.0,
+   "end": 1.166667,
+   "hz": 440.0,
+   "level": [
+    96,
+    96
+   ]
+  },
+  {
+   "event": "a5",
+   "voice": "a",
+   "instrument": "trumpet",
+   "start": 1.166667,
+   "end": 1.333333,
+   "hz": 440.0,
+   "level": [
+    96,
+    96
+   ]
+  },
+  {
+   "event": "a6",
+   "voice": "a",
+   "instrument": "trumpet",
+   "start": 1.333333,
+   "end": 2.0,
+   "hz": 440.0,
+   "level": [
+    96,
+    96
+   ]
+  },
+  {
+   "event": "a7",
+   "voice": "a",
+   "instrument": "trumpet",
+   "start": 4.0,
+   "end": 4.1875,
+   "hz": 440.0,
+   "level": [
+    96,
+    96
+   ]
+  },
+  {
+   "event": "a8",
+   "voice": "a",
+   "instrument": "trumpet",
+   "start": 4.1875,
+   "end": 4.25,
+   "hz": 440.0,
+   "level": [
+    96,
+    96
+   ]
+  },
+  {
+   "event": "a9",
+   "voice": "a",
+   "instrument": "trumpet",
+   "start": 4.25,
+   "end": 4.5,
+   "hz": 440.0,
+   "level": [
+    96,
+    96
+   ]
+  },
+  {
+   "event": "a10",
+   "voice": "a",
+   "instrument": "trumpet",
+   "start": 4.5,
+   "end": 5.0,
+   "hz": 440.0,
+   "level": [
+    96,
+    96
+   ]
+  }
+ ],
+ "assumed": []
+}

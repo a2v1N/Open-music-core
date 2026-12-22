@@ -1,0 +1,6 @@
+omc 0.6
+tempo 60
+sound big-gong = "gong" "Struck in the middle with a soft mallet." with mallet ring open
+voice d = percussion
+d:
+  !f *snare-drum:1 *tabla-dha:1 *big-gong:1 *(a low knock on wood):1

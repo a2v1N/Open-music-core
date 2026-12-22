@@ -1,0 +1,16 @@
+omc 0.6
+id piece-3
+meter free
+tempo 60
+at 4 tempo 120
+tuning A4 = 440
+tune Ek = -15
+
+voice ney = ney
+voice setar = setar
+
+ney:
+  !mp A4:2 vib(5,25,1) -> Ek5:2 D5:4 bend(0:0,1:-150,2:0,4:50)
+
+setar:
+  _:4 !f D4:2.staccato [D4 A4]:2 vib(6,10)
