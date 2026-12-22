@@ -1,6 +1,8 @@
 # Open Music Core for AI agents
 
-A short working guide. [SPEC.md](../SPEC.md) decides in case of doubt. You can paste
+A short working guide. [SPEC.md](../SPEC.md) decides in case of doubt, and
+[GOAL.md](../GOAL.md) says what all of it is for: a score complete enough that every
+system performs the same music from it. You can paste
 this page into any model's context.
 
 ## Write a document

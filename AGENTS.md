@@ -2,7 +2,7 @@
 
 **Using the format?** Read [docs/for-agents.md](docs/for-agents.md). It is one page.
 
-**Working on this repository or reviewing it:**
+**Working on this repository or reviewing it:** first read [GOAL.md](GOAL.md); every change is judged against it.
 
 1. Read [SPEC.md](SPEC.md), the normative text for 0.6, and `schema/0.6/schema.json`.
 2. Run `python -m unittest discover -s tests -p 'test_*.py'`. Run

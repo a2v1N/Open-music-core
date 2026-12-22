@@ -2,11 +2,14 @@
 
 ## A common written language for music between AI systems
 
-**Current draft: 0.6** · [Specification](SPEC.md) · [Production profile](PRODUCTION.md) · [Why it is built this way](docs/foundations.md) · [Guide for AI agents](docs/for-agents.md) · [Open RFC](https://github.com/a2v1N/Open-music-core/issues/1)
+**Current draft: 0.6** · [The goal](GOAL.md) · [Specification](SPEC.md) · [Production profile](PRODUCTION.md) · [Why it is built this way](docs/foundations.md) · [Guide for AI agents](docs/for-agents.md) · [Open RFC](https://github.com/a2v1N/Open-music-core/issues/1)
 
 Beethoven wrote for full orchestra when he could no longer hear it. He could, because
 written music tells every player what to do, and players everywhere read it alike.
-AI systems have no such shared page. Open Music Core (OMC) is meant to become one.
+AI systems have no such shared page. Open Music Core (OMC) is meant to become one:
+a score so complete that any AI system, reading it alone, performs the same music as
+any other, as two orchestras do from the same parts. [The goal](GOAL.md) says exactly
+what "the same" means.
 
 One AI writes a piece of music. Another reads it, analyses it, changes two notes and
 passes it on. A fourth performs it. Each knows exactly which notes were meant, by which

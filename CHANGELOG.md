@@ -28,6 +28,11 @@
   of a note only; the note that glides is the one named `from`.
 - Define the shape of a performance plan, with a schema.
 
+### The goal, written down
+
+- Add [GOAL.md](GOAL.md): one score, the same music from every system; what "the same"
+  means in numbers, what stays with the performer, and what the project is not.
+
 ### Production profile 0.3: the performer's share
 
 - Register `omc.open/0.1`: passages a performer invents, with exact limits of time,

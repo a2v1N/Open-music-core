@@ -3,6 +3,7 @@
 > A common written language for music between AI systems: exact JSON documents that one system writes and another reads, checks, changes and returns, without audio. Current draft: 0.6.
 
 ## Start here
+- [The goal](GOAL.md): what the project is for, what "the same music" means, and what it is not
 - [Guide for AI agents](docs/for-agents.md): one page on reading, writing and editing
 - [Specification](SPEC.md): normative rules, canonical form, exchange rules
 - [Production profile](PRODUCTION.md): how to write a score any system can perform alike
